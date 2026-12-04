@@ -11,7 +11,6 @@ local reader = require("reader_internal")
 local attachment_ingest = require("attachment_ingest")
 local upload_tokens = require("upload_tokens")
 local execution_identity = require("execution_identity")
-local logger = require("logger"):named("kickside.crm.files")
 
 local M = {}
 
@@ -155,15 +154,17 @@ end
 -- then unlinks the edge; the download itself stays (#1118). The copy goes
 -- first: the edge is the only place its id is kept, so a failed reap leaves
 -- the edge for the next pass. A refused reap, which no retry fixes, is
--- logged and the edge unlinked anyway.
+-- logged and the edge unlinked anyway. The edge says whether the copy
+-- exists; its id is derived from the upload id, as record_file_url does.
 function M.retire(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
     local attrs = type(edge.attrs) == "table" and edge.attrs or {}
-    local asset_id = trim(attrs.asset_id)
-    if asset_id ~= "" then
+    if trim(attrs.asset_id) ~= "" then
+        local asset_id, id_err = M.asset_id(trim(edge.to_ref):sub(6))
+        if not asset_id then return nil, id_err end
         local _, reap_err = M.deps.assets.reap({ component_id = crm_id, version_id = asset_id, owner_impl = M.OWNER_IMPL })
         if reap_err and not reap_denied(reap_err) then return nil, reap_err end
         if reap_err then
-            logger:warn("the CRM's copy of a record file was not dropped", {
+            require("logger"):named("kickside.crm.files"):warn("the CRM's copy of a record file was not dropped", {
                 crm_id = crm_id, record_id = record_id, asset_id = asset_id, error = tostring(reap_err) })
         end
     end
