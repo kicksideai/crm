@@ -11,6 +11,7 @@ local reader = require("reader_internal")
 local attachment_ingest = require("attachment_ingest")
 local upload_tokens = require("upload_tokens")
 local execution_identity = require("execution_identity")
+local logger = require("logger"):named("kickside.crm.files")
 
 local M = {}
 
@@ -45,7 +46,8 @@ M.deps = {
 
 type Map = { [string]: any }
 type Item = { provider: string, ref: string, field: string }
-type Counts = { downloaded: integer, failed: integer, skipped: integer, unlinked: integer, shared: integer }
+type Counts = { downloaded: integer, failed: integer, skipped: integer, unlinked: integer, shared: integer,
+    share_failed: integer, share_error: string? }
 
 local function trim(value: any): string
     if type(value) == "number" then value = tostring(value) end
@@ -106,11 +108,7 @@ function M.upload_id(crm_id: string, record_id: string, provider: string, ref: s
         table.concat({ crm_id, record_id, provider, ref, tostring(attempt) }, "\0"))
 end
 
--- asset_id(upload_id) -> the id of the CRM's copy of the upload, the same on
--- every try, so a repeated copy returns the one made before.
-function M.asset_id(upload_id: string): (string?, error?)
-    return uuid.v5("6ba7b811-9dad-11d1-80b4-00c04fd430c8", "crm-asset\0" .. upload_id)
-end
+M.asset_id = files.asset_id
 
 -- share(crm_id, upload_id) -> (asset_id, nil) or (nil, code): copies the
 -- download into the CRM component's ownership, so READ on the CRM opens it.
@@ -129,33 +127,63 @@ function M.share(crm_id: string, upload_id: string): (string?, string?)
     return asset_id, nil
 end
 
--- ensure_asset(crm_id, record_id, edge) -> whether it wrote the edge: a ready
--- file downloaded before the CRM kept its own copy gets one on the next pass.
--- A copy that failed for a reason a retry may fix leaves the edge as it is.
-function M.ensure_asset(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
+-- ensure_asset(crm_id, record_id, edge) -> (outcome, code): a ready file
+-- downloaded before the CRM kept its own copy gets one on the next pass.
+-- "shared": the copy, or an error no retry fixes, is on the edge now;
+-- "skipped": the edge needs nothing; "share_failed": the copy failed with
+-- code for a reason a retry may fix, and the edge is left as it is.
+function M.ensure_asset(crm_id: string, record_id: string, edge: Map): (string?, string?, error?)
     local attrs = type(edge.attrs) == "table" and edge.attrs or {}
-    if trim(attrs.asset_id) ~= "" or M.ASSET_FINAL[trim(attrs.asset_error)] then return false, nil end
+    if trim(attrs.asset_id) ~= "" or M.ASSET_FINAL[trim(attrs.asset_error)] then return "skipped", nil, nil end
     local upload_id = trim(edge.to_ref):sub(6)
     local asset_id, code = M.share(crm_id, upload_id)
-    if not asset_id and not M.ASSET_FINAL[code] then return false, nil end
+    if not asset_id and not M.ASSET_FINAL[code] then return "share_failed", code, nil end
     local next_attrs: Map = {}
     for key, value in pairs(attrs) do next_attrs[key] = value end
     next_attrs.asset_id, next_attrs.asset_error = asset_id, code
     local linked, err = M.link(crm_id, record_id, upload_id, next_attrs)
-    if not linked then return nil, err end
+    if not linked then return nil, nil, err end
+    return "shared", code, nil
+end
+
+local function reap_denied(err: any): boolean
+    local details = type(err) == "userdata" and err:details() or {}
+    return type(details) == "table" and details.code == "asset_reap_denied"
+end
+
+-- retire(crm_id, record_id, edge) -> drops the CRM's copy of the edge's file,
+-- then unlinks the edge; the download itself stays (#1118). The copy goes
+-- first: the edge is the only place its id is kept, so a failed reap leaves
+-- the edge for the next pass. A refused reap, which no retry fixes, is
+-- logged and the edge unlinked anyway.
+function M.retire(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
+    local attrs = type(edge.attrs) == "table" and edge.attrs or {}
+    local asset_id = trim(attrs.asset_id)
+    if asset_id ~= "" then
+        local _, reap_err = M.deps.assets.reap({ component_id = crm_id, version_id = asset_id, owner_impl = M.OWNER_IMPL })
+        if reap_err and not reap_denied(reap_err) then return nil, reap_err end
+        if reap_err then
+            logger:warn("the CRM's copy of a record file was not dropped", {
+                crm_id = crm_id, record_id = record_id, asset_id = asset_id, error = tostring(reap_err) })
+        end
+    end
+    local _, err = M.deps.writer.unlink_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, trim(edge.to_ref))
+    if err then return nil, err end
     return true, nil
 end
 
--- retire(crm_id, record_id, edge) -> unlinks the edge and drops the CRM's copy
--- of its file; the download itself stays (#1118).
-function M.retire(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
-    local _, err = M.deps.writer.unlink_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, trim(edge.to_ref))
-    if err then return nil, err end
-    local attrs = type(edge.attrs) == "table" and edge.attrs or {}
-    if trim(attrs.asset_id) == "" then return true, nil end
-    local _, reap_err = M.deps.assets.reap({ component_id = crm_id, version_id = trim(attrs.asset_id),
-        owner_impl = M.OWNER_IMPL })
-    if reap_err then return nil, reap_err end
+-- keep_asset(crm_id, record_id, upload_id, attrs) -> ensure_asset on the edge
+-- fetch has just linked, when its file is ready already. link replaces the
+-- edge's attrs, so a completion callback that ran before it lost its copy
+-- there. uploads admits the callback together with the terminal state, so a
+-- file not ready yet still has its callback ahead, after this link.
+function M.keep_asset(crm_id: string, record_id: string, upload_id: string, attrs: Map): (boolean?, error?)
+    local edge: Map = { to_ref = "file:" .. upload_id, attrs = attrs }
+    local state, state_err = M.deps.files.state(crm_id, record_id, edge)
+    if not state then return nil, state_err end
+    if state.status ~= "ready" then return true, nil end
+    local outcome, _, err = M.ensure_asset(crm_id, record_id, edge)
+    if not outcome then return nil, err end
     return true, nil
 end
 
@@ -190,6 +218,8 @@ function M.fetch(crm_id: string, record_id: string, item: Item, component_id: st
     if upload then
         local linked, link_err = M.link(crm_id, record_id, upload_id, attrs)
         if not linked then return nil, link_err end
+        local kept, keep_err = M.keep_asset(crm_id, record_id, upload_id, attrs)
+        if not kept then return nil, keep_err end
         local metadata = type(upload.metadata) == "table" and upload.metadata or {}
         return M.unsupported_type(upload.mime_type, metadata.filename) and "failed" or "downloaded", nil
     end
@@ -208,7 +238,7 @@ end
 function M.download_record(crm_id: string, record_id: string, component_id: string): (Counts?, error?)
     local allowed, access_err = M.deps.writer.require_access(crm_id, component.ACCESS.WRITE)
     if not allowed then return nil, access_err end
-    local counts: Counts = { downloaded = 0, failed = 0, skipped = 0, unlinked = 0, shared = 0 }
+    local counts: Counts = { downloaded = 0, failed = 0, skipped = 0, unlinked = 0, shared = 0, share_failed = 0 }
     local record, read_err = M.deps.reader.internal_get_record(crm_id, record_id)
     if read_err then return nil, read_err end
     if not record then return counts, nil end
@@ -243,9 +273,10 @@ function M.download_record(crm_id: string, record_id: string, component_id: stri
             if not outcome then return nil, err end
             counts[outcome] = counts[outcome] + 1
         elseif ready then
-            local wrote, err = M.ensure_asset(crm_id, record_id, edge :: Map)
-            if wrote == nil then return nil, err end
-            if wrote then counts.shared = counts.shared + 1 else counts.skipped = counts.skipped + 1 end
+            local outcome, code, err = M.ensure_asset(crm_id, record_id, edge :: Map)
+            if not outcome then return nil, err end
+            counts[outcome] = counts[outcome] + 1
+            if outcome == "share_failed" then counts.share_error = code end
         else
             counts.skipped = counts.skipped + 1
         end
@@ -304,7 +335,9 @@ function M.on_upload_complete(args: any): (Map?, error?)
 end
 
 -- backfill(crm_id, component_id, opts) -> counts over every record of every
--- object type with an attachment field, page by page. A record whose field
+-- object type with an attachment field, page by page. share_failed counts
+-- ready files whose copy a retry may still make; share_errors names the
+-- first few with their codes. A record whose field
 -- value the provider cannot parse is counted in errors (the first few named)
 -- and the backfill goes on; any other error stops it.
 function M.backfill(crm_id: string, component_id: string, opts: any): (Map?, error?)
@@ -322,8 +355,8 @@ function M.backfill(crm_id: string, component_id: string, opts: any): (Map?, err
             types[#types + 1] = object_type
         end
     end
-    local total: Map = { records = 0, downloaded = 0, failed = 0, skipped = 0, unlinked = 0, shared = 0, errors = 0, error_records = {},
-        object_types = types }
+    local total: Map = { records = 0, downloaded = 0, failed = 0, skipped = 0, unlinked = 0, shared = 0, share_failed = 0,
+        share_errors = {}, errors = 0, error_records = {}, object_types = types }
     for _, object_type in ipairs(types) do
         local offset = 0
         while true do
@@ -340,6 +373,10 @@ function M.backfill(crm_id: string, component_id: string, opts: any): (Map?, err
                     total.skipped = total.skipped + counts.skipped
                     total.unlinked = total.unlinked + counts.unlinked
                     total.shared = total.shared + counts.shared
+                    total.share_failed = total.share_failed + counts.share_failed
+                    if counts.share_error and #total.share_errors < M.ERRORS_SHOWN then
+                        total.share_errors[#total.share_errors + 1] = { record_id = record_id, code = counts.share_error }
+                    end
                 elseif M.deps.files.is_value_error(download_err) then
                     total.errors = total.errors + 1
                     if #total.error_records < M.ERRORS_SHOWN then

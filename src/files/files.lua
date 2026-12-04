@@ -12,6 +12,7 @@
 --
 -- Nothing here checks access; crm.lua and the traits do.
 local base64 = require("base64")
+local uuid = require("uuid")
 local funcs = require("funcs")
 local registry = require("registry")
 local reader = require("reader_internal")
@@ -414,13 +415,20 @@ local function owned_file(crm_id: string, record_ref: any, upload_id: any): (str
     return id, state, nil
 end
 
+-- asset_id(upload_id) -> the id of the CRM's copy of the upload, the same on
+-- every try, so a repeated copy returns the one made before.
+function M.asset_id(upload_id: string): (string?, error?)
+    return uuid.v5("6ba7b811-9dad-11d1-80b4-00c04fd430c8", "crm-asset\0" .. upload_id)
+end
+
 -- record_file_url(crm_id, record_ref, upload_id) -> { url, expires_in,
 -- filename, content_type }: a link to the original of one of the record's
 -- ready files, good for URL_TTL_SECONDS (#1115). uploads.delivery_url leaves
 -- the access check to its caller: owned_file is it. The link is to the CRM's
--- own copy (asset_id), which READ on the CRM opens; a download uploads serves
--- to its owner only, since uploads 0.3.21 (#1640). A file without a copy is
--- linked as before.
+-- own copy, which READ on the CRM opens; a download uploads serves to its
+-- owner only, since uploads 0.3.21 (#1640). The edge says whether the copy
+-- exists; its id is derived from the upload id, not read from the edge. A
+-- file without a copy is linked as before.
 function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Map?, error?)
     local id, attrs, err = owned_file(crm_id, record_ref, upload_id)
     if not id then return nil, err end
@@ -428,8 +436,13 @@ function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Ma
     if trim(file.status) ~= "ready" then
         return nil, errors.new({ kind = errors.INVALID, message = "the file is not downloaded yet", details = { code = "not_ready" } })
     end
-    local shared = trim(file.asset_id)
-    local url, url_err = M.deps.uploads.delivery_url(shared ~= "" and shared or id, { expires_in = M.URL_TTL_SECONDS })
+    local target = id
+    if trim(file.asset_id) ~= "" then
+        local shared, id_err = M.asset_id(id)
+        if not shared then return nil, id_err end
+        target = shared
+    end
+    local url, url_err = M.deps.uploads.delivery_url(target, { expires_in = M.URL_TTL_SECONDS })
     if not url and file.asset_error == "asset_too_large" then
         return nil, errors.new({ kind = errors.INVALID, message = M.TOO_LARGE_TO_SHARE, details = { code = "too_large_to_share" } })
     end
