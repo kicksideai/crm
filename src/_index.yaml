@@ -42,7 +42,7 @@ entries:
     component: kickside/widgets
 
   - name: dep.kickside.uploads
-    version: '>=0.3.9'
+    version: '>=0.3.33'
     kind: ns.dependency
     meta:
       comment: Downloads record attachments into uploads and reads them back for the record's files (attachment_ingest, upload tokens, trusted_reader).
@@ -154,6 +154,26 @@ entries:
     policy:
       resources:
         - kickside.uploads.tokens:pack_read
+      actions: [funcs.call, funcs.security]
+      effect: allow
+
+  # The CRM's own copy of a record file (#1640): adopt after a download, reap
+  # when the edge is retired. uploads checks the uploader, the CRM's WRITE and,
+  # on reap, the copy's stored owner and implementation itself.
+  - name: upload_asset_access
+    kind: security.policy
+    policy:
+      resources:
+        - '*'
+      actions: [uploads.asset.adopt, uploads.asset.reap]
+      effect: allow
+
+  - name: upload_asset_call
+    kind: security.policy
+    policy:
+      resources:
+        - kickside.uploads:adopt_component_upload
+        - kickside.uploads:reap_component_upload
       actions: [funcs.call, funcs.security]
       effect: allow
 

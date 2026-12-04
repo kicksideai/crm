@@ -27,6 +27,8 @@ M.DEFAULT_MAX_CHARS = 200000
 M.MAX_IMAGE_BYTES = 25 * 1024 * 1024
 -- How long a link record_file_url hands out stays good, in seconds (#1115).
 M.URL_TTL_SECONDS = 300
+-- What a reader is told of a file over the size uploads copies (25 MiB).
+M.TOO_LARGE_TO_SHARE = "the file is over 25 MiB, too large for the CRM to share: only the person whose automation downloaded it can open it"
 
 M.deps = { reader = reader, registry = registry, funcs = funcs, trusted = trusted, uploads = uploads }
 
@@ -408,13 +410,17 @@ local function owned_file(crm_id: string, record_ref: any, upload_id: any): (str
     end
     local state, state_err = M.state(crm_id, record_id, edge :: Map)
     if not state then return nil, nil, state_err end
+    state.asset_id, state.asset_error = trim(attrs.asset_id), trim(attrs.asset_error)
     return id, state, nil
 end
 
 -- record_file_url(crm_id, record_ref, upload_id) -> { url, expires_in,
 -- filename, content_type }: a link to the original of one of the record's
 -- ready files, good for URL_TTL_SECONDS (#1115). uploads.delivery_url leaves
--- the access check to its caller: owned_file is it.
+-- the access check to its caller: owned_file is it. The link is to the CRM's
+-- own copy (asset_id), which READ on the CRM opens; a download uploads serves
+-- to its owner only, since uploads 0.3.21 (#1640). A file without a copy is
+-- linked as before.
 function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Map?, error?)
     local id, attrs, err = owned_file(crm_id, record_ref, upload_id)
     if not id then return nil, err end
@@ -422,7 +428,11 @@ function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Ma
     if trim(file.status) ~= "ready" then
         return nil, errors.new({ kind = errors.INVALID, message = "the file is not downloaded yet", details = { code = "not_ready" } })
     end
-    local url, url_err = M.deps.uploads.delivery_url(id, { expires_in = M.URL_TTL_SECONDS })
+    local shared = trim(file.asset_id)
+    local url, url_err = M.deps.uploads.delivery_url(shared ~= "" and shared or id, { expires_in = M.URL_TTL_SECONDS })
+    if not url and file.asset_error == "asset_too_large" then
+        return nil, errors.new({ kind = errors.INVALID, message = M.TOO_LARGE_TO_SHARE, details = { code = "too_large_to_share" } })
+    end
     if not url then return nil, url_err end
     return { url = url, expires_in = M.URL_TTL_SECONDS, filename = file.filename, content_type = file.content_type }, nil
 end
