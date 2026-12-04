@@ -103,7 +103,7 @@ async function saveField(value: { label: string; attr: string; data_type: string
   busy.value = true
   try {
     const declaration = currentDeclaration()
-    const attribute: CrmAttribute = { object_type: selected.value, attr: value.attr, data_type: value.data_type, label: value.label, config: value.config, sort_order: value.sort_order || (currentFields.value.length + 1) * 10, system: editingField.value?.system === true }
+    const attribute: CrmAttribute = { ...(editingField.value || {}), object_type: selected.value, attr: value.attr, data_type: value.data_type, label: value.label, config: value.config, sort_order: value.sort_order || (currentFields.value.length + 1) * 10, system: editingField.value?.system === true }
     await commitSchema({ ...declaration, attributes: [...declaration.attributes.filter((item) => !(item.object_type === selected.value && item.attr === value.attr)), attribute] })
     host.toast({ severity: 'success', summary: editingField.value ? 'Field updated' : 'Field created', detail: value.label }); closeDialog()
   } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save field', detail: crmErrorMessage(cause, 'CRM write failed.') }) }

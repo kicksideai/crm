@@ -2894,7 +2894,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       if (p.attr) {
         g.value = !0;
         try {
-          const d = J(), b = { object_type: a.value, attr: p.attr, data_type: p.data_type, label: p.label, config: p.config, sort_order: p.sort_order || (et.value.length + 1) * 10, system: y.value?.system === !0 };
+          const d = J(), b = { ...y.value || {}, object_type: a.value, attr: p.attr, data_type: p.data_type, label: p.label, config: p.config, sort_order: p.sort_order || (et.value.length + 1) * 10, system: y.value?.system === !0 };
           await E({ ...d, attributes: [...d.attributes.filter((_) => !(_.object_type === a.value && _.attr === p.attr)), b] }), I.toast({ severity: "success", summary: y.value ? "Field updated" : "Field created", detail: p.label }), Y();
         } catch (d) {
           I.toast({ severity: "error", summary: "Could not save field", detail: Z(d, "CRM write failed.") });
@@ -3224,4 +3224,4 @@ export {
   jr as _,
   wt as s
 };
-//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-DhsIsoO6.js.map
+//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-D1Pn_2lt.js.map
