@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.17](https://github.com/kicksideai/crm/compare/crm-v0.6.16...crm-v0.6.17) (2026-12-04)
+
+
+### Bug Fixes
+
+* **crm:** keep the field id when editing a field in settings ([#60](https://github.com/kicksideai/crm/issues/60)) ([f6f8c5a](https://github.com/kicksideai/crm/commit/f6f8c5a446f388586b830bdc60db985e28284334))
+
 ## [0.6.16](https://github.com/kicksideai/crm/compare/crm-v0.6.15...crm-v0.6.16) (2026-11-21)
 
 
