@@ -122,7 +122,7 @@ local function define_tests()
             test.eq(#unlinked, 2)
             test.eq(#reaped, 1)
             test.eq(reaped[1].component_id, "crm")
-            test.eq(reaped[1].version_id, "asset-a")
+            test.eq(reaped[1].version_id, download.asset_id("a"), "the copy derived from the upload, not the id on the edge")
             test.eq(reaped[1].owner_impl, "kickside.crm.binding:crm")
         end)
 
