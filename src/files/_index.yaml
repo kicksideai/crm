@@ -9,7 +9,7 @@ entries:
     meta:
       comment: A record's files (ATN-98) -- attachment fields marked in the schema, attachment edges, and uploads read back after a provenance check. Checks no access itself.
     source: file://files.lua
-    modules: [base64, funcs, registry]
+    modules: [base64, funcs, registry, uuid]
     imports:
       reader_internal: kickside.crm.persist:read_model
       trusted_reader: kickside.uploads:trusted_reader
@@ -20,7 +20,7 @@ entries:
     meta:
       comment: Downloads the files a record's attachment fields promise into uploads, tracks their identity on attachment edges, and reads their state from uploads.
     source: file://download.lua
-    modules: [funcs, security, time, uuid]
+    modules: [funcs, logger, security, time, uuid]
     imports:
       component: kickside.component:component
       writer: kickside.crm.command:writer
