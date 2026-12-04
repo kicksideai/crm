@@ -3,6 +3,7 @@
 -- module without a CRM dependency calls, on a real CRM, uploads store and the
 -- test provider's attachment.fetcher declaration.
 local channel = require("channel")
+local contract = require("contract")
 local actors = require("actors")
 local funcs = require("funcs")
 local json = require("json")
@@ -178,6 +179,45 @@ local function ref_11(edges: { Map }, upload_id: string): (Map, { Map })
     return old, others
 end
 
+-- reader_of(crm_id, mask) -> an executor and its actor for a new user who
+-- holds mask on the CRM (0: none), and nothing on anyone's uploads.
+local function reader_of(crm_id: string, mask: integer): (Executor, any)
+    local actor = actors.make(uuid.v4())
+    if mask > 0 then
+        local db = assert(sql.get("app:db"))
+        local _, err = db:execute([[INSERT INTO kickside_component_access(access_id,subject_id,subject_type,component_id,
+            source_component_id,access_mask,created_at) VALUES($1,$2,'user',$3,$4,$5,CURRENT_TIMESTAMP)]],
+            { uuid.v7(), actor:id(), crm_id, crm_id, mask })
+        db:release()
+        test.is_nil(err, tostring(err))
+    end
+    local scope = assert(security.new_scope({ assert(security.policy("app:user")) }))
+    return funcs.new():with_actor(actor):with_scope(scope) :: Executor, actor
+end
+
+-- bytes_as(actor, upload_id) -> the original bytes of an upload as uploads
+-- serves them to actor, or its refusal.
+local function bytes_as(actor: any, upload_id: string): (string?, unknown?)
+    local scope = assert(security.new_scope({ assert(security.policy("app:user")) }))
+    local provider, err = assert(contract.get("kickside.contract:content_provider")):with_actor(actor)
+        :with_scope(scope):with_context({ upload_id = upload_id }):open("kickside.uploads:content_provider")
+    if err then return nil, err end
+    local raw, raw_err = provider:get_content({ format = "raw" })
+    if raw_err then return nil, raw_err end
+    return tostring(map(raw).content), nil
+end
+
+-- shared_of(...) -> the CRM's own copy of the upload, once the completion
+-- callback wrote it on the edge (#1640).
+local function shared_of(execute: Executor, crm_id: string, record_id: string, upload_id: string): string
+    for _ = 1, 100 do
+        local asset = edge_to(execute, crm_id, record_id, upload_id).asset_id
+        if type(asset) == "string" and asset ~= "" then return asset end
+        time.sleep("50ms")
+    end
+    error("the CRM kept no copy of upload " .. upload_id)
+end
+
 local function define_tests()
     test.describe("CRM record file downloads", function()
         test.it("reads the upload outcome despite a stale pre-ingest failure", function()
@@ -340,6 +380,7 @@ local function define_tests()
             for _, file in ipairs(downloaded) do
                 test.not_nil(file.upload_id)
                 test.eq(file.status == "pending" or file.status == "ready", true, tostring(file.status))
+                shared_of(execute, crm_id, record_id, tostring(file.upload_id))
             end
             test.eq(deliver(execute, crm_id, record_id).result, "noop")
             test.eq(deliver(execute, crm_id, record_id, "delete").result, "noop")
@@ -375,7 +416,12 @@ local function define_tests()
                 test.eq(attrs.attempt, 1)
                 local keys = 0
                 for _ in pairs(attrs) do keys = keys + 1 end
-                test.eq(keys, 3)
+                if status == "completed" then
+                    test.eq(attrs.asset_id, shared_of(execute, crm_id, record_id, upload_id), "a repeated completion keeps the one copy")
+                    test.eq(keys, 4)
+                else
+                    test.eq(keys, 3)
+                end
                 local file = files_of(execute, crm_id, record_id)[1]
                 test.eq(file.upload_id, upload_id)
                 test.eq(file.status, status == "error" and "failed" or "ready")
@@ -540,9 +586,14 @@ local function define_tests()
             deliver(execute, crm_id, record_id)
             local gone_id = upload_of(files_of(execute, crm_id, record_id), "22")
             test.not_nil(gone_id)
+            local gone_asset = shared_of(execute, crm_id, record_id, gone_id :: string)
+            local reader_actor = select(2, reader_of(crm_id, 1))
+            test.eq(bytes_as(reader_actor, gone_asset), "file 22")
 
             set_files(execute, crm_id, record_id, "11")
             test.eq(deliver(execute, crm_id, record_id).result, "updated")
+            local _, gone_err = bytes_as(reader_actor, gone_asset)
+            test.not_nil(gone_err, "the CRM's copy goes with the edge")
 
             local out = files_of(execute, crm_id, record_id)
             test.eq(#out, 1)
@@ -604,11 +655,50 @@ local function define_tests()
         test.it("hands out a short-lived link to a ready file of the record", function()
             local execute, crm_id, record_id = fixture()
             local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = shared_of(execute, crm_id, record_id, upload_id)
             local link = call(execute, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = upload_id })
             test.eq(link.success, true, tostring(link.error))
-            test.eq(tostring(link.url):find(upload_id, 1, true) ~= nil, true, tostring(link.url))
+            test.eq(link.url, "/api/v1/uploads/" .. asset_id .. "/raw")
             test.eq(link.expires_in, 300)
             test.eq(link.filename, "11.txt")
+        end)
+
+        -- #1640: since uploads 0.3.21 a download opens to its owner only; the
+        -- CRM's own copy opens to READ on the CRM.
+        test.it("opens a ready file to a CRM reader who did not download it, and to no one else", function()
+            local execute, crm_id, record_id = fixture()
+            local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = shared_of(execute, crm_id, record_id, upload_id)
+            local reader, reader_actor = reader_of(crm_id, 1)
+            local link = call(reader, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = upload_id })
+            test.eq(link.success, true, tostring(link.error))
+            test.eq(link.url, "/api/v1/uploads/" .. asset_id .. "/raw")
+            local bytes, read_err = bytes_as(reader_actor, asset_id)
+            test.is_nil(read_err, tostring(read_err))
+            test.eq(bytes, "file 11")
+            local _, personal_err = bytes_as(reader_actor, upload_id)
+            test.not_nil(personal_err, "the download itself stays its owner's")
+            local _, stranger = reader_of(crm_id, 0)
+            local none, none_err = bytes_as(stranger, asset_id)
+            test.is_nil(none)
+            test.not_nil(none_err)
+        end)
+
+        test.it("copies a file downloaded before the CRM kept copies on the next pass, once", function()
+            local execute, crm_id, record_id = fixture()
+            local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = shared_of(execute, crm_id, record_id, upload_id)
+            local legacy = edge_to(execute, crm_id, record_id, upload_id)
+            legacy.asset_id = nil
+            local relinked, link_err = execute:call(WRITER, { link_ref = true, crm_id = crm_id, from_ref = "crm:" .. record_id,
+                edge_type = "attachment", to_ref = "file:" .. upload_id, attrs = legacy })
+            test.is_nil(link_err, tostring(link_err))
+            test.eq(map(relinked).ok, true)
+            test.is_nil(edge_to(execute, crm_id, record_id, upload_id).asset_id)
+            shared_of(execute, crm_id, record_id, tostring(files_of(execute, crm_id, record_id)[2].upload_id))
+            test.eq(deliver(execute, crm_id, record_id).result, "updated")
+            test.eq(edge_to(execute, crm_id, record_id, upload_id).asset_id, asset_id)
+            test.eq(deliver(execute, crm_id, record_id).result, "noop")
         end)
 
         test.it("refuses a link to a file taken out of the field", function()

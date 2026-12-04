@@ -24,6 +24,7 @@ local function define_tests()
                     to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
                 },
                 tokens = { pack = function(args) token_args = args; return "token", nil end },
+                assets = { adopt = function(request) return { upload_id = request.version_id }, nil end },
                 writer = { link_ref = function(crm_id, from_ref, edge_type, to_ref, attrs)
                     writes[#writes + 1] = { crm_id = crm_id, from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs }
                     return true, nil
@@ -53,6 +54,72 @@ local function define_tests()
                 test.is_nil(write.attrs.status)
                 test.is_nil(write.attrs.error)
             end
+        end)
+
+        test.it("keeps a copy error on the edge only when no retry can fix it", function()
+            local writes, code = {}, "asset_too_large"
+            download.deps = {
+                assets = { adopt = function()
+                    return nil, errors.new({ kind = errors.INVALID, message = "copy refused", details = { code = code } })
+                end },
+                writer = { link_ref = function(_, _, _, _, attrs) writes[#writes + 1] = attrs; return true, nil end },
+            }
+            local held = edge("upload", "ready", "")
+            local result, err = download.on_upload_complete({ upload_id = "upload", status = "completed",
+                params = { crm_id = "crm", record_id = "record", attrs = { provider = "test", ref = "11", attempt = 1 } } })
+            test.is_nil(err, tostring(err))
+            test.eq(result.success, true, "the file is ready without its copy")
+            test.eq(writes[1].asset_error, "asset_too_large")
+            test.is_nil(writes[1].asset_id)
+            test.eq(download.ensure_asset("crm", "record", held), true)
+            test.eq(writes[2].asset_error, "asset_too_large")
+            held.attrs.asset_error = "asset_too_large"
+            test.eq(download.ensure_asset("crm", "record", held), false, "a final copy error is not retried")
+            code = "asset_adoption_denied"
+            held.attrs.asset_error = nil
+            test.eq(download.ensure_asset("crm", "record", held), false, "a copy a retry may fix leaves the edge")
+            test.eq(#writes, 2)
+        end)
+
+        test.it("drops the CRM's copy with the edge it belongs to, and only then", function()
+            local unlinked, reaped = {}, {}
+            download.deps = {
+                assets = { reap = function(request) reaped[#reaped + 1] = request; return { deleted = true }, nil end },
+                writer = { unlink_ref = function(_, _, _, to_ref) unlinked[#unlinked + 1] = to_ref; return true, nil end },
+            }
+            local shared = edge("a", "ready", "")
+            shared.attrs.asset_id = "asset-a"
+            assert(download.retire("crm", "record", shared))
+            assert(download.retire("crm", "record", edge("b", "ready", "")))
+            test.eq(#unlinked, 2)
+            test.eq(#reaped, 1)
+            test.eq(reaped[1].component_id, "crm")
+            test.eq(reaped[1].version_id, "asset-a")
+            test.eq(reaped[1].owner_impl, "kickside.crm.binding:crm")
+        end)
+
+        test.it("tells a reader a file too large to share is too large, not missing", function()
+            local refused = errors.new({ kind = errors.NOT_FOUND, message = "Upload not found" })
+            local held = edge("upload", "ready", "")
+            held.attrs.asset_error = "asset_too_large"
+            files.deps = {
+                reader = {
+                    internal_get_record = function() return nil, nil end,
+                    internal_references = function() return { { edge_type = "attachment", active = true,
+                        to_ref = held.to_ref, attrs = held.attrs } }, nil end,
+                },
+                trusted = {
+                    provenance = function() return { crm_files = { crm_id = "crm", record_id = "record", provider = "test", ref = "11" } }, nil end,
+                    info = function() return { status = "completed", filename = "big.pdf", mime_type = "application/pdf", size = 1 }, nil end,
+                },
+                uploads = { delivery_url = function(id) test.eq(id, "upload"); return nil, refused end },
+            }
+            local link, err = files.record_file_url("crm", "record", "upload")
+            test.is_nil(link)
+            test.eq(err:details().code, "too_large_to_share")
+            held.attrs.asset_error = nil
+            link, err = files.record_file_url("crm", "record", "upload")
+            test.eq(err, refused, "a file without a copy for another reason keeps the uploads answer")
         end)
 
         test.it("preserves callback reference append errors", function()

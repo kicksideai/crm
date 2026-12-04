@@ -20,7 +20,7 @@ entries:
     meta:
       comment: Downloads the files a record's attachment fields promise into uploads, tracks their identity on attachment edges, and reads their state from uploads.
     source: file://download.lua
-    modules: [security, time, uuid]
+    modules: [funcs, security, time, uuid]
     imports:
       component: kickside.component:component
       writer: kickside.crm.command:writer
@@ -38,6 +38,10 @@ entries:
     method: on_upload_complete
     imports: &download_imports
       download: kickside.crm.files:download
+    security:
+      policies:
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: backfill
     kind: function.lua
@@ -49,6 +53,8 @@ entries:
     security:
       policies:
       - kickside.crm:upload_callback_token_call
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: attachments_write
     kind: function.lua
@@ -60,6 +66,8 @@ entries:
     security:
       policies:
       - kickside.crm:upload_callback_token_call
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: attachments_sink
     kind: contract.binding
