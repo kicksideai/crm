@@ -58,6 +58,21 @@ entries:
       - kickside.crm:upload_asset_call
     imports: *asset_retention_imports
 
+  # The group a provider declares its parser policies into (kickside/hubspot
+  # >= 0.1.54). A function naming a group no policy belongs to does not run,
+  # so the CRM declares the group itself: with no provider, or one released
+  # before the group, downloads and backfills keep working.
+  - name: attachment_parsers_declaration
+    kind: security.policy
+    meta:
+      private: true
+      comment: Declares the attachment parser group; lets its members read the CRM's own files library entry.
+    groups: [kickside.crm.files:attachment_parsers]
+    policy:
+      resources: kickside.crm.files:files
+      actions: [registry.get]
+      effect: allow
+
   - name: asset_retention_db_access
     kind: security.policy
     meta:
@@ -88,6 +103,10 @@ entries:
     method: backfill
     imports: *download_imports
     security:
+      # Policies a provider declares for the CRM's parsing of its field values
+      # (kickside/hubspot >= 0.1.54).
+      groups:
+      - kickside.crm.files:attachment_parsers
       policies:
       - kickside.crm:upload_callback_token_call
       - kickside.crm:upload_asset_access
@@ -101,6 +120,10 @@ entries:
     method: write
     imports: *download_imports
     security:
+      # Policies a provider declares for the CRM's parsing of its field values
+      # (kickside/hubspot >= 0.1.54).
+      groups:
+      - kickside.crm.files:attachment_parsers
       policies:
       - kickside.crm:upload_callback_token_call
       - kickside.crm:upload_asset_access
