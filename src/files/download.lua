@@ -2,8 +2,11 @@
 -- Attachment identity is stable within an attempt; uploads owns its state.
 local funcs = require("funcs")
 local security = require("security")
+local sql = require("sql")
 local time = require("time")
 local uuid = require("uuid")
+local types = require("types")
+local file_assets = require("file_assets")
 local writer = require("writer")
 local files = require("files")
 local component = require("component")
@@ -26,16 +29,23 @@ M.RETRYABLE = { download_failed = true, no_access = true, expired = true, conver
 
 -- The CRM's own copy of a downloaded file (#1640): uploads opens a personal
 -- upload to its owner only, a component-owned one to READ on the component.
+-- Each copy is reserved in file_assets before uploads makes it; the CRM's
+-- retention (asset_retention) reaps it once no record references it.
 M.ADOPT = "kickside.uploads:adopt_component_upload"
-M.REAP = "kickside.uploads:reap_component_upload"
-M.OWNER_IMPL = "kickside.crm.binding:crm"
 M.ASSET_LEASE_SECONDS = 300
 -- Copy errors no later pass retries: the copy can never be made.
 M.ASSET_FINAL = { asset_too_large = true }
 
 local assets = {
     adopt = function(request: any) return funcs.new():call(M.ADOPT, request) end,
-    reap = function(request: any) return funcs.new():call(M.REAP, request) end,
+    reserve = function(crm_id: string, asset_id: string, upload_id: string, lease_until: string): (boolean?, string?)
+        local db, db_err = sql.get(types.db_id())
+        if db_err or not db then return nil, "crm database unavailable: " .. tostring(db_err) end
+        local ok, err = file_assets.reserve(db, crm_id, asset_id, upload_id, lease_until,
+            os.date("!%Y-%m-%dT%H:%M:%SZ") :: string)
+        db:release()
+        return ok, err
+    end,
 }
 
 M.deps = {
@@ -116,6 +126,12 @@ function M.share(crm_id: string, upload_id: string): (string?, string?)
     local asset_id, id_err = M.asset_id(upload_id)
     if not asset_id then return nil, tostring(id_err) end
     local lease = time.now():utc():add(M.ASSET_LEASE_SECONDS * time.SECOND):format(time.RFC3339)
+    local reserved, reserve_err = M.deps.assets.reserve(crm_id, asset_id, upload_id, lease)
+    if not reserved then
+        require("logger"):named("kickside.crm.files"):warn("the CRM's copy of a record file was not reserved", {
+            crm_id = crm_id, upload_id = upload_id, error = tostring(reserve_err) })
+        return nil, "asset_reservation_failed"
+    end
     local _, err = M.deps.assets.adopt({ upload_id = upload_id, component_id = crm_id,
         version_id = asset_id, lease_until = lease })
     if err then
@@ -145,29 +161,10 @@ function M.ensure_asset(crm_id: string, record_id: string, edge: Map): (string?,
     return "shared", code, nil
 end
 
-local function reap_denied(err: any): boolean
-    local details = type(err) == "userdata" and err:details() or {}
-    return type(details) == "table" and details.code == "asset_reap_denied"
-end
-
--- retire(crm_id, record_id, edge) -> drops the CRM's copy of the edge's file,
--- then unlinks the edge; the download itself stays (#1118). The copy goes
--- first: the edge is the only place its id is kept, so a failed reap leaves
--- the edge for the next pass. A refused reap, which no retry fixes, is
--- logged and the edge unlinked anyway. The edge says whether the copy
--- exists; its id is derived from the upload id, as record_file_url does.
+-- retire(crm_id, record_id, edge) -> unlinks the edge; the download itself
+-- stays (#1118). The CRM's copy of its file is reaped by asset_retention
+-- once no other record references the file.
 function M.retire(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
-    local attrs = type(edge.attrs) == "table" and edge.attrs or {}
-    if trim(attrs.asset_id) ~= "" then
-        local asset_id, id_err = M.asset_id(trim(edge.to_ref):sub(6))
-        if not asset_id then return nil, id_err end
-        local _, reap_err = M.deps.assets.reap({ component_id = crm_id, version_id = asset_id, owner_impl = M.OWNER_IMPL })
-        if reap_err and not reap_denied(reap_err) then return nil, reap_err end
-        if reap_err then
-            require("logger"):named("kickside.crm.files"):warn("the CRM's copy of a record file was not dropped", {
-                crm_id = crm_id, record_id = record_id, asset_id = asset_id, error = tostring(reap_err) })
-        end
-    end
     local _, err = M.deps.writer.unlink_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, trim(edge.to_ref))
     if err then return nil, err end
     return true, nil
@@ -325,6 +322,12 @@ function M.on_upload_complete(args: any): (Map?, error?)
     if trim(params.crm_id) == "" or trim(params.record_id) == "" or trim(input.upload_id) == "" then
         return nil, errors.new({ kind = errors.INVALID, message = "upload callback without crm_id, record_id or upload_id" })
     end
+    -- A record deleted while its file was processed gets neither a copy nor an
+    -- edge. One deleted after this read leaves an edge no record holds:
+    -- asset_retention reaps its copy once the reservation lease runs out.
+    local record, read_err = M.deps.reader.internal_get_record(trim(params.crm_id), trim(params.record_id))
+    if read_err then return nil, read_err end
+    if not record then return { success = true, changed = false }, nil end
     local attrs = type(params.attrs) == "table" and params.attrs or {}
     local edge_attrs: Map = { provider = attrs.provider, ref = attrs.ref, attempt = attrs.attempt }
     if trim(input.status) == "completed" then

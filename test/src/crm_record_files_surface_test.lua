@@ -218,6 +218,28 @@ local function shared_of(execute: Executor, crm_id: string, record_id: string, u
     error("the CRM kept no copy of upload " .. upload_id)
 end
 
+local RETENTION = "kickside.crm.files:asset_retention"
+
+-- collect(crm_id) -- the reservation leases of the CRM's copies run out, then
+-- the CRM's retention runs as Core runs it.
+local function collect(execute: Executor, crm_id: string)
+    local db = assert(sql.get("app:db"))
+    local _, err = db:execute("UPDATE kickside_crm_file_asset SET lease_until = $1 WHERE crm_id = $2",
+        { "2000-01-01T00:00:00Z", crm_id })
+    db:release()
+    test.is_nil(err, tostring(err))
+    local raw, run_err = execute:call(RETENTION, {})
+    test.is_nil(run_err, tostring(run_err))
+    test.eq(map(raw).success, true, tostring(map(raw).error))
+end
+
+local function delete_record(execute: Executor, crm_id: string, record_id: string)
+    local raw, err = execute:call(WRITER, { crm_id = crm_id, commands = {
+        { type = "kickside.crm.events:record.deleted", body = { record_id = record_id, object_type = "person" } } } })
+    test.is_nil(err, tostring(err))
+    test.eq(map(raw).ok, true, tostring(map(raw).error))
+end
+
 local function define_tests()
     test.describe("CRM record file downloads", function()
         test.it("reads the upload outcome despite a stale pre-ingest failure", function()
@@ -592,8 +614,9 @@ local function define_tests()
 
             set_files(execute, crm_id, record_id, "11")
             test.eq(deliver(execute, crm_id, record_id).result, "updated")
+            collect(execute, crm_id)
             local _, gone_err = bytes_as(reader_actor, gone_asset)
-            test.not_nil(gone_err, "the CRM's copy goes with the edge")
+            test.not_nil(gone_err, "the CRM's copy goes once no record references its file")
 
             local out = files_of(execute, crm_id, record_id)
             test.eq(#out, 1)
@@ -648,6 +671,76 @@ local function define_tests()
             for _, edge in ipairs(edges_of(execute, crm_id, record_id)) do
                 if edge.upload_id == other_id then test.eq(edge.active, true) end
             end
+        end)
+    end)
+
+    test.describe("CRM record file copies follow their records (#1673)", function()
+        -- ready_copies(...) -> the upload id and the CRM's copy of refs 11 and 22.
+        local function ready_copies(execute: Executor, crm_id: string, record_id: string): { [string]: Map }
+            deliver(execute, crm_id, record_id)
+            local out: { [string]: Map } = {}
+            for _, file in ipairs(files_of(execute, crm_id, record_id)) do
+                local upload_id = tostring(file.upload_id)
+                out[tostring(file.ref)] = { upload_id = upload_id, asset_id = shared_of(execute, crm_id, record_id, upload_id) }
+            end
+            return out
+        end
+
+        test.it("reaps the copies of a deleted record's files and keeps the downloads", function()
+            local execute, crm_id, record_id = fixture()
+            local copies = ready_copies(execute, crm_id, record_id)
+            local reader_actor = select(2, reader_of(crm_id, 1))
+            test.eq(bytes_as(reader_actor, tostring(copies["11"].asset_id)), "file 11")
+
+            delete_record(execute, crm_id, record_id)
+            collect(execute, crm_id)
+            for _, ref in ipairs({ "11", "22" }) do
+                local _, gone_err = bytes_as(reader_actor, tostring(copies[ref].asset_id))
+                test.not_nil(gone_err, "the copy of " .. ref .. " goes with its record")
+                test.not_nil(trusted_reader.provenance(tostring(copies[ref].upload_id)), "the download of " .. ref .. " stays")
+            end
+            collect(execute, crm_id)
+        end)
+
+        test.it("keeps a copy while another record references its file, and reaps it with the last", function()
+            local execute, crm_id, record_id = fixture()
+            local shared = ready_copies(execute, crm_id, record_id)["11"]
+            local other = call(execute, "create_record", { crm_id = crm_id, object_type = "person", values = { name = "Bo" } })
+            test.eq(other.success, true, tostring(other.error))
+            local other_id = tostring(other.record_id)
+            local linked, link_err = execute:call(WRITER, { link_ref = true, crm_id = crm_id, from_ref = "crm:" .. other_id,
+                edge_type = "attachment", to_ref = "file:" .. tostring(shared.upload_id),
+                attrs = { provider = "test", ref = "11", attempt = 1, asset_id = shared.asset_id } })
+            test.is_nil(link_err, tostring(link_err))
+            test.eq(map(linked).ok, true, tostring(map(linked).error))
+            local reader_actor = select(2, reader_of(crm_id, 1))
+
+            delete_record(execute, crm_id, record_id)
+            collect(execute, crm_id)
+            test.eq(bytes_as(reader_actor, tostring(shared.asset_id)), "file 11", "one of two references removed: the copy stays")
+
+            delete_record(execute, crm_id, other_id)
+            collect(execute, crm_id)
+            local _, gone_err = bytes_as(reader_actor, tostring(shared.asset_id))
+            test.not_nil(gone_err, "the last reference removed: the copy goes")
+        end)
+
+        test.it("makes no copy again for a completion that arrives after its record was deleted", function()
+            local execute, crm_id, record_id = fixture()
+            local copy = ready_copies(execute, crm_id, record_id)["11"]
+            local before = #linked_events(crm_id, tostring(copy.upload_id))
+            delete_record(execute, crm_id, record_id)
+            collect(execute, crm_id)
+
+            local late, late_err = execute:call(ON_COMPLETE, { upload_id = tostring(copy.upload_id), status = "completed",
+                params = { crm_id = crm_id, record_id = record_id, attrs = { provider = "test", ref = "11", attempt = 1 } } })
+            test.is_nil(late_err, tostring(late_err))
+            test.eq(map(late).success, true)
+            test.eq(map(late).changed, false)
+            test.eq(#linked_events(crm_id, tostring(copy.upload_id)), before, "no edge for a deleted record")
+            local _, gone_err = bytes_as(select(2, reader_of(crm_id, 1)), tostring(copy.asset_id))
+            test.not_nil(gone_err, "the copy reaped with its record stays gone")
+            collect(execute, crm_id)
         end)
     end)
 

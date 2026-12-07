@@ -34,6 +34,13 @@ entries:
     source: file://sink_receipts.lua
     modules: [sql]
 
+  - name: file_assets
+    kind: library.lua
+    meta:
+      comment: The CRM's own copies of record files - reserved before uploads makes one, found once no record references it.
+    source: file://file_assets.lua
+    modules: [sql]
+
   - name: materializer
     kind: library.lua
     meta:

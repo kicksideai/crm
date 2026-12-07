@@ -20,8 +20,10 @@ entries:
     meta:
       comment: Downloads the files a record's attachment fields promise into uploads, tracks their identity on attachment edges, and reads their state from uploads.
     source: file://download.lua
-    modules: [funcs, logger, security, time, uuid]
+    modules: [funcs, logger, security, sql, time, uuid]
     imports:
+      types: kickside.crm:types
+      file_assets: kickside.crm.persist:file_assets
       component: kickside.component:component
       writer: kickside.crm.command:writer
       files: kickside.crm.files:files
@@ -29,6 +31,41 @@ entries:
       attachment_ingest: kickside.uploads:attachment_ingest
       upload_tokens: kickside.uploads.persist:upload_tokens
       execution_identity: kickside.execution:execution_identity
+
+  - name: asset_retention_impl
+    kind: library.lua
+    meta:
+      comment: The CRM's file copy retention behind asset_retention, a library so its suite can stub uploads.
+    source: file://asset_retention.lua
+    modules: [funcs, logger, sql, time]
+    imports: &asset_retention_imports
+      types: kickside.crm:types
+      file_assets: kickside.crm.persist:file_assets
+
+  - name: asset_retention
+    kind: function.lua
+    meta:
+      type: kickside.retention.owner
+      comment: Reap the CRM's own copies of record files once no record references them, through Core retention.
+    source: file://asset_retention.lua
+    method: run
+    modules: [funcs, logger, sql, time]
+    security:
+      actor: { id: system:kickside.crm.files.asset_retention }
+      policies:
+      - kickside.crm.files:asset_retention_db_access
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
+    imports: *asset_retention_imports
+
+  - name: asset_retention_db_access
+    kind: security.policy
+    meta:
+      comment: Let the CRM's file copy retention open the CRM database.
+    policy:
+      resources: '*'
+      actions: [db.get]
+      effect: allow
 
   - name: on_upload_complete
     kind: function.lua

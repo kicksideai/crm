@@ -107,3 +107,16 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 12_file_asset
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [crm, storage, retention]
+      comment: Track the CRM's own copies of record files from reservation until retention reaps them.
+      target_db: app:db
+      timestamp: "2026-12-07T00:00:00Z"
+    source: file://12_file_asset.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate

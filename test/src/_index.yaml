@@ -1194,6 +1194,20 @@ entries:
       download: kickside.crm.files:download
       files: kickside.crm.files:files
 
+  - name: crm_record_files_retention_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: kickside_crm
+      group: CRM
+      comment: kickside.crm.files:asset_retention on the CRM's tables -- a copy goes once its last record reference is gone and its lease ran out.
+    source: file://crm_record_files_retention_test.lua
+    method: run
+    modules: [sql, uuid, time]
+    imports:
+      test: wippy.test:test
+      asset_retention: kickside.crm.files:asset_retention_impl
+
   - name: crm_record_files_surface_test
     kind: function.lua
     meta:

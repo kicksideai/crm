@@ -33,7 +33,7 @@ modules:
       version: 0.1.43
       hash: a0cdc3572ea82c4093b7f0c013cf70c52c1751378c334705f2036daf1a16f554
     - name: kickside/uploads
-      version: 0.3.41
+      version: 0.3.45
     - name: kickside/users
       version: 0.1.53
       hash: 5489eae7a01f28ec14e0d98911ee5acf83366900ece6f4fec70ab1dbefa57b8e
@@ -47,8 +47,8 @@ modules:
       version: 0.3.18
       hash: c7e71b358539b450b49b55e725f60f2dac8218e1c596cf3a473ce71e36b10a9b
     - name: wippy/dataflow
-      version: 0.7.39
-      hash: 6a49279f5804ced23ed37efbe9df7383fd5afa2e48506c72662e3f194f294958
+      version: 0.7.40
+      hash: dee3dc83fa307ce2e19460fb6ed305fae0d4a4bce0a505e8780b32f86ef50074
     - name: wippy/llm
       version: 0.5.30
       hash: 47ac0bc2848f98ccc0342be5fd4410c65f532f40e18c746f92455509bd195b49
