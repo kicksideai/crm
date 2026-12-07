@@ -27,7 +27,7 @@ M.ERRORS_SHOWN = 5
 -- Errors worth another download: the file may come later or access may return.
 M.RETRYABLE = { download_failed = true, no_access = true, expired = true, conversion_failed = true }
 
--- The CRM's own copy of a downloaded file (#1640): uploads opens a personal
+-- The CRM's own copy of a downloaded file: uploads opens a personal
 -- upload to its owner only, a component-owned one to READ on the component.
 -- Each copy is reserved in file_assets before uploads makes it; the CRM's
 -- retention (asset_retention) reaps it once no record references it.
@@ -162,7 +162,7 @@ function M.ensure_asset(crm_id: string, record_id: string, edge: Map): (string?,
 end
 
 -- retire(crm_id, record_id, edge) -> unlinks the edge; the download itself
--- stays (#1118). The CRM's copy of its file is reaped by asset_retention
+-- stays. The CRM's copy of its file is reaped by asset_retention
 -- once no other record references the file.
 function M.retire(crm_id: string, record_id: string, edge: Map): (boolean?, error?)
     local _, err = M.deps.writer.unlink_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, trim(edge.to_ref))

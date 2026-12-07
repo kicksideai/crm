@@ -208,7 +208,7 @@ local function bytes_as(actor: any, upload_id: string): (string?, unknown?)
 end
 
 -- shared_of(...) -> the CRM's own copy of the upload, once the completion
--- callback wrote it on the edge (#1640).
+-- callback wrote it on the edge.
 local function shared_of(execute: Executor, crm_id: string, record_id: string, upload_id: string): string
     for _ = 1, 100 do
         local asset = edge_to(execute, crm_id, record_id, upload_id).asset_id
@@ -674,7 +674,7 @@ local function define_tests()
         end)
     end)
 
-    test.describe("CRM record file copies follow their records (#1673)", function()
+    test.describe("CRM record file copies follow their records", function()
         -- ready_copies(...) -> the upload id and the CRM's copy of refs 11 and 22.
         local function ready_copies(execute: Executor, crm_id: string, record_id: string): { [string]: Map }
             deliver(execute, crm_id, record_id)
@@ -756,7 +756,7 @@ local function define_tests()
             test.eq(link.filename, "11.txt")
         end)
 
-        -- #1640: since uploads 0.3.21 a download opens to its owner only; the
+        -- Since uploads 0.3.21 a download opens to its owner only; the
         -- CRM's own copy opens to READ on the CRM.
         test.it("opens a ready file to a CRM reader who did not download it, and to no one else", function()
             local execute, crm_id, record_id = fixture()

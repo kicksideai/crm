@@ -426,7 +426,7 @@ end
 -- ready files, good for URL_TTL_SECONDS (#1115). uploads.delivery_url leaves
 -- the access check to its caller: owned_file is it. The link is to the CRM's
 -- own copy, which READ on the CRM opens; a download uploads serves to its
--- owner only, since uploads 0.3.21 (#1640). The edge says whether the copy
+-- owner only, since uploads 0.3.21. The edge says whether the copy
 -- exists; its id is derived from the upload id, not read from the edge. A
 -- file without a copy is linked as before.
 function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Map?, error?)

@@ -157,7 +157,7 @@ entries:
       actions: [funcs.call, funcs.security]
       effect: allow
 
-  # The CRM's own copy of a record file (#1640): adopt after a download, reap
+  # The CRM's own copy of a record file: adopt after a download, reap
   # when the edge is retired. uploads checks the uploader, the CRM's WRITE and,
   # on reap, the copy's stored owner and implementation itself.
   - name: upload_asset_access

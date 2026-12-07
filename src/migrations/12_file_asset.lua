@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- The CRM's own copies of record files (#1640): reserved before uploads makes
+-- The CRM's own copies of record files: reserved before uploads makes
 -- one, kept until the CRM's retention reaps it.
 
 local INDEX = "CREATE INDEX idx_kickside_crm_file_asset_lease ON kickside_crm_file_asset (lease_until)"

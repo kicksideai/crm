@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- The CRM's own copies of record files (#1640). uploads asks the caller to
+-- The CRM's own copies of record files. uploads asks the caller to
 -- reserve a copy's id and lease before it makes the copy and to keep that
 -- reservation until the copy is collected; a row here is that reservation.
 -- A copy is referenced while an active attachment edge of a record that still

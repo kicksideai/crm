@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- Core retention owner for the CRM's own copies of record files (#1640).
+-- Core retention owner for the CRM's own copies of record files.
 -- Core runs it after projection progress, on its deadlines and on recovery.
 -- A copy no record references any more, once its reservation lease has run
 -- out, is reaped through uploads and forgotten. This covers a deleted record,

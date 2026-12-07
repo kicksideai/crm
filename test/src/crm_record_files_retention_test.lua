@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- kickside.crm.files:asset_retention (#1673) on the CRM's tables, uploads
+-- kickside.crm.files:asset_retention on the CRM's tables, uploads
 -- stubbed: a copy goes once the last record referencing its file is gone and
 -- its reservation lease has run out. The clock stands in 2000, so only the
 -- rows these tests write are due.
@@ -155,6 +155,17 @@ local function define_tests()
             local again = run()
             test.eq(#reaped, 1)
             test.eq(again.deleted, 0)
+        end)
+
+        test.it("asks to continue while a full page was reaped, and stops after the rest", function()
+            local crm_id = uuid.v4()
+            for _ = 1, asset_retention.PAGE + 1 do reserve(crm_id, uuid.v4(), PAST) end
+            local first = run()
+            test.eq(first.deleted, asset_retention.PAGE)
+            test.eq(first.needs_continue, true)
+            local second = run()
+            test.eq(second.deleted, 1)
+            test.eq(second.needs_continue, false)
         end)
 
         test.it("keeps a copy uploads cannot collect yet and looks again soon", function()

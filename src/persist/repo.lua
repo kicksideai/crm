@@ -1254,6 +1254,9 @@ function M.destroy_crm(db: sql.DB, crm_id: string)
             if object.fts_table then execute(tx, "DROP TABLE IF EXISTS " .. object.fts_table) end
             execute(tx, "DROP TABLE IF EXISTS " .. object.table_name)
         end
+        -- kickside_crm_file_asset stays out of this list on purpose: uploads does
+        -- not drop a CRM's copies with the CRM, so asset_retention reaps them from
+        -- these rows once the records and edges below are gone.
         for _, table_name in ipairs({
             "kickside_crm_conditional_outcome", "kickside_crm_merge_resolution", "kickside_crm_merge_decision",
             "kickside_crm_alias_secret", "kickside_crm_alias_reservation", "kickside_crm_alias",
