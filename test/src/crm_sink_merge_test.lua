@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: MIT
+local json = require("json")
 local sql = require("sql")
 local storage = require("storage")
 local test = require("test")
@@ -177,6 +178,26 @@ local function define()
             test.eq(replayed.success, true, error_text(replayed))
             test.eq(replayed.result, first.result)
             test.eq(f.event_count(crm_id), events)
+        end)
+
+        -- An empty `set` is stored as a JSON array, and a subscriber reading
+        -- `payload.set.<field>` fails on it.
+        test.it("merges with nothing to set and writes no set on the survivor's update", function()
+            local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+            seed_predecessors(crm_id, execute)
+            local existing = call_sink(execute, request(crm_id, "person:3:v1", person("person:3", { name = "Pat Lee" })))
+            test.eq(existing.success, true, error_text(existing))
+
+            local merged = call_sink(execute, request(crm_id, "person:3:v2", person("person:3", {}, { "person:1", "person:2" })))
+            test.eq(merged.success, true, error_text(merged))
+            test.is_nil(stored(crm_id, "person", "person:1"))
+            test.is_nil(stored(crm_id, "person", "person:2"))
+            local rows = query("SELECT body FROM kickside_event WHERE thread_id = $1 AND type = $2 ORDER BY seq DESC LIMIT 1",
+                { crm_id, types.EVENTS.RECORD_UPDATED })
+            local body = map(json.decode(tostring(rows[1].body)))
+            test.is_nil(body.set)
+            test.eq(#list(body.unset), 0)
+            test.is_true(map(body.delivery).payload_hash ~= nil, "the update carries the delivery")
         end)
 
         test.it("writes a record whose absorbed records are absent exactly like a plain one", function()

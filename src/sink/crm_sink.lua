@@ -457,8 +457,10 @@ function M.write(req: unknown): UnknownMap
     local body = (command :: Command).body :: UnknownMap
     if (command :: Command).type == types.EVENTS.RECORD_UPDATED and commands.changes_nothing(body) then
         if #absorbing.commands > 0 then
-            -- The delivery's own event must land with the merges it binds.
-            body.set = {}
+            -- The delivery's own event must land with the merges it binds, and the
+            -- domain wants one change map on it: an empty unset is an array as an
+            -- unset always is, and leaves `set` absent.
+            body.unset = {}
         else
             local record_id = trim(input.record_id)
             local exists, exists_err = record_exists(crm_id, record_id)

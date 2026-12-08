@@ -127,9 +127,8 @@ carries only what changed: a set value (an emptied field from a sync arrives as
 `set.file_url = ""`) or a cleared one in `unset`. Test `set` with
 `type(payload.set) == "map"`, not `!= nil`: reading a field of an array fails
 the filter, and `set` can still be an empty array. The CRM's own writers no
-longer store one, but older events, commands posted as they are to the commands
-endpoint, and a sink delivery that merges source records with nothing to set
-still carry it.
+longer store one, but older events and commands posted as they are to the
+commands endpoint can still carry it.
 
 ### Host requirements
 

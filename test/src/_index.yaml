@@ -693,7 +693,7 @@ entries:
       comment: CRM writable sink merges the records a delivered record absorbed into it.
     source: file://crm_sink_merge_test.lua
     method: run
-    modules: [sql]
+    modules: [json, sql]
     imports:
       test: wippy.test:test
       types: kickside.crm:types
