@@ -228,6 +228,74 @@ local function define_receipts()
             test.eq(bogus.error.code, "invalid_request")
             test.is_true(bogus.error.message:find("provenance", 1, true) ~= nil, bogus.error.message)
         end)
+
+        -- An empty `set` is stored as a JSON array, and a subscriber reading
+        -- `payload.set.<field>` fails on it.
+        local function last_body(crm_id: string): Map
+            local rows = f.query("SELECT body FROM kickside_event WHERE thread_id = $1 ORDER BY seq DESC LIMIT 1", { crm_id })
+            local body = map(rows[1]).body
+            return type(body) == "string" and map(json.decode(body :: string)) or map(body)
+        end
+        local function record(values: Map): Map
+            return { kind = "record", object_type = "entity", record_id = "entity:quiet", values = values }
+        end
+
+        test.it("writes no update for a delivery with nothing to change and still lists its key", function()
+            local crm_id, execute = f.crm()
+            local created = call_sink(execute, request(crm_id, "record:quiet:1", record({ name = "Quiet" })))
+            test.eq(created.success, true, error_text(created))
+            test.eq(event_count(crm_id), 1)
+
+            local again = call_sink(execute, request(crm_id, "record:quiet:2", record({})))
+            test.eq(again.success, true, error_text(again))
+            test.eq(again.result, "updated")
+            test.eq(again.dest_ref.record_id, "entity:quiet")
+            local named = call_sink(execute, request(crm_id, "record:quiet:3", record({}), "upsert", map(created.dest_ref)))
+            test.eq(named.success, true, error_text(named))
+            local updated = call_sink(execute, request(crm_id, "record:quiet:4", {
+                kind = "record", object_type = "entity", record_id = "entity:quiet", set = {}, unset = {},
+            }, "update"))
+            test.eq(updated.success, true, error_text(updated))
+            test.eq(event_count(crm_id), 1)
+
+            local replayed = call_sink(execute, request(crm_id, "record:quiet:2", record({})))
+            test.eq(replayed.success, true, error_text(replayed))
+            test.eq(event_count(crm_id), 1)
+            local listed = call_list_keys(execute, { config = { crm_id = crm_id }, origin = f.ORIGIN })
+            test.eq(table.concat(key_ids(listed), ","), "record:quiet:1,record:quiet:2,record:quiet:3,record:quiet:4")
+        end)
+
+        test.it("writes no empty change beside a real one", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:quiet:1", record({ name = "Quiet" }))).success, true)
+            local renamed = call_sink(execute, request(crm_id, "record:quiet:2", record({ name = "Loud" })))
+            test.eq(renamed.success, true, error_text(renamed))
+            local body = last_body(crm_id)
+            test.eq(map(body.set).name, "Loud")
+            test.is_nil(body.unset)
+
+            local set = call_sink(execute, request(crm_id, "record:quiet:3", {
+                kind = "record", object_type = "entity", record_id = "entity:quiet",
+                set = { name = "Louder" }, unset = {}, set_if_absent = {}, append_unique = {},
+            }, "update"))
+            test.eq(set.success, true, error_text(set))
+            body = last_body(crm_id)
+            test.eq(map(body.set).name, "Louder")
+            test.is_nil(body.unset)
+            test.is_nil(body.set_if_absent)
+            test.is_nil(body.append_unique)
+        end)
+
+        test.it("answers nothing to change on a missing record as a dependency on it", function()
+            local crm_id, execute = f.crm()
+            local ghost = call_sink(execute, request(crm_id, "record:ghost:1", {
+                kind = "record", object_type = "entity", record_id = "entity:ghost", set = {},
+            }, "update"))
+            test.eq(ghost.success, false)
+            test.eq(ghost.error.code, "dependency_missing")
+            test.eq(ghost.error.dependency_key, "crm:" .. crm_id .. ":record:entity:ghost")
+            test.eq(event_count(crm_id), 0)
+        end)
     end)
 end
 

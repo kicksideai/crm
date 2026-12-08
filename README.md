@@ -125,9 +125,11 @@ downloads at once and a removed one is unlinked at once:
 Use the object type and attribute of your marked field. `record_updated`
 carries only what changed: a set value (an emptied field from a sync arrives as
 `set.file_url = ""`) or a cleared one in `unset`. Test `set` with
-`type(payload.set) == "map"`, not `!= nil`: an update written before this
-release with nothing to set stored `set` as an empty array, and reading a field
-of an array fails the filter.
+`type(payload.set) == "map"`, not `!= nil`: reading a field of an array fails
+the filter, and `set` can still be an empty array. The CRM's own writers no
+longer store one, but older events, commands posted as they are to the commands
+endpoint, and a sink delivery that merges source records with nothing to set
+still carry it.
 
 ### Host requirements
 

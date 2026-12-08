@@ -17,6 +17,18 @@ local function trim(value: unknown): string
     return (value:gsub("^%s*(.-)%s*$", "%1"))
 end
 
+-- given(value) -> the value, or nil for an empty table: an empty `set` is stored
+-- as a JSON array, which a subscriber reading `payload.set.<field>` fails on.
+local function given(value: unknown): unknown?
+    if type(value) == "table" and next(value :: UnknownMap) == nil then return nil end
+    return value
+end
+
+-- True when a record.updated body names no field to change.
+function M.changes_nothing(body: UnknownMap): boolean
+    return body.set == nil and body.unset == nil and body.set_if_absent == nil and body.append_unique == nil
+end
+
 -- Canonical source attribution a writer may attach to any write. Optional:
 -- the durable write protocol keys identity on origin + idempotency, and
 -- provenance rides the event body as the record of where the data came from.
@@ -193,15 +205,15 @@ function M.command_for(operation: string, input: UnknownMap,
             if input.set == nil and input.unset == nil and input.set_if_absent == nil and input.append_unique == nil then
                 return nil, nil, nil, "record updates require input.set, input.set_if_absent, input.append_unique, or input.unset"
             end
-            body.set, body.unset = input.set, input.unset
-            body.set_if_absent, body.append_unique = input.set_if_absent, input.append_unique
+            body.set, body.unset = given(input.set), given(input.unset)
+            body.set_if_absent, body.append_unique = given(input.set_if_absent), given(input.append_unique)
             event_type, outcome = types.EVENTS.RECORD_UPDATED, "updated"
         elseif operation == "upsert" then
             if current_ref == nil then
                 -- record_id is the natural key either way; _update_shape carries the
                 -- resolution the caller already made.
                 if input._update_shape then
-                    body.set, body.unset = input.values, {}
+                    body.set = given(input.values)
                     event_type, outcome = types.EVENTS.RECORD_UPDATED, "updated"
                 else
                     body.values = input.values
@@ -215,7 +227,7 @@ function M.command_for(operation: string, input: UnknownMap,
                     or trim(ref.record_id) ~= record_id then
                     return nil, nil, nil, "dest_ref must match config.crm_id, input.object_type, and input.record_id"
                 end
-                body.set, body.unset = input.values, {}
+                body.set = given(input.values)
                 event_type, outcome = types.EVENTS.RECORD_UPDATED, "updated"
             end
         else

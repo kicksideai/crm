@@ -219,6 +219,13 @@ local function define_tests()
             call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", set = {} })
             call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", set = {}, unset = {} })
             test.eq(#updates(), 0)
+            -- Nothing to change on a record that does not exist is still a failure.
+            local ghost, ghost_err = execute:call("kickside.crm.traits:update_record", {
+                crm_id = crm_id, object_type = "deal", record_id = "deal:absent", set = {},
+            })
+            test.is_nil(ghost)
+            test.is_true(errors.is(ghost_err, errors.INVALID), tostring(ghost_err))
+            test.contains(tostring(ghost_err), "record not found")
             call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", unset = { "notes" } })
             local rows = updates()
             test.eq(#rows, 1)

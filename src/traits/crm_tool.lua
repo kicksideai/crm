@@ -241,8 +241,17 @@ function M.update_record(args: unknown): (UnknownMap?, error?)
     return execute(args, function(component_id: string, input: UnknownMap): (unknown?, error?)
         local record_id = trim(input.record_id)
         local set, unset = given(input.set), given(input.unset)
-        -- Nothing to set or unset changes nothing, and is not written.
-        if set == nil and unset == nil then return { record_id = record_id }, nil end
+        -- Nothing to set or unset changes nothing, and is not written; a missing
+        -- record still fails as a write to it would.
+        if set == nil and unset == nil then
+            local object_type = trim(input.object_type)
+            local exists, exists_err = reader.exists(component_id, record_id, object_type ~= "" and object_type or nil)
+            if exists_err then return nil, exists_err end
+            if not exists then
+                return nil, errors.new({ kind = errors.INVALID, message = "record not found: " .. record_id })
+            end
+            return { record_id = record_id }, nil
+        end
         local written, err = writer.update_record(component_id, record_id, trim(input.object_type), set, unset)
         if not written then return nil, err end
         return { record_id = record_id }, nil

@@ -454,7 +454,30 @@ function M.write(req: unknown): UnknownMap
         if receipt_err then return receipt_err end
         return delivered(recovered.outcome, recovered.dest_ref)
     end
-    ((command :: Command).body :: UnknownMap).delivery = { payload_hash = digest, outcome = outcome, dest_ref = dest_ref }
+    local body = (command :: Command).body :: UnknownMap
+    if (command :: Command).type == types.EVENTS.RECORD_UPDATED and commands.changes_nothing(body) then
+        if #absorbing.commands > 0 then
+            -- The delivery's own event must land with the merges it binds.
+            body.set = {}
+        else
+            local record_id = trim(input.record_id)
+            local exists, exists_err = record_exists(crm_id, record_id)
+            if exists_err then return exists_err end
+            if not exists then
+                local blocked = response_error("dependency_missing", "record not found: " .. record_id, true, "item")
+                local blocked_error = blocked.error :: UnknownMap
+                blocked_error.dependency_key = writer.record_dependency_key(crm_id, record_id)
+                return blocked
+            end
+            -- Nothing to change is not written. The receipt still lists the key,
+            -- or reconcile would delete a record its source still has.
+            local _, receipt_err = commit_receipt(crm_id, origin, operation, idempotency_key, digest,
+                outcome :: string, dest_ref :: UnknownMap)
+            if receipt_err then return receipt_err end
+            return delivered(outcome :: string, dest_ref :: UnknownMap)
+        end
+    end
+    body.delivery ={ payload_hash = digest, outcome = outcome, dest_ref = dest_ref }
     local batch: { Command } = {}
     for _, step in ipairs(absorbing.commands) do batch[#batch + 1] = step end
     batch[#batch + 1] = command :: Command
