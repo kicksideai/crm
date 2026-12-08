@@ -96,6 +96,23 @@ local function define()
             end)
         end
 
+        test.it("reads an existing record given nothing to set without writing an update", function()
+            local crm_id, execute = setup()
+            local _, err = resolve(execute, crm_id, "entity:quiet")
+            test.is_nil(err)
+            local again, again_err = execute:call("kickside.crm.resolution:resolve", {
+                crm_id = crm_id, object_type = "entity", record_id = "entity:other",
+                match = { alias_type = "email", alias_value = "identity@example.test" }, values = {},
+            })
+            test.is_nil(again_err)
+            test.eq((again :: Map).created, false)
+            test.eq((again :: Map).record.record_id, "entity:quiet")
+            test.eq((again :: Map).record.values.name, "Input")
+            local updates = query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1 AND type = $2",
+                { crm_id, types.EVENTS.RECORD_UPDATED })
+            test.eq(tonumber(updates[1].count), 0)
+        end)
+
         test.it("returns the projected create values including schema defaults", function()
             local crm_id, execute = setup()
             local result, err = resolve(execute, crm_id, "entity:defaults")

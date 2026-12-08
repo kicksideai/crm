@@ -230,16 +230,20 @@ function M.create_records(args: unknown): (UnknownMap?, error?)
     end)
 end
 
+-- given(value) -> the value, or nil for an empty table: an empty `set` is stored
+-- as a JSON array, which a subscriber reading `payload.set.<field>` fails on.
+local function given(value: unknown): unknown?
+    if type(value) == "table" and next(value :: UnknownMap) == nil then return nil end
+    return value
+end
+
 function M.update_record(args: unknown): (UnknownMap?, error?)
     return execute(args, function(component_id: string, input: UnknownMap): (unknown?, error?)
         local record_id = trim(input.record_id)
-        local written, err = writer.update_record(
-            component_id,
-            record_id,
-            trim(input.object_type),
-            input.set or {},
-            input.unset or {}
-        )
+        local set, unset = given(input.set), given(input.unset)
+        -- Nothing to set or unset changes nothing, and is not written.
+        if set == nil and unset == nil then return { record_id = record_id }, nil end
+        local written, err = writer.update_record(component_id, record_id, trim(input.object_type), set, unset)
         if not written then return nil, err end
         return { record_id = record_id }, nil
     end)

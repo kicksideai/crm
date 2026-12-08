@@ -773,7 +773,7 @@ entries:
       comment: Registered CRM tools return complete records, the stage-keyed board, the timeline array and a CRMConfig artifact that schema.apply accepts back.
     source: file://crm_tool_shapes_test.lua
     method: run
-    modules: [funcs, json, security, uuid]
+    modules: [funcs, json, security, sql, uuid]
     imports:
       actors: app:actors
       test: wippy.test:test

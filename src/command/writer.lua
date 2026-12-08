@@ -582,7 +582,7 @@ end
 function M.update_record(crm_id: string, record_id: string, object_type: string,
     set: unknown, unset: unknown?): (boolean?, error?)
     return M.append(crm_id, { { type = types.EVENTS.RECORD_UPDATED,
-        body = { record_id = record_id, object_type = object_type, set = set or {}, unset = unset or {} } } })
+        body = { record_id = record_id, object_type = object_type, set = set, unset = unset } } })
 end
 
 function M.merge_suggested(crm_id: string, body: unknown): (boolean?, error?, UnknownMap?)

@@ -145,8 +145,15 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
             external_version = "1",
         }
     end
-    local ok, append_err, result = writer.append(crm_id, { command })
-    if not ok then return nil, append_err end
+    -- An existing record given nothing to set is read, not updated: an empty
+    -- `set` is stored as a JSON array, and a subscriber that reads
+    -- `payload.set.<field>` fails on it.
+    local result: unknown = nil
+    if creating or next(values) ~= nil then
+        local ok, append_err, appended = writer.append(crm_id, { command })
+        if not ok then return nil, append_err end
+        result = appended
+    end
 
     local append_result = type(result) == "table" and result :: AppendResult or nil
     local seq = appended_seq(append_result)

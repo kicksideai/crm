@@ -120,11 +120,14 @@ downloads at once and a removed one is unlinked at once:
 | source | filter |
 | --- | --- |
 | `kickside.crm.ports:record_created` | `payload.object_type == "person" && trim(payload.values.file_url ?? "") != ""` |
-| `kickside.crm.ports:record_updated` | `payload.object_type == "person" && ((payload.set != nil && payload.set.file_url != nil) \|\| (payload.unset != nil && "file_url" in payload.unset))` |
+| `kickside.crm.ports:record_updated` | `payload.object_type == "person" && ((type(payload.set) == "map" && payload.set.file_url != nil) \|\| (payload.unset != nil && "file_url" in payload.unset))` |
 
 Use the object type and attribute of your marked field. `record_updated`
 carries only what changed: a set value (an emptied field from a sync arrives as
-`set.file_url = ""`) or a cleared one in `unset`.
+`set.file_url = ""`) or a cleared one in `unset`. Test `set` with
+`type(payload.set) == "map"`, not `!= nil`: an update written before this
+release with nothing to set stored `set` as an empty array, and reading a field
+of an array fails the filter.
 
 ### Host requirements
 
