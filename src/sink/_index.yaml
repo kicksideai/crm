@@ -15,6 +15,7 @@ entries:
       types: kickside.crm:types
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
+      clearing: kickside.crm.domain:clearing
 
   - name: sink_commands
     kind: library.lua
@@ -68,6 +69,7 @@ entries:
       types: kickside.crm:types
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
+      clearing: kickside.crm.domain:clearing
     security:
       policies:
         - kickside.crm:secret_key_access
@@ -86,6 +88,7 @@ entries:
       types: kickside.crm:types
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
+      clearing: kickside.crm.domain:clearing
 
   - name: crm_sink
     kind: contract.binding

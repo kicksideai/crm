@@ -213,7 +213,7 @@ function M.command_for(operation: string, input: UnknownMap,
                 -- record_id is the natural key either way; _update_shape carries the
                 -- resolution the caller already made.
                 if input._update_shape then
-                    body.set = given(input.values)
+                    body.set, body.unset = given(input.values), given(input.unset)
                     event_type, outcome = types.EVENTS.RECORD_UPDATED, "updated"
                 else
                     body.values = input.values
@@ -227,7 +227,7 @@ function M.command_for(operation: string, input: UnknownMap,
                     or trim(ref.record_id) ~= record_id then
                     return nil, nil, nil, "dest_ref must match config.crm_id, input.object_type, and input.record_id"
                 end
-                body.set = given(input.values)
+                body.set, body.unset = given(input.values), given(input.unset)
                 event_type, outcome = types.EVENTS.RECORD_UPDATED, "updated"
             end
         else

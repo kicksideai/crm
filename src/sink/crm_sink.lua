@@ -8,6 +8,7 @@ local types = require("types")
 local writer = require("writer")
 local commands = require("sink_commands")
 local sink_receipts = require("sink_receipts")
+local clearing = require("clearing")
 
 local M = {}
 
@@ -109,7 +110,16 @@ local function stable(value: unknown): string
     return "{" .. table.concat(parts, ",") .. "}"
 end
 
+-- An empty value of a record upsert is left out of the digest: a source that
+-- starts passing an empty field for a version it already delivered without it
+-- repeats the delivery, not conflicts with it.
 local function payload_hash(config: UnknownMap, input: UnknownMap, operation: string, dest_ref: unknown): (string?, string?)
+    if operation == "upsert" and type(input.values) == "table" then
+        local hashed: UnknownMap = {}
+        for key, value in pairs(input) do hashed[key] = value end
+        hashed.values = clearing.without_empty(input.values :: UnknownMap)
+        input = hashed
+    end
     local ok, encoded = pcall(stable, { config = config, input = input, operation = operation, dest_ref = dest_ref })
     if not ok then return nil, tostring(encoded) end
     return tostring(hash.sha256(encoded)), nil
@@ -420,6 +430,18 @@ function M.write(req: unknown): UnknownMap
         local update_shape, shape_err = record_exists(crm_id, trim(input.record_id))
         if shape_err then return shape_err end
         command_input._update_shape = update_shape
+    end
+    if operation == "upsert" and trim(input.kind) == "record" then
+        -- An empty value says the field is empty at the source: nothing on a
+        -- new record, a clear of what an existing one holds.
+        if command_input._update_shape or request.dest_ref ~= nil then
+            local set, unset, clear_err = clearing.update(crm_id, trim(input.object_type), trim(input.record_id),
+                command_input.values :: UnknownMap)
+            if clear_err then return append_failure(clear_err) end
+            command_input.values, command_input.unset = set, unset
+        else
+            command_input.values = clearing.without_empty(command_input.values :: UnknownMap)
+        end
     end
     local command, outcome, dest_ref, command_err = commands.command_for(operation, command_input, request.dest_ref)
     if not command then return validation_error(command_err :: string) end

@@ -123,8 +123,11 @@ downloads at once and a removed one is unlinked at once:
 | `kickside.crm.ports:record_updated` | `payload.object_type == "person" && ((type(payload.set) == "map" && payload.set.file_url != nil) \|\| (payload.unset != nil && "file_url" in payload.unset))` |
 
 Use the object type and attribute of your marked field. `record_updated`
-carries only what changed: a set value (an emptied field from a sync arrives as
-`set.file_url = ""`) or a cleared one in `unset`. Test `set` with
+carries only what changed: a set value or a cleared one in `unset`. A field a
+source mirrors as empty ("" or an empty list in a `crm_records` upsert or a
+`resolve`) arrives in `unset` when the record held a value, and not at all when
+it held none or the field is required; an explicit `update` that sets `""`
+still arrives as `set.file_url = ""`. Test `set` with
 `type(payload.set) == "map"`, not `!= nil`: reading a field of an array fails
 the filter, and `set` can still be an empty array. The CRM's own writers no
 longer store one, but older events and commands posted as they are to the

@@ -296,6 +296,46 @@ local function define_receipts()
             test.eq(ghost.error.dependency_key, "crm:" .. crm_id .. ":record:entity:ghost")
             test.eq(event_count(crm_id), 0)
         end)
+
+        -- A source that mirrors another system gives a field it holds empty
+        -- as an empty value: a clear of a held field, nothing otherwise.
+        test.it("clears a held field an upsert gives empty", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet", note = "Old" }))).success, true)
+            local cleared = call_sink(execute, request(crm_id, "record:clear:2", record({ name = "Quiet", note = "" })))
+            test.eq(cleared.success, true, error_text(cleared))
+            local body = last_body(crm_id)
+            test.eq(table.concat(list(body.unset) :: { string }, ","), "note")
+            test.is_nil(map(body.set).note)
+            local db = assert(sql.get(types.db_id())) :: sql.DB
+            local stored = assert(storage.get(db, applied(db, crm_id), "entity", "entity:quiet"))
+            db:release()
+            test.is_nil(map(map(stored).values).note)
+            test.eq(map(map(stored).values).name, "Quiet")
+        end)
+
+        test.it("writes nothing for an upsert that empties only fields the record does not hold", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet" }))).success, true)
+            local empty = call_sink(execute, request(crm_id, "record:clear:2", record({ note = "", name = "" })))
+            test.eq(empty.success, true, error_text(empty))
+            test.eq(event_count(crm_id), 1)
+        end)
+
+        test.it("creates a record without the empty values of its upsert", function()
+            local crm_id, execute = f.crm()
+            local created = call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet", note = "" })))
+            test.eq(created.success, true, error_text(created))
+            test.is_nil(map(last_body(crm_id).values).note)
+        end)
+
+        test.it("repeats a delivery that came again with empty values added", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet" }))).success, true)
+            local again = call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet", note = "" })))
+            test.eq(again.success, true, error_text(again))
+            test.eq(event_count(crm_id), 1)
+        end)
     end)
 end
 
