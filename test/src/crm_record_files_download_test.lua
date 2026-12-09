@@ -10,6 +10,13 @@ local function edge(upload_id: string, status: string, updated_at: string): { [s
     return { to_ref = "file:" .. upload_id, attrs = { provider = "test", ref = "11", status = status, updated_at = updated_at } }
 end
 
+local function RESERVED() return true, nil end
+
+-- own_upload() -> the upload id the CRM derives for record "record", ref "11", attempt 1.
+local function own_upload(): string
+    return assert(download.upload_id("crm", "record", "test", "11", 1))
+end
+
 local function define_tests()
     test.describe("CRM attachment boundaries", function()
         local original_files, original_download = files.deps, download.deps
@@ -24,6 +31,9 @@ local function define_tests()
                     to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
                 },
                 tokens = { pack = function(args) token_args = args; return "token", nil end },
+                reader = { internal_get_record = function() return { record_id = "record" }, nil end },
+                assets = { reserve = RESERVED, adopt = function(request) return { upload_id = request.version_id }, nil end },
+                files = { state = function() return { status = "ready" }, nil end },
                 writer = { link_ref = function(crm_id, from_ref, edge_type, to_ref, attrs)
                     writes[#writes + 1] = { crm_id = crm_id, from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs }
                     return true, nil
@@ -41,7 +51,11 @@ local function define_tests()
             local result, err = download.fetch("crm", "record", { provider = "test", ref = "11", field = "file_url" }, "", 2)
             test.is_nil(err, tostring(err))
             test.eq(result, "downloaded")
-            test.eq(#writes, 2)
+            test.eq(#writes, 3, "callback, delivery link, the copy restored on it")
+            local asset_id = download.asset_id(token_args.upload_id)
+            test.eq(writes[1].attrs.asset_id, asset_id)
+            test.is_nil(writes[2].attrs.asset_id)
+            test.eq(writes[3].attrs.asset_id, asset_id, "the edge as stored after fetch names the CRM's copy")
             for _, write in ipairs(writes) do
                 test.eq(write.crm_id, "crm")
                 test.eq(write.from_ref, "crm:record")
@@ -55,13 +69,255 @@ local function define_tests()
             end
         end)
 
+        test.it("leaves the copy to the callback when the file is not ready at the delivery link", function()
+            local writes, adopted = {}, 0
+            download.deps = {
+                identity = {
+                    capture = function() return {}, nil end,
+                    to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
+                },
+                tokens = { pack = function() return "token", nil end },
+                assets = { reserve = RESERVED, adopt = function(request) adopted = adopted + 1; return { upload_id = request.version_id }, nil end },
+                files = { state = function() return { status = "pending" }, nil end },
+                writer = { link_ref = function(_, _, _, _, attrs) writes[#writes + 1] = attrs; return true, nil end },
+                ingest = { ingest = function() return { mime_type = "text/plain" }, nil end },
+            }
+            local result, err = download.fetch("crm", "record", { provider = "test", ref = "11", field = "file_url" }, "", 1)
+            test.is_nil(err, tostring(err))
+            test.eq(result, "downloaded")
+            test.eq(#writes, 1)
+            test.is_nil(writes[1].asset_id)
+            test.eq(adopted, 0)
+        end)
+
+        test.it("keeps a copy error on the edge only when no retry can fix it", function()
+            local writes, code = {}, "asset_too_large"
+            download.deps = {
+                reader = { internal_get_record = function() return { record_id = "record" }, nil end },
+                assets = { reserve = RESERVED, adopt = function()
+                    return nil, errors.new({ kind = errors.INVALID, message = "copy refused", details = { code = code } })
+                end },
+                writer = { link_ref = function(_, _, _, _, attrs) writes[#writes + 1] = attrs; return true, nil end },
+            }
+            local held = edge("upload", "ready", "")
+            local result, err = download.on_upload_complete({ upload_id = own_upload(), status = "completed",
+                params = { crm_id = "crm", record_id = "record", attrs = { provider = "test", ref = "11", attempt = 1 } } })
+            test.is_nil(err, tostring(err))
+            test.eq(result.success, true, "the file is ready without its copy")
+            test.eq(writes[1].asset_error, "asset_too_large")
+            test.is_nil(writes[1].asset_id)
+            test.eq(download.ensure_asset("crm", "record", held), "shared")
+            test.eq(writes[2].asset_error, "asset_too_large")
+            held.attrs.asset_error = "asset_too_large"
+            test.eq(download.ensure_asset("crm", "record", held), "skipped", "a final copy error is not retried")
+            code = "asset_adoption_denied"
+            held.attrs.asset_error = nil
+            local outcome, failed_code = download.ensure_asset("crm", "record", held)
+            test.eq(outcome, "share_failed", "a copy a retry may fix leaves the edge")
+            test.eq(failed_code, "asset_adoption_denied")
+            test.eq(#writes, 2)
+        end)
+
+        test.it("unlinks a retired edge and leaves its copy to the CRM's retention", function()
+            local unlinked = {}
+            download.deps = {
+                writer = { unlink_ref = function(_, from_ref, _, to_ref) unlinked[#unlinked + 1] = from_ref .. " " .. to_ref; return true, nil end },
+            }
+            local shared = edge("a", "ready", "")
+            shared.attrs.asset_id = "asset-a"
+            assert(download.retire("crm", "record", shared))
+            test.eq(unlinked[1], "crm:record file:a", "no reap here: another record may still reference the file")
+        end)
+
+        test.it("reserves the copy before uploads makes it, under the id derived from the upload", function()
+            local order = {}
+            download.deps = {
+                assets = {
+                    reserve = function(crm_id, asset_id, upload_id, lease_until)
+                        order[#order + 1] = "reserve"
+                        test.eq(crm_id, "crm")
+                        test.eq(asset_id, (download.asset_id("upload")))
+                        test.eq(upload_id, "upload")
+                        test.not_nil(lease_until)
+                        return true, nil
+                    end,
+                    adopt = function(request)
+                        order[#order + 1] = "adopt"
+                        test.eq(request.version_id, (download.asset_id("upload")))
+                        return { upload_id = request.version_id }, nil
+                    end,
+                },
+            }
+            local asset_id, code = download.share("crm", "upload")
+            test.is_nil(code)
+            test.eq(asset_id, (download.asset_id("upload")))
+            test.eq(table.concat(order, ","), "reserve,adopt")
+        end)
+
+        test.it("makes no copy it could not reserve", function()
+            local adopted = false
+            download.deps = {
+                assets = {
+                    reserve = function() return nil, "database is locked" end,
+                    adopt = function() adopted = true; return {}, nil end,
+                },
+            }
+            local asset_id, code = download.share("crm", "upload")
+            test.is_nil(asset_id)
+            test.eq(code, "asset_reservation_failed")
+            test.eq(adopted, false)
+        end)
+
+        test.it("makes neither a copy nor an edge for a record deleted while its file was processed", function()
+            local adopted, linked = false, false
+            download.deps = {
+                reader = { internal_get_record = function() return nil, nil end },
+                assets = { reserve = RESERVED, adopt = function() adopted = true; return {}, nil end },
+                writer = { link_ref = function() linked = true; return true, nil end },
+            }
+            local result, err = download.on_upload_complete({ upload_id = assert(download.upload_id("crm", "gone", "test", "11", 1)), status = "completed",
+                params = { crm_id = "crm", record_id = "gone", attrs = { provider = "test", ref = "11", attempt = 1 } } })
+            test.is_nil(err, tostring(err))
+            test.eq(result.success, true)
+            test.eq(result.changed, false)
+            test.eq(adopted, false)
+            test.eq(linked, false)
+        end)
+
+        test.it("counts a ready file whose copy failed apart from one that needs nothing", function()
+            local held = edge("held", "ready", "")
+            held.attrs.attempt = 1
+            local copied = edge("copied", "ready", "")
+            copied.attrs.asset_id, copied.attrs.ref = "asset-copied", "12"
+            local all = { held, copied }
+            download.deps = {
+                writer = { require_access = function() return true, nil end },
+                reader = { internal_get_record = function() return { record_id = "record" }, nil end },
+                assets = { reserve = RESERVED, adopt = function()
+                    return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "only the uploading actor",
+                        details = { code = "asset_adoption_denied" } })
+                end },
+                files = {
+                    expected = function() return { { provider = "test", ref = "11" }, { provider = "test", ref = "12" } }, nil end,
+                    edges = function() return all, nil end,
+                    best_edges = function() return { ["test\0" .. "11"] = held, ["test\0" .. "12"] = copied }, nil end,
+                    edge_key = function(e) return "test\0" .. e.attrs.ref end,
+                    state = function() return { status = "ready" }, nil end,
+                    unnamed = function() return {}, nil end,
+                },
+            }
+            local counts = assert(download.download_record("crm", "record", ""))
+            test.eq(counts.share_failed, 1)
+            test.eq(counts.share_error, "asset_adoption_denied")
+            test.eq(counts.skipped, 1)
+            test.eq(counts.shared, 0)
+        end)
+
+        test.it("links the copy derived from the upload, not an id the edge names", function()
+            local held = edge("upload", "ready", "")
+            held.attrs.asset_id = "someone-elses-upload"
+            local asked
+            files.deps = {
+                reader = {
+                    internal_get_record = function() return nil, nil end,
+                    internal_references = function() return { { edge_type = "attachment", active = true,
+                        to_ref = held.to_ref, attrs = held.attrs } }, nil end,
+                },
+                trusted = {
+                    provenance = function() return { crm_files = { crm_id = "crm", record_id = "record", provider = "test", ref = "11" } }, nil end,
+                    info = function() return { status = "completed", filename = "a.pdf", mime_type = "application/pdf", size = 1 }, nil end,
+                },
+                uploads = { delivery_url = function(id) asked = id; return "/api/v1/uploads/" .. id .. "/raw", nil end },
+            }
+            assert(files.record_file_url("crm", "record", "upload"))
+            test.eq(asked, (files.asset_id("upload")))
+        end)
+
+        test.it("tells a reader a file too large to share is too large, not missing", function()
+            local refused = errors.new({ kind = errors.NOT_FOUND, message = "Upload not found" })
+            local held = edge("upload", "ready", "")
+            held.attrs.asset_error = "asset_too_large"
+            files.deps = {
+                reader = {
+                    internal_get_record = function() return nil, nil end,
+                    internal_references = function() return { { edge_type = "attachment", active = true,
+                        to_ref = held.to_ref, attrs = held.attrs } }, nil end,
+                },
+                trusted = {
+                    provenance = function() return { crm_files = { crm_id = "crm", record_id = "record", provider = "test", ref = "11" } }, nil end,
+                    info = function() return { status = "completed", filename = "big.pdf", mime_type = "application/pdf", size = 1 }, nil end,
+                },
+                uploads = { delivery_url = function(id) test.eq(id, "upload"); return nil, refused end },
+            }
+            local link, err = files.record_file_url("crm", "record", "upload")
+            test.is_nil(link)
+            test.eq(err:details().code, "too_large_to_share")
+            held.attrs.asset_error = nil
+            link, err = files.record_file_url("crm", "record", "upload")
+            test.eq(err, refused, "a file without a copy for another reason keeps the uploads answer")
+        end)
+
         test.it("preserves callback reference append errors", function()
             local fault = errors.new({ kind = errors.UNAVAILABLE, message = "reference storage unavailable" })
-            download.deps = { writer = { link_ref = function() return nil, fault end } }
-            local result, err = download.on_upload_complete({ upload_id = "upload", status = "error",
+            download.deps = { writer = { link_ref = function() return nil, fault end },
+                reader = { internal_get_record = function() return { record_id = "record" }, nil end },
+            }
+            local result, err = download.on_upload_complete({ upload_id = own_upload(), status = "error",
                 params = { crm_id = "crm", record_id = "record", attrs = { provider = "test", ref = "11", attempt = 1 } } })
             test.is_nil(result)
             test.eq(err, fault)
+        end)
+
+        test.it("ignores a completion of an upload the CRM did not create for the attempt", function()
+            local touched = {}
+            download.deps = {
+                reader = { internal_get_record = function() touched[#touched + 1] = "read"; return { record_id = "record" }, nil end },
+                assets = { reserve = RESERVED, adopt = function() touched[#touched + 1] = "copy"; return {}, nil end },
+                writer = { link_ref = function() touched[#touched + 1] = "link"; return true, nil end },
+            }
+            for _, status in ipairs({ "completed", "error" }) do
+                local result, err = download.on_upload_complete({ upload_id = "archive-member", status = status,
+                    params = { crm_id = "crm", record_id = "record", attrs = { provider = "test", ref = "11", attempt = 1 } } })
+                test.is_nil(err, tostring(err))
+                test.eq(result.success, true, "a callback uploads would retry is not an error")
+                test.eq(result.changed, false)
+            end
+            test.eq(#touched, 0, "no read, copy or edge for another upload")
+        end)
+
+        test.it("keeps an archive one edge when its members complete with its token", function()
+            local writes, adopted = {}, 0
+            local token_args
+            download.deps = {
+                identity = {
+                    capture = function() return {}, nil end,
+                    to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
+                },
+                tokens = { pack = function(args) token_args = args; return "token", nil end },
+                reader = { internal_get_record = function() return { record_id = "record" }, nil end },
+                assets = { reserve = RESERVED, adopt = function(request) adopted = adopted + 1; return { upload_id = request.version_id }, nil end },
+                files = { state = function() return { status = "failed" }, nil end },
+                writer = { link_ref = function(_, _, _, to_ref, attrs)
+                    writes[#writes + 1] = { to_ref = to_ref, attrs = attrs }
+                    return true, nil
+                end },
+                ingest = { ingest = function() return { mime_type = "application/zip", metadata = { filename = "bundle.zip" } }, nil end },
+            }
+            local result, err = download.fetch("crm", "record", { provider = "test", ref = "11", field = "file_url" }, "", 1)
+            test.is_nil(err, tostring(err))
+            test.eq(result, "failed", "an archive is an unsupported type")
+            -- uploads re-binds the archive's token to each member it extracts
+            for _, member_id in ipairs({ "member-1", "member-2" }) do
+                local answer, member_err = download.on_upload_complete({ upload_id = member_id, status = "completed",
+                    params = token_args.params })
+                test.is_nil(member_err, tostring(member_err))
+                test.eq(answer.changed, false)
+            end
+            test.eq(adopted, 0, "no copy of a member")
+            test.is_true(#writes > 0)
+            for _, write in ipairs(writes) do
+                test.eq(write.to_ref, "file:" .. own_upload(), "every edge names the archive's own upload")
+            end
         end)
 
         test.it("reads attachment references beyond the first page", function()

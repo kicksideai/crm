@@ -9,7 +9,7 @@ entries:
     meta:
       comment: A record's files (ATN-98) -- attachment fields marked in the schema, attachment edges, and uploads read back after a provenance check. Checks no access itself.
     source: file://files.lua
-    modules: [base64, funcs, registry]
+    modules: [base64, funcs, registry, uuid]
     imports:
       reader_internal: kickside.crm.persist:read_model
       trusted_reader: kickside.uploads:trusted_reader
@@ -20,8 +20,10 @@ entries:
     meta:
       comment: Downloads the files a record's attachment fields promise into uploads, tracks their identity on attachment edges, and reads their state from uploads.
     source: file://download.lua
-    modules: [security, time, uuid]
+    modules: [funcs, logger, security, sql, time, uuid]
     imports:
+      types: kickside.crm:types
+      file_assets: kickside.crm.persist:file_assets
       component: kickside.component:component
       writer: kickside.crm.command:writer
       files: kickside.crm.files:files
@@ -29,6 +31,56 @@ entries:
       attachment_ingest: kickside.uploads:attachment_ingest
       upload_tokens: kickside.uploads.persist:upload_tokens
       execution_identity: kickside.execution:execution_identity
+
+  - name: asset_retention_impl
+    kind: library.lua
+    meta:
+      comment: The CRM's file copy retention behind asset_retention, a library so its suite can stub uploads.
+    source: file://asset_retention.lua
+    modules: [funcs, logger, sql, time]
+    imports: &asset_retention_imports
+      types: kickside.crm:types
+      file_assets: kickside.crm.persist:file_assets
+
+  - name: asset_retention
+    kind: function.lua
+    meta:
+      type: kickside.retention.owner
+      comment: Reap the CRM's own copies of record files once no record references them, through Core retention.
+    source: file://asset_retention.lua
+    method: run
+    modules: [funcs, logger, sql, time]
+    security:
+      actor: { id: system:kickside.crm.files.asset_retention }
+      policies:
+      - kickside.crm.files:asset_retention_db_access
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
+    imports: *asset_retention_imports
+
+  # The group a provider declares its parser policies into (kickside/hubspot
+  # >= 0.1.54). A function naming a group no policy belongs to does not run,
+  # so the CRM declares the group itself: with no provider, or one released
+  # before the group, downloads and backfills keep working.
+  - name: attachment_parsers_declaration
+    kind: security.policy
+    meta:
+      private: true
+      comment: Declares the attachment parser group; lets its members read the CRM's own files library entry.
+    groups: [kickside.crm.files:attachment_parsers]
+    policy:
+      resources: kickside.crm.files:files
+      actions: [registry.get]
+      effect: allow
+
+  - name: asset_retention_db_access
+    kind: security.policy
+    meta:
+      comment: Let the CRM's file copy retention open the CRM database.
+    policy:
+      resources: '*'
+      actions: [db.get]
+      effect: allow
 
   - name: on_upload_complete
     kind: function.lua
@@ -38,6 +90,10 @@ entries:
     method: on_upload_complete
     imports: &download_imports
       download: kickside.crm.files:download
+    security:
+      policies:
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: backfill
     kind: function.lua
@@ -47,8 +103,14 @@ entries:
     method: backfill
     imports: *download_imports
     security:
+      # Policies a provider declares for the CRM's parsing of its field values
+      # (kickside/hubspot >= 0.1.54).
+      groups:
+      - kickside.crm.files:attachment_parsers
       policies:
       - kickside.crm:upload_callback_token_call
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: attachments_write
     kind: function.lua
@@ -58,8 +120,14 @@ entries:
     method: write
     imports: *download_imports
     security:
+      # Policies a provider declares for the CRM's parsing of its field values
+      # (kickside/hubspot >= 0.1.54).
+      groups:
+      - kickside.crm.files:attachment_parsers
       policies:
       - kickside.crm:upload_callback_token_call
+      - kickside.crm:upload_asset_access
+      - kickside.crm:upload_asset_call
 
   - name: attachments_sink
     kind: contract.binding

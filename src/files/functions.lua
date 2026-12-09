@@ -46,7 +46,7 @@ local function write(req: any): Map
 
     local counts, err = download.download_record(crm_id, record_id, component_id)
     if not counts then return refusal(err) end
-    local result = (counts.downloaded + counts.failed + counts.unlinked) > 0 and "updated" or "noop"
+    local result = (counts.downloaded + counts.failed + counts.unlinked + counts.shared) > 0 and "updated" or "noop"
     return { success = true, result = result, dest_ref = dest_ref, dest_refs = { [slot] = { dest_ref = dest_ref } } }
 end
 
