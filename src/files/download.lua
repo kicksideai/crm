@@ -313,14 +313,31 @@ function M.unlink_unnamed(crm_id: string, record_id: string, record: Map, expect
     return #dropped, nil
 end
 
+-- own_upload(params, upload_id) -> true when upload_id is the upload this CRM
+-- created for the token's attempt. Uploads hands the token of an archive on to
+-- each extracted member, re-bound to the member's own id; a member is not a
+-- file of the record, so its completion is not one of ours.
+local function own_upload(params: Map, upload_id: string): boolean
+    local attrs = type(params.attrs) == "table" and params.attrs or {}
+    local expected = M.upload_id(trim(params.crm_id), trim(params.record_id), trim(attrs.provider), trim(attrs.ref),
+        math.floor(tonumber(attrs.attempt) or 0))
+    return expected == upload_id
+end
+
 -- Wake reference consumers after either upload outcome; state stays in uploads.
 -- A completed download is copied into the CRM's ownership first; the callback
 -- runs as the identity that downloaded it, the one uploads lets copy it.
+-- A completion of any other upload (an archive member) changes nothing.
 function M.on_upload_complete(args: any): (Map?, error?)
     local input = type(args) == "table" and args or {}
     local params = type(input.params) == "table" and input.params or {}
     if trim(params.crm_id) == "" or trim(params.record_id) == "" or trim(input.upload_id) == "" then
         return nil, errors.new({ kind = errors.INVALID, message = "upload callback without crm_id, record_id or upload_id" })
+    end
+    if not own_upload(params, trim(input.upload_id)) then
+        require("logger"):named("kickside.crm.files"):info("upload callback for an upload the CRM did not create, ignored",
+            { crm_id = trim(params.crm_id), record_id = trim(params.record_id), upload_id = trim(input.upload_id) })
+        return { success = true, changed = false }, nil
     end
     -- A record deleted while its file was processed gets neither a copy nor an
     -- edge. One deleted after this read leaves an edge no record holds:

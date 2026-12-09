@@ -546,6 +546,48 @@ local function define_tests()
             test.eq(deliver(execute, crm_id, record_id).result, "noop")
         end)
 
+        test.it("links no member of an unpacked archive to the record", function()
+            local execute, crm_id, record_id = fixture()
+            call(execute, "update_record", { crm_id = crm_id, object_type = "person", record_id = record_id,
+                set = { file_url = "zip2" } })
+            deliver(execute, crm_id, record_id)
+            local zip_id = uuid.v5("6ba7b811-9dad-11d1-80b4-00c04fd430c8",
+                table.concat({ crm_id, record_id, "test", "zip2", "1" }, "\0"))
+            local members: { string } = {}
+            for _ = 1, 200 do
+                local db = assert(sql.get("app:db"))
+                local rows, err = db:query("SELECT uuid FROM kickside_uploads WHERE json_extract(metadata, '$.parent_upload_id') = $1"
+                    .. " AND storage_state = 'completed'", { zip_id })
+                db:release()
+                test.is_nil(err, tostring(err))
+                if #(rows or {}) == 2 then
+                    for _, row in ipairs(rows) do members[#members + 1] = tostring(row.uuid) end
+                    break
+                end
+                time.sleep("50ms")
+            end
+            test.eq(#members, 2, "uploads unpacked both members of the archive")
+            -- What uploads calls for each member: the archive's token re-bound to the member.
+            for _, member_id in ipairs(members) do
+                local answer, err = execute:call(ON_COMPLETE, { upload_id = member_id, status = "completed",
+                    params = { crm_id = crm_id, record_id = record_id, attrs = { provider = "test", ref = "zip2", attempt = 1 } } })
+                test.is_nil(err, tostring(err))
+                test.eq(map(answer).changed, false, "a member is not a file of the record")
+            end
+            local live: { Map } = {}
+            for _, edge in ipairs(edges_of(execute, crm_id, record_id)) do
+                if edge.active ~= false and edge.attrs.ref == "zip2" then live[#live + 1] = edge end
+            end
+            test.eq(#live, 1, "one edge for the archive")
+            test.eq(live[1].upload_id, zip_id)
+            test.is_nil(live[1].attrs.asset_id, "no copy of the archive or its members")
+            local out = files_of(execute, crm_id, record_id)
+            test.eq(#out, 1)
+            test.eq(out[1].upload_id, zip_id)
+            test.eq(out[1].status, "failed")
+            test.eq(out[1].error, "unsupported_type")
+        end)
+
         test.it("backfills every record with an attachment field", function()
             local execute, crm_id = fixture()
             call(execute, "create_record", { crm_id = crm_id, object_type = "person", values = { name = "Bo", file_url = "33" } })
