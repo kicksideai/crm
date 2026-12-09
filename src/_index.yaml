@@ -30,8 +30,10 @@ entries:
     component: kickside/blocks
 
   - name: dep.kickside.core
-    version: '*'
+    version: '>=0.3.64'
     kind: ns.dependency
+    meta:
+      comment: Waits for the read model through observe_projection and await_projection (core 0.3.60); 0.3.64 is the platform's common upgrade floor.
     component: kickside/core
 
   - name: dep.kickside.widgets

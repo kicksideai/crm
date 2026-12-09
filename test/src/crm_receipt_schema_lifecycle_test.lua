@@ -31,6 +31,29 @@ local function request(crm_id: string, key: string): Map
     return f.request(crm_id, key, { kind = "record", object_type = "entity", record_id = "entity:" .. key, values = { name = key } })
 end
 
+-- Core signs projection wait tokens with one key per database and caches it per
+-- process. These cases run with app:db re-pointed at an isolated database, so
+-- both databases must hold the same key, or a token sealed under one fails to
+-- open under the other once shared storage is restored.
+local KEY_TABLE = "kickside_thread_freshness_key"
+
+local function key_row(db: sql.DB): Map?
+    local rows = assert(db:query("SELECT key_id, key_material FROM " .. KEY_TABLE .. " WHERE singleton = 1"))
+    return rows[1]
+end
+
+local function copy_key(from_id: string, to_id: string)
+    local from = assert(sql.get(from_id)) :: sql.DB
+    local row = key_row(from)
+    from:release()
+    if not row then return end
+    local to = assert(sql.get(to_id)) :: sql.DB
+    assert(to:execute("DELETE FROM " .. KEY_TABLE))
+    assert(to:execute("INSERT INTO " .. KEY_TABLE .. " (singleton, key_id, key_material) VALUES (1, $1, $2)",
+        { row.key_id, row.key_material }))
+    to:release()
+end
+
 local function define()
     test.describe("CRM receipt schema lifecycle", function()
         test.before_all(function()
@@ -39,6 +62,13 @@ local function define()
             local db = assert(sql.get(types.db_id())) :: sql.DB
             write_counter.install(db)
             db:release()
+            copy_key("app:shared_fixture_db", types.db_id())
+        end)
+        test.after_all(function()
+            local shared = assert(sql.get("app:shared_fixture_db")) :: sql.DB
+            local missing = key_row(shared) == nil
+            shared:release()
+            if missing then copy_key(types.db_id(), "app:shared_fixture_db") end
         end)
         test.it("uses the active backend in the isolated receipt database", function()
             local active = assert(sql.get(types.db_id())) :: sql.DB
