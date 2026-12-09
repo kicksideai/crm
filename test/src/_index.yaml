@@ -1108,6 +1108,18 @@ entries:
       types: kickside.crm:types
       test: wippy.test:test
 
+  - name: crm_resolve_clear_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_crm }
+    source: file://crm_resolve_clear_test.lua
+    method: run
+    modules: [contract, funcs, json, security, sql, uuid]
+    imports:
+      actors: app:actors
+      storage: kickside.crm.persist:repo
+      types: kickside.crm:types
+      test: wippy.test:test
+
   - name: crm_alias_migration_test
     kind: function.lua
     meta: { type: test, suite: "01_alias_migration" }

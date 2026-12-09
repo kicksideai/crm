@@ -3,6 +3,7 @@ local reader = require("reader")
 local writer = require("writer")
 local types = require("types")
 local suggest = require("suggest")
+local clearing = require("clearing")
 
 local M = {}
 
@@ -35,6 +36,7 @@ type EventBody = {
     object_type: string,
     values: Values?,
     set: Values?,
+    unset: { string }?,
 }
 type Command = { type: string, body: EventBody, external: External? }
 type ProjectionCheckpoint = { last_seq: unknown? }
@@ -130,11 +132,26 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
     local creating = claim.state == "pending"
     local record_id = trim(claim.record_id)
     local values = copy_values(args.values or {})
-    if creating then apply_alias_value(values, attributes, alias_value) end
+    -- An empty value says the field is empty at the source: nothing on a new
+    -- record, a clear of what an existing one holds.
+    local unset: { string } = {}
+    if creating then
+        values = clearing.without_empty(values) :: Values
+        apply_alias_value(values, attributes, alias_value)
+    else
+        local set, cleared, clear_err = clearing.update(crm_id, object_type, record_id, values)
+        if clear_err then return nil, clear_err end
+        values, unset = set :: Values, cleared :: { string }
+    end
 
     local event_type = creating and types.EVENTS.RECORD_CREATED or types.EVENTS.RECORD_UPDATED
     local body: EventBody = { record_id = record_id, object_type = object_type }
-    if creating then body.values = values else body.set = values end
+    if creating then
+        body.values = values
+    else
+        if next(values) ~= nil then body.set = values end
+        if #unset > 0 then body.unset = unset end
+    end
 
     local command: Command = { type = event_type, body = body }
     if creating then
@@ -145,11 +162,11 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
             external_version = "1",
         }
     end
-    -- An existing record given nothing to set is read, not updated: an empty
-    -- `set` is stored as a JSON array, and a subscriber that reads
+    -- An existing record given nothing to set or clear is read, not updated:
+    -- an empty `set` is stored as a JSON array, and a subscriber that reads
     -- `payload.set.<field>` fails on it.
     local result: unknown = nil
-    if creating or next(values) ~= nil then
+    if creating or next(values) ~= nil or #unset > 0 then
         local ok, append_err, appended = writer.append(crm_id, { command })
         if not ok then return nil, append_err end
         result = appended
