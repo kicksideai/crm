@@ -17,7 +17,7 @@ local function applied(handle: sql.DB | sql.Transaction, crm_id: string): storag
     return assert(storage.load_schema(handle, crm_id))
 end
 
-local function setup(): (string, any)
+local function setup(): (string, any, any)
     local crm_id = uuid.v7()
     local actor = actors.make(uuid.v4())
     local scope = assert(security.new_scope({ assert(security.policy("app:user")) }))
@@ -38,7 +38,7 @@ local function setup(): (string, any)
     })
     db:release()
     test.is_nil(schema_err)
-    return crm_id, funcs.new():with_actor(actor):with_scope(scope)
+    return crm_id, funcs.new():with_actor(actor):with_scope(scope), threads
 end
 
 local function define_tests()
@@ -82,6 +82,34 @@ local function define_tests()
             })
             test.is_nil(err)
             test.eq((result :: Map).ok, true, tostring((result :: Map).error))
+        end)
+
+        -- A slot disabled after a deterministic failure is one Core does not wake for
+        -- any waiter. The wait ends at the caller's deadline with a retryable error.
+        test.it("ends the wait at the deadline with a retryable error when the slot is disabled", function()
+            local crm_id, execute, threads = setup()
+            local db = assert(sql.get(types.db_id())) :: sql.DB
+            local parked, park_err = db:query([[UPDATE kickside_job SET wake_enabled = FALSE, scheduled_at = NULL
+                WHERE id = (SELECT job_id FROM kickside_projection_cursor WHERE thread_id = $1)
+                    AND status = 'pending' RETURNING id]], { crm_id })
+            db:release()
+            test.is_nil(park_err)
+            test.eq(#(parked :: { any }), 1)
+            local _, append_err = threads:append_events({ thread_id = crm_id, events = { {
+                type = types.EVENTS.RECORD_CREATED,
+                body = { record_id = "disabled", object_type = "entity", values = { name = "disabled" } },
+            } } })
+            test.is_nil(append_err)
+            local started = time.now()
+            local result, err = execute:call("app:crm_read_after_write_probe", {
+                crm_id = crm_id, wait_deadline = started:add("1s"):format_rfc3339(),
+            })
+            test.is_nil(err)
+            local waited = time.now():sub(started):milliseconds()
+            test.eq((result :: Map).ok, false)
+            test.eq((result :: Map).kind, errors.UNAVAILABLE, tostring((result :: Map).error))
+            test.eq((result :: Map).retryable, true)
+            test.is_true(waited < 10000, "waited " .. tostring(waited) .. "ms")
         end)
 
         test.it("refuses success when the projection cannot commit the appended create", function()

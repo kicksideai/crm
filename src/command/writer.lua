@@ -27,16 +27,10 @@ type Command = {
     external: unknown?,
     trace_context: unknown?,
 }
+-- last_seq is the caller's min_seq: the covered head is at least that sequence.
 type CatchUpResult = {
-    last_seq: unknown?,
-    required_seq: unknown?,
-    event_count: unknown?,
-    ticks: unknown?,
-    max_ticks: unknown?,
-    waited_ms: unknown?,
-    reason: unknown?,
-    dead: unknown?,
-    error: unknown?,
+    covered: boolean,
+    last_seq: number?,
 }
 type ExternalIdentity = {
     external_source: string,
@@ -50,22 +44,22 @@ type MergeDecisionRow = {
 }
 type AppendSummary = { [string]: unknown }
 type ProjectionClient = {
-    catch_up_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    observe_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    await_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    get_projection_cursor: (self: any, request: UnknownMap) -> (unknown?, unknown?),
 }
 
 type ThreadsClient = {
     find: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
-    catch_up_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
+    observe_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
+    await_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
+    get_projection_cursor: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     find_event_by_external: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     append_events: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
 }
 
 local VALID = {}
 for _, id in pairs(types.EVENTS) do VALID[id] = true end
-
--- The observation bound of a caller without its own deadline. A caller with
--- one (a sync round's work deadline) waits only until that deadline.
-local CATCH_UP_TICKS = 1000
 
 local function trim(v: unknown): string
     if type(v) ~= "string" then return "" end
@@ -129,62 +123,56 @@ function M.require_write(crm_id: string): (boolean?, error?)
 end
 
 -- The write path needs read-your-own-writes: the projection must have applied
--- THIS append's sequences before the receipt commits. That target is fixed the
--- moment the append returns and travels as min_seq, which the threads contract
--- holds itself to: it drives the cursor, waits out a dispatch a peer owns, and
--- reports the sequence it enforced as required_seq. The thread head keeps moving
--- under concurrent writers, so it is never a wait target here; a caller with no
--- append sequence lets the contract freeze the head it observed on entry.
-local function required_of(result: unknown, min_seq: number?): number
-    if min_seq then return min_seq end
-    if type(result) ~= "table" then return 0 end
-    return tonumber((result :: CatchUpResult).required_seq)
-        or tonumber((result :: CatchUpResult).event_count) or 0
+-- the caller's append before the receipt commits. An append's write token waits
+-- for exactly that write and makes Core dispatch the projection when its run is
+-- deferred. Without one (a duplicate, a recovered delivery, a read), the wait
+-- seals the committed thread head and waits until the projection covers it:
+-- every min_seq a caller passes is already committed, so the sealed head covers
+-- it too, and appends after the seal leave the target fixed. A head wait does
+-- not dispatch the projection; it relies on the writers of those events. Core
+-- wakes no slot it disabled after a failure, so such a wait ends at the deadline.
+local function cursor_stopped(err: unknown): boolean
+    if not errors.is(err, errors.CONFLICT) then return false end
+    local detail = (err :: error):details()
+    return type(detail) == "table" and (detail :: UnknownMap).reason == "cursor_inactive"
 end
 
-local function caught_up(result: unknown, min_seq: number?): boolean
-    if type(result) ~= "table" then return false end
-    local last_seq = tonumber((result :: CatchUpResult).last_seq) or 0
-    return last_seq >= required_of(result, min_seq)
+-- A stopped cursor (a dead-lettered drain, or a paused one) records why on its
+-- last_error. Lead with that cause, so the surfaced automation state names why
+-- the drain stopped.
+local function stopped_error(c: ProjectionClient, tid: string, min_seq: number?): error
+    local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
+    if read_err then return errors.wrap(read_err, "projection cursor stopped; reading it failed") end
+    local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
+    local cause = trim(cursor.last_error)
+    if cause == "" then cause = "stopped with no recorded cause" end
+    return errors.new({ kind = errors.INTERNAL, message = "projection stopped at last_seq=" .. tostring(cursor.last_seq)
+        .. " (required " .. tostring(min_seq or "head") .. ", status " .. tostring(cursor.status) .. "): " .. cause })
 end
 
-local function catch_up_error(result: unknown, min_seq: number?): error
-    if type(result) ~= "table" then return errors.new({ kind = errors.INTERNAL, message = "projection catch-up returned no result" }) end
-    local typed = result :: CatchUpResult
-    local last_seq = tostring(typed.last_seq)
-    local required = tostring(required_of(result, min_seq))
-    local diagnostics = "last_seq=" .. last_seq
-        .. " required_seq=" .. required
-        .. " ticks=" .. tostring(typed.ticks)
-        .. " waited_ms=" .. tostring((typed :: any).waited_ms)
-        .. " reason=" .. tostring(typed.reason or "")
-    -- A dead-lettered drain cursor carries its real failure on the terminal's
-    -- `error` field: the projection cursor's un-buried last_error. Lead with that
-    -- cause so the surfaced automation state names why the drain stopped instead
-    -- of only reason=max_attempts; the structured diagnostics still travel behind
-    -- it for callers that parse them.
-    if typed.dead == true or trim(typed.reason) == "max_attempts" then
-        local cause = trim(typed.error)
-        if cause == "" then cause = "dead-lettered with no recorded cause" end
-        return errors.new({ kind = errors.INTERNAL, message = "projection dead-lettered at last_seq=" .. last_seq
-            .. " (required " .. required .. "): " .. cause
-            .. " [" .. diagnostics .. "]" })
+local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
+    token: string?): (CatchUpResult?, error?)
+    if not token then
+        local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
+        if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
+        token = (observed :: UnknownMap).token :: string
     end
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
-        message = "projection did not reach the required sequence: " .. diagnostics })
-end
-
-local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?): (CatchUpResult?, error?)
-    local result, cerr = c:catch_up_projection({
+    local waited, werr = c:await_projection({
+        token = token,
         thread_id = tid,
         kind = types.PROJECTION_KIND,
-        max_ticks = CATCH_UP_TICKS,
-        min_seq = min_seq,
         deadline = deadline,
     })
-    if cerr then return nil, errors.wrap(cerr, "projection catch-up failed") end
-    if caught_up(result, min_seq) then return result :: CatchUpResult, nil end
-    return nil, catch_up_error(result, min_seq)
+    if werr then
+        if cursor_stopped(werr) then return nil, stopped_error(c, tid, min_seq) end
+        return nil, errors.wrap(werr, "projection wait failed")
+    end
+    if (waited :: UnknownMap).covered ~= true then
+        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+            message = "projection did not catch up before the deadline (required "
+                .. tostring(min_seq or "head") .. ")" })
+    end
+    return { covered = true, last_seq = min_seq }, nil
 end
 
 -- catch_up_read_model(crm_id, min_seq?, deadline?) waits for the read model to
@@ -197,8 +185,9 @@ function M.catch_up_read_model(crm_id: string, min_seq: number?, deadline: strin
     return catch_up(c, tid, min_seq, deadline)
 end
 
-function M._catch_up_for_test(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?): (CatchUpResult?, error?)
-    return catch_up(c, tid, min_seq, deadline)
+function M._catch_up_for_test(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
+    token: string?): (CatchUpResult?, error?)
+    return catch_up(c, tid, min_seq, deadline, token)
 end
 
 local function actor_id_for_context(): string
@@ -571,7 +560,9 @@ function M.append(crm_id: string, commands: unknown): (boolean?, error?, Unknown
     -- The event append commits before the asynchronous projection transaction.
     -- Validation reads the projected locator and typed records, so acknowledge
     -- only after committed cursor progress covers this append (including replay).
-    local projected, projection_err = catch_up(c, tid, append_seq)
+    -- The write token is absent when every event was a duplicate.
+    local token = (result :: UnknownMap).token
+    local projected, projection_err = catch_up(c, tid, append_seq, nil, type(token) == "string" and token or nil)
     if not projected then return nil, projection_err end
     return true, nil, result :: UnknownMap, outcomes
 end

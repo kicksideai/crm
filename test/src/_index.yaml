@@ -408,7 +408,7 @@ entries:
       type: test
       suite: kickside_crm
       group: CRM
-      comment: The writer surfaces a dead-lettered drain cursor's real cause, not only max_attempts.
+      comment: The writer waits for the sealed thread head and surfaces a stopped cursor's recorded cause.
     source: file://crm_writer_catchup_test.lua
     method: run
     imports:
@@ -832,7 +832,7 @@ entries:
       suite: kickside_crm
       group: CRM
       timeout: 120s
-      comment: Durable create/apply visibility with a parked projector and concurrent writers on both engines.
+      comment: Durable create/apply visibility with a deferred projector, a disabled slot ending at the deadline, and concurrent writers on both engines.
     source: file://crm_read_after_write_test.lua
     method: run
     modules: [contract, funcs, security, sql, uuid, channel, time]
