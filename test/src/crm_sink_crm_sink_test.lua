@@ -336,6 +336,15 @@ local function define_receipts()
             test.eq(again.success, true, error_text(again))
             test.eq(event_count(crm_id), 1)
         end)
+
+        test.it("repeats a deletion that came again with empty values added", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet" }))).success, true)
+            local deleted = call_sink(execute, request(crm_id, "record:del:1", record({ name = "Quiet" }), "delete"))
+            test.eq(deleted.success, true, error_text(deleted))
+            local again = call_sink(execute, request(crm_id, "record:del:1", record({ name = "Quiet", note = "" }), "delete"))
+            test.eq(again.success, true, error_text(again))
+        end)
     end)
 end
 

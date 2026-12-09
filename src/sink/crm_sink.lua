@@ -110,11 +110,12 @@ local function stable(value: unknown): string
     return "{" .. table.concat(parts, ",") .. "}"
 end
 
--- An empty value of a record upsert is left out of the digest: a source that
--- starts passing an empty field for a version it already delivered without it
--- repeats the delivery, not conflicts with it.
+-- An empty value is left out of the digest of any delivery that carries
+-- values, an upsert's or a deletion's: a source that starts passing an empty
+-- field for a version it already delivered without it repeats the delivery,
+-- not conflicts with it.
 local function payload_hash(config: UnknownMap, input: UnknownMap, operation: string, dest_ref: unknown): (string?, string?)
-    if operation == "upsert" and type(input.values) == "table" then
+    if type(input.values) == "table" then
         local hashed: UnknownMap = {}
         for key, value in pairs(input) do hashed[key] = value end
         hashed.values = clearing.without_empty(input.values :: UnknownMap)
