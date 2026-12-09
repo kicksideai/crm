@@ -177,6 +177,8 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
     local projected, projection_err = writer.catch_up_read_model(crm_id, seq)
     if not projected then return nil, projection_err end
     local projected_seq = tonumber((projected :: ProjectionCheckpoint).last_seq)
+    -- A read that appended nothing targets the position the read model already covers.
+    local target_seq = seq or projected_seq
 
     local existing, read_err = reader.get_record(crm_id, record_id)
     if read_err then return nil, read_err end
@@ -202,10 +204,10 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
         },
         checkpoint = {
             crm_id = crm_id,
-            appended_seq = seq,
+            appended_seq = target_seq,
             projected_seq = projected_seq,
             last_seq = projected_seq,
-            target_seq = seq,
+            target_seq = target_seq,
         },
         merge_suggestions = {},
     }
