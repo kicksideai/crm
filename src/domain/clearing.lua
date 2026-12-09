@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- A writer that mirrors another system gives a field that system holds empty
 -- as an empty value: "" (blank) or an empty list. On a new record such a key
 -- says nothing and is dropped. On an existing record it clears the field: it
