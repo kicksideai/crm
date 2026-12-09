@@ -27,7 +27,8 @@ type Command = {
     external: unknown?,
     trace_context: unknown?,
 }
--- last_seq is the caller's min_seq: the covered head is at least that sequence.
+-- last_seq is the caller's min_seq, which the covered head is at least; without
+-- one, it is the projection cursor's committed position read after the wait.
 type CatchUpResult = {
     covered: boolean,
     last_seq: number?,
@@ -172,7 +173,11 @@ local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, dead
             message = "projection did not catch up before the deadline (required "
                 .. tostring(min_seq or "head") .. ")" })
     end
-    return { covered = true, last_seq = min_seq }, nil
+    if min_seq then return { covered = true, last_seq = min_seq }, nil end
+    local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
+    if read_err then return nil, errors.wrap(read_err, "projection cursor read failed") end
+    local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
+    return { covered = true, last_seq = tonumber(cursor.last_seq) }, nil
 end
 
 -- catch_up_read_model(crm_id, min_seq?, deadline?) waits for the read model to

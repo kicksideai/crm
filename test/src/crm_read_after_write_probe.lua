@@ -19,8 +19,8 @@ end
 function M.run(input: Map): Map
     local crm_id = tostring(input.crm_id)
     if input.wait_deadline then
-        local _, wait_err = writer.catch_up_read_model(crm_id, nil, tostring(input.wait_deadline))
-        if not wait_err then return { ok = true } end
+        local caught, wait_err = writer.catch_up_read_model(crm_id, nil, tostring(input.wait_deadline))
+        if not wait_err then return { ok = true, last_seq = (caught :: Map).last_seq } end
         return { ok = false, error = tostring(wait_err), kind = (wait_err :: error):kind(),
             retryable = (wait_err :: error):retryable() }
     end

@@ -84,6 +84,25 @@ local function define_tests()
             test.eq((result :: Map).ok, true, tostring((result :: Map).error))
         end)
 
+        -- A read with no append sequence reports the cursor's integer position, so a
+        -- Resolve that wrote nothing still fills its integer checkpoint fields.
+        test.it("reports an integer committed position for a wait with no sequence", function()
+            local crm_id, execute = setup()
+            local wrote, write_err = execute:call("app:crm_read_after_write_probe", {
+                crm_id = crm_id, prefix = "position", iterations = 1,
+            })
+            test.is_nil(write_err)
+            test.eq((wrote :: Map).ok, true, tostring((wrote :: Map).error))
+            local result, err = execute:call("app:crm_read_after_write_probe", {
+                crm_id = crm_id, wait_deadline = time.now():add("30s"):format_rfc3339(),
+            })
+            test.is_nil(err)
+            test.eq((result :: Map).ok, true, tostring((result :: Map).error))
+            local last_seq = (result :: Map).last_seq
+            test.is_true(type(last_seq) == "number" and (last_seq :: number) % 1 == 0, tostring(last_seq))
+            test.is_true((last_seq :: number) >= 2, tostring(last_seq))
+        end)
+
         -- A slot disabled after a deterministic failure is one Core does not wake for
         -- any waiter. The wait ends at the caller's deadline with a retryable error.
         test.it("ends the wait at the deadline with a retryable error when the slot is disabled", function()

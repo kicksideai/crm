@@ -45,6 +45,24 @@ local function define_tests()
             test.is_nil((seen.await :: Map).deadline)
         end)
 
+        -- A caller with no append sequence (a read, a Resolve that wrote nothing)
+        -- still gets an integer position: the cursor's, read after the wait.
+        test.it("reports the cursor's committed position when the caller names no sequence", function()
+            local client, seen = stub_client({ covered = true }, nil, { last_seq = 42, status = "active" })
+            local result, err = writer._catch_up_for_test(client, "crm-thread", nil)
+            test.is_nil(err)
+            test.eq((result :: Map).last_seq, 42)
+            test.is_true(type((result :: Map).last_seq) == "number" and ((result :: Map).last_seq :: number) % 1 == 0)
+            test.eq(seen.cursor_reads, 1)
+        end)
+
+        test.it("reports the caller's sequence without reading the cursor", function()
+            local client, seen = stub_client({ covered = true }, nil, { last_seq = 42, status = "active" })
+            local result = writer._catch_up_for_test(client, "crm-thread", 9)
+            test.eq((result :: Map).last_seq, 9)
+            test.eq(seen.cursor_reads, 0)
+        end)
+
         -- An append's write token makes Core dispatch the projection; a sealed
         -- head does not. The writer waits on its own write by that token.
         test.it("waits on an append's write token without sealing the head", function()
