@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.18](https://github.com/kicksideai/crm/compare/crm-v0.6.17...crm-v0.6.18) (2026-12-09)
+
+
+### Bug Fixes
+
+* **crm:** wait for the read model with await_projection ([#63](https://github.com/kicksideai/crm/issues/63)) ([57e0061](https://github.com/kicksideai/crm/commit/57e0061ce8787d5bb1de623bb0b0adebce4bed91))
+
 ## [0.6.17](https://github.com/kicksideai/crm/compare/crm-v0.6.16...crm-v0.6.17) (2026-12-04)
 
 
