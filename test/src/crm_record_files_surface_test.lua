@@ -556,7 +556,10 @@ local function define_tests()
             local members: { string } = {}
             for _ = 1, 200 do
                 local db = assert(sql.get("app:db"))
-                local rows, err = db:query("SELECT uuid FROM kickside_uploads WHERE json_extract(metadata, '$.parent_upload_id') = $1"
+                -- metadata is text on both engines (uploads' own migrations).
+                local parent = db:type() == sql.type.POSTGRES and "metadata::jsonb->>'parent_upload_id'"
+                    or "json_extract(metadata, '$.parent_upload_id')"
+                local rows, err = db:query("SELECT uuid FROM kickside_uploads WHERE " .. parent .. " = $1"
                     .. " AND storage_state = 'completed'", { zip_id })
                 db:release()
                 test.is_nil(err, tostring(err))
