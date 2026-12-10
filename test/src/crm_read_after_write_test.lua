@@ -161,7 +161,7 @@ local function define_tests()
                 type = types.EVENTS.RECORD_CREATED,
                 body = { record_id = "resumed", object_type = "entity", values = { name = "resumed" },
                     occurred_at = types.now() },
-                external = { external_source = "crm_resume_test", external_id = "resumed" },
+                external = { external_source = "crm_resume_test", external_id = "resumed", external_version = "1" },
             }
             local append, append_err = threads:append_events({ thread_id = crm_id, events = { command } })
             test.is_nil(append_err)
@@ -198,7 +198,8 @@ local function define_tests()
             test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
             test.is_true((err :: error):retryable(), tostring(err))
 
-            local retry, retry_err = execute:call("app:writer_probe", { crm_id = crm_id, commands = { command } })
+            local executor = execute:with_context({ runtime_type = "automation", run_id = "crm-resume-test" })
+            local retry, retry_err = executor:call("app:writer_probe", { crm_id = crm_id, commands = { command } })
             test.is_nil(retry_err)
             local replay = retry :: Map
             test.eq(replay.ok, true, tostring(replay.error))
