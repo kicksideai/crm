@@ -44,11 +44,17 @@ type MergeDecisionRow = {
     updated_at: unknown?,
 }
 type AppendSummary = { [string]: unknown }
+type ProjectionClient = {
+    observe_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    await_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    get_projection_cursor: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+}
+
 type ThreadsClient = {
+    find: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     observe_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     await_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     get_projection_cursor: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
-    find: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     find_event_by_external: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     append_events: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
 }
@@ -135,7 +141,7 @@ end
 -- A stopped cursor (a dead-lettered drain, or a paused one) records why on its
 -- last_error. Lead with that cause, so the surfaced automation state names why
 -- the drain stopped.
-local function stopped_error(c: ThreadsClient, tid: string, min_seq: number?): error
+local function stopped_error(c: ProjectionClient, tid: string, min_seq: number?): error
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return errors.wrap(read_err, "projection cursor stopped; reading it failed") end
     local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
@@ -145,7 +151,7 @@ local function stopped_error(c: ThreadsClient, tid: string, min_seq: number?): e
         .. " (required " .. tostring(min_seq or "head") .. ", status " .. tostring(cursor.status) .. "): " .. cause })
 end
 
-local function catch_up(c: ThreadsClient, tid: string, min_seq: number?, deadline: string?,
+local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
     token: string?): (CatchUpResult?, error?)
     if not token then
         local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
@@ -184,7 +190,7 @@ function M.catch_up_read_model(crm_id: string, min_seq: number?, deadline: strin
     return catch_up(c, tid, min_seq, deadline)
 end
 
-function M._catch_up_for_test(c: ThreadsClient, tid: string, min_seq: number?, deadline: string?,
+function M._catch_up_for_test(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
     token: string?): (CatchUpResult?, error?)
     return catch_up(c, tid, min_seq, deadline, token)
 end
