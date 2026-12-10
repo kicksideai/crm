@@ -15,6 +15,7 @@ local aliases = require("aliases")
 local policy = require("policy")
 local sql = require("sql")
 local storage = require("storage")
+local time = require("time")
 
 local M = {}
 
@@ -132,19 +133,57 @@ end
 -- it too, and appends after the seal leave the target fixed. A head wait does
 -- not dispatch the projection; it relies on the writers of those events. Core
 -- wakes no slot it disabled after a failure, so such a wait ends at the deadline.
-local function cursor_stopped(err: unknown): boolean
-    if not errors.is(err, errors.CONFLICT) then return false end
-    local detail = (err :: error):details()
-    return type(detail) == "table" and (detail :: UnknownMap).reason == "cursor_inactive"
+--
+-- A sealed head carries its cursor's identity: a cursor reset or replaced
+-- meanwhile answers CONFLICT cursor_changed. The wait then seals the head anew
+-- and waits again, while the deadline has not passed by the local clock. Core
+-- checks the cursor before the deadline, so a stale seal past it meets
+-- cursor_changed again: only this check bounds the waits again. Past it the
+-- wait answers as one not covered, retryably. A caller without a deadline gets
+-- one, WAIT_SECONDS from now, Core's own bound on a wait. A write token names
+-- no cursor and never meets it.
+M.WAIT_SECONDS = 30
+
+-- The status of a cursor an administrator paused (core pause_projection).
+M.PAUSED = "paused"
+
+local function passed(deadline: string): boolean
+    local at, err = time.parse(time.RFC3339, deadline)
+    if err or not at then return false end
+    return time.now():unix_nano() >= at:unix_nano()
 end
 
--- A stopped cursor (a dead-lettered drain, or a paused one) records why on its
--- last_error. Lead with that cause, so the surfaced automation state names why
--- the drain stopped.
+local function not_covered(min_seq: number?, why: string?): error
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+        message = "projection did not catch up before the deadline (required "
+            .. tostring(min_seq or "head") .. ")" .. (why and (": " .. why) or "") })
+end
+
+local function cursor_conflict(err: unknown, reason: string): boolean
+    if not errors.is(err, errors.CONFLICT) then return false end
+    local detail = (err :: error):details()
+    return type(detail) == "table" and (detail :: UnknownMap).reason == reason
+end
+
+-- A cursor that is not active answers CONFLICT cursor_inactive. Core keeps two
+-- such states apart: `paused`, an administrator's pause that resume lifts --
+-- the wait is tried again later -- and `invalid`, a drain that failed for good
+-- on an event. That one records why on its last_error: lead with that cause,
+-- so the surfaced automation state names why the drain stopped.
 local function stopped_error(c: ProjectionClient, tid: string, min_seq: number?): error
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return errors.wrap(read_err, "projection cursor stopped; reading it failed") end
     local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
+    local status = trim(cursor.status)
+    if status == M.PAUSED then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection is paused at last_seq="
+            .. tostring(cursor.last_seq) .. " (required " .. tostring(min_seq or "head") .. "): it goes on once it is resumed" })
+    end
+    -- The inactive response and the cursor read are separate snapshots.
+    if status == "active" then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+            message = "projection resumed during the wait (required " .. tostring(min_seq or "head") .. ")" })
+    end
     local cause = trim(cursor.last_error)
     if cause == "" then cause = "stopped with no recorded cause" end
     return errors.new({ kind = errors.INTERNAL, message = "projection stopped at last_seq=" .. tostring(cursor.last_seq)
@@ -153,26 +192,31 @@ end
 
 local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
     token: string?): (CatchUpResult?, error?)
-    if not token then
-        local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
-        if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
-        token = (observed :: UnknownMap).token :: string
+    local observe = not token
+    if observe and not deadline then
+        deadline = time.now():add(M.WAIT_SECONDS * time.SECOND):utc():format(time.RFC3339NANO)
     end
-    local waited, werr = c:await_projection({
-        token = token,
-        thread_id = tid,
-        kind = types.PROJECTION_KIND,
-        deadline = deadline,
-    })
+    local waited, werr
+    while true do
+        if observe then
+            local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
+            if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
+            token = (observed :: UnknownMap).token :: string
+        end
+        waited, werr = c:await_projection({
+            token = token,
+            thread_id = tid,
+            kind = types.PROJECTION_KIND,
+            deadline = deadline,
+        })
+        if not (observe and cursor_conflict(werr, "cursor_changed")) then break end
+        if passed(deadline :: string) then return nil, not_covered(min_seq, "its cursor changed") end
+    end
     if werr then
-        if cursor_stopped(werr) then return nil, stopped_error(c, tid, min_seq) end
+        if cursor_conflict(werr, "cursor_inactive") then return nil, stopped_error(c, tid, min_seq) end
         return nil, errors.wrap(werr, "projection wait failed")
     end
-    if (waited :: UnknownMap).covered ~= true then
-        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true,
-            message = "projection did not catch up before the deadline (required "
-                .. tostring(min_seq or "head") .. ")" })
-    end
+    if (waited :: UnknownMap).covered ~= true then return nil, not_covered(min_seq) end
     if min_seq then return { covered = true, last_seq = min_seq }, nil end
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return nil, errors.wrap(read_err, "projection cursor read failed") end

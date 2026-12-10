@@ -408,9 +408,10 @@ entries:
       type: test
       suite: kickside_crm
       group: CRM
-      comment: The writer waits for the sealed thread head and surfaces a stopped cursor's recorded cause.
+      comment: The writer waits for the sealed thread head, seals it anew when its cursor changed, and surfaces a stopped cursor's recorded cause.
     source: file://crm_writer_catchup_test.lua
     method: run
+    modules: [time]
     imports:
       test: wippy.test:test
       writer: kickside.crm.command:writer
@@ -841,6 +842,7 @@ entries:
       test: wippy.test:test
       types: kickside.crm:types
       storage: kickside.crm.persist:repo
+      writer: kickside.crm.command:writer
 
   - name: query_fixture
     kind: library.lua

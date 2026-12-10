@@ -7,6 +7,7 @@ local storage = require("storage")
 local test = require("test")
 local types = require("types")
 local uuid = require("uuid")
+local writer = require("writer")
 local channel = require("channel")
 local time = require("time")
 
@@ -148,6 +149,69 @@ local function define_tests()
             test.is_nil(query_err)
             test.eq(tonumber(rows[1].count), 1)
             db:release()
+        end)
+
+        test.it("returns a retryable error if Core resumes after reporting an inactive cursor", function()
+            local crm_id, execute, threads = setup()
+            local cursor = { thread_id = crm_id, kind = types.PROJECTION_KIND }
+            local paused, pause_err = threads:pause_projection(cursor)
+            test.is_nil(pause_err)
+            test.eq(paused.status, "paused")
+            local command = {
+                type = types.EVENTS.RECORD_CREATED,
+                body = { record_id = "resumed", object_type = "entity", values = { name = "resumed" },
+                    occurred_at = types.now() },
+                external = { external_source = "crm_resume_test", external_id = "resumed", external_version = "1" },
+            }
+            local append, append_err = threads:append_events({ thread_id = crm_id, events = { command } })
+            test.is_nil(append_err)
+            test.is_true(type(append.token) == "string")
+
+            local observed_inactive, read_active = false, false
+            local adapter = {
+                observe_projection = function(_self: unknown, request: Map): (unknown?, unknown?)
+                    return threads:observe_projection(request)
+                end,
+                await_projection = function(_self: unknown, request: Map): (unknown?, unknown?)
+                    local waited, wait_err = threads:await_projection(request)
+                    test.is_nil(waited)
+                    test.is_true(errors.is(wait_err, errors.CONFLICT), tostring(wait_err))
+                    test.eq((wait_err:details() :: Map).reason, "cursor_inactive")
+                    observed_inactive = true
+                    local resumed, resume_err = threads:resume_projection(cursor)
+                    test.is_nil(resume_err)
+                    test.eq(resumed.status, "active")
+                    return waited, wait_err
+                end,
+                get_projection_cursor = function(_self: unknown, request: Map): (unknown?, unknown?)
+                    local snapshot, read_err = threads:get_projection_cursor(request)
+                    test.is_nil(read_err)
+                    test.eq(snapshot.cursor.status, "active")
+                    read_active = true
+                    return snapshot, read_err
+                end,
+            }
+            local result, err = writer._catch_up_for_test(adapter, crm_id, 1, nil, append.token)
+            test.is_true(observed_inactive)
+            test.is_true(read_active)
+            test.is_nil(result)
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+            test.is_true((err :: error):retryable(), tostring(err))
+
+            local executor = execute:with_context({ runtime_type = "automation", run_id = "crm-resume-test" })
+            local retry, retry_err = executor:call("app:writer_probe", { crm_id = crm_id, commands = { command } })
+            test.is_nil(retry_err)
+            local replay = retry :: Map
+            test.eq(replay.ok, true, tostring(replay.error))
+            test.eq((replay.result :: Map).duplicates, 1)
+            local db = assert(sql.get(types.db_id())) :: sql.DB
+            local rows, count_err = db:query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })
+            local record, read_err = storage.get(db, applied(db, crm_id), "entity", "resumed")
+            db:release()
+            test.is_nil(count_err)
+            test.eq(tonumber(rows[1].count), 1)
+            test.is_nil(read_err)
+            test.eq(((record :: Map).values :: Map).name, "resumed")
         end)
 
         test.it("creates then immediately applies under eight concurrent writers, 320 records", function()

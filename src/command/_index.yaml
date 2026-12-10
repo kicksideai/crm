@@ -7,7 +7,7 @@ entries:
     meta:
       comment: Single CRM command path; appends typed events to the CRM component thread.
     source: file://writer.lua
-    modules: [contract, json, security, sql, ctx]
+    modules: [contract, json, security, sql, ctx, time]
     imports:
       types: kickside.crm:types
       constraints: kickside.crm.domain:constraints
