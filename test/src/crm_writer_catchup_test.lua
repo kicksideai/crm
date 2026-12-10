@@ -233,6 +233,21 @@ local function define_tests()
                 tostring(err))
         end)
 
+        test.it("reseals when the current instant is earlier in the deadline's second", function()
+            local now = time.now()
+            while now:unix_nano() % time.SECOND > 400 * time.MILLISECOND do
+                time.sleep("20ms")
+                now = time.now()
+            end
+            local deadline = time.unix(now:unix(), 950 * time.MILLISECOND):utc():format(time.RFC3339NANO)
+            local client, seen = changing_client({ changed(), { covered = true } })
+            local result, err = writer._catch_up_for_test(client, "crm-thread", 9, deadline)
+            test.is_nil(err)
+            test.eq((result :: Map).covered, true)
+            test.eq(seen.observes, 2)
+            test.eq((seen.awaits :: { Map })[2].deadline, deadline)
+        end)
+
         test.it("does not wait again on an append's write token", function()
             local client, seen = changing_client({ changed(), { covered = true } })
             local result, err = writer._catch_up_for_test(client, "crm-thread", 9, nil, "write-token")

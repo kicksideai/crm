@@ -150,7 +150,7 @@ M.PAUSED = "paused"
 local function passed(deadline: string): boolean
     local at, err = time.parse(time.RFC3339, deadline)
     if err or not at then return false end
-    return time.now():unix() >= at:unix()
+    return time.now():unix_nano() >= at:unix_nano()
 end
 
 local function not_covered(min_seq: number?, why: string?): error
@@ -174,9 +174,15 @@ local function stopped_error(c: ProjectionClient, tid: string, min_seq: number?)
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return errors.wrap(read_err, "projection cursor stopped; reading it failed") end
     local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
-    if trim(cursor.status) == M.PAUSED then
+    local status = trim(cursor.status)
+    if status == M.PAUSED then
         return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection is paused at last_seq="
             .. tostring(cursor.last_seq) .. " (required " .. tostring(min_seq or "head") .. "): it goes on once it is resumed" })
+    end
+    -- The inactive response and the cursor read are separate snapshots.
+    if status == "active" then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+            message = "projection resumed during the wait (required " .. tostring(min_seq or "head") .. ")" })
     end
     local cause = trim(cursor.last_error)
     if cause == "" then cause = "stopped with no recorded cause" end
@@ -188,7 +194,7 @@ local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, dead
     token: string?): (CatchUpResult?, error?)
     local observe = not token
     if observe and not deadline then
-        deadline = time.now():add(M.WAIT_SECONDS * time.SECOND):utc():format(time.RFC3339)
+        deadline = time.now():add(M.WAIT_SECONDS * time.SECOND):utc():format(time.RFC3339NANO)
     end
     local waited, werr
     while true do

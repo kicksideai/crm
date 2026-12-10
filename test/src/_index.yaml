@@ -842,6 +842,7 @@ entries:
       test: wippy.test:test
       types: kickside.crm:types
       storage: kickside.crm.persist:repo
+      writer: kickside.crm.command:writer
 
   - name: query_fixture
     kind: library.lua
