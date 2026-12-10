@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.19](https://github.com/kicksideai/crm/compare/crm-v0.6.18...crm-v0.6.19) (2026-12-10)
+
+
+### Bug Fixes
+
+* **crm:** handle projection cursor changes, stops and pauses while waiting for the read model ([#65](https://github.com/kicksideai/crm/issues/65)) ([ea38cf3](https://github.com/kicksideai/crm/commit/ea38cf3bb9bcf820347ef4a4c625d9ca5b91d2cc))
+* **crm:** write no record update when there is nothing to change ([#62](https://github.com/kicksideai/crm/issues/62)) ([1744f3e](https://github.com/kicksideai/crm/commit/1744f3e847a66815f3edb84daa5dc5b17d422716))
+
 ## [0.6.18](https://github.com/kicksideai/crm/compare/crm-v0.6.17...crm-v0.6.18) (2026-12-09)
 
 
