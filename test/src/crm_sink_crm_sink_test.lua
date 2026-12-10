@@ -228,6 +228,136 @@ local function define_receipts()
             test.eq(bogus.error.code, "invalid_request")
             test.is_true(bogus.error.message:find("provenance", 1, true) ~= nil, bogus.error.message)
         end)
+
+        -- An empty `set` is stored as a JSON array, and a subscriber reading
+        -- `payload.set.<field>` fails on it.
+        local function last_body(crm_id: string): Map
+            local rows = f.query("SELECT body FROM kickside_event WHERE thread_id = $1 ORDER BY seq DESC LIMIT 1", { crm_id })
+            local body = map(rows[1]).body
+            return type(body) == "string" and map(json.decode(body :: string)) or map(body)
+        end
+        local function record(values: Map): Map
+            return { kind = "record", object_type = "entity", record_id = "entity:quiet", values = values }
+        end
+
+        test.it("writes no update for a delivery with nothing to change and still lists its key", function()
+            local crm_id, execute = f.crm()
+            local created = call_sink(execute, request(crm_id, "record:quiet:1", record({ name = "Quiet" })))
+            test.eq(created.success, true, error_text(created))
+            test.eq(event_count(crm_id), 1)
+
+            local again = call_sink(execute, request(crm_id, "record:quiet:2", record({})))
+            test.eq(again.success, true, error_text(again))
+            test.eq(again.result, "updated")
+            test.eq(again.dest_ref.record_id, "entity:quiet")
+            local named = call_sink(execute, request(crm_id, "record:quiet:3", record({}), "upsert", map(created.dest_ref)))
+            test.eq(named.success, true, error_text(named))
+            local updated = call_sink(execute, request(crm_id, "record:quiet:4", {
+                kind = "record", object_type = "entity", record_id = "entity:quiet", set = {}, unset = {},
+            }, "update"))
+            test.eq(updated.success, true, error_text(updated))
+            test.eq(event_count(crm_id), 1)
+
+            local replayed = call_sink(execute, request(crm_id, "record:quiet:2", record({})))
+            test.eq(replayed.success, true, error_text(replayed))
+            test.eq(event_count(crm_id), 1)
+            local listed = call_list_keys(execute, { config = { crm_id = crm_id }, origin = f.ORIGIN })
+            test.eq(table.concat(key_ids(listed), ","), "record:quiet:1,record:quiet:2,record:quiet:3,record:quiet:4")
+        end)
+
+        test.it("writes no empty change beside a real one", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:quiet:1", record({ name = "Quiet" }))).success, true)
+            local renamed = call_sink(execute, request(crm_id, "record:quiet:2", record({ name = "Loud" })))
+            test.eq(renamed.success, true, error_text(renamed))
+            local body = last_body(crm_id)
+            test.eq(map(body.set).name, "Loud")
+            test.is_nil(body.unset)
+
+            local set = call_sink(execute, request(crm_id, "record:quiet:3", {
+                kind = "record", object_type = "entity", record_id = "entity:quiet",
+                set = { name = "Louder" }, unset = {}, set_if_absent = {}, append_unique = {},
+            }, "update"))
+            test.eq(set.success, true, error_text(set))
+            body = last_body(crm_id)
+            test.eq(map(body.set).name, "Louder")
+            test.is_nil(body.unset)
+            test.is_nil(body.set_if_absent)
+            test.is_nil(body.append_unique)
+        end)
+
+        test.it("answers nothing to change on a missing record as a dependency on it", function()
+            local crm_id, execute = f.crm()
+            local ghost = call_sink(execute, request(crm_id, "record:ghost:1", {
+                kind = "record", object_type = "entity", record_id = "entity:ghost", set = {},
+            }, "update"))
+            test.eq(ghost.success, false)
+            test.eq(ghost.error.code, "dependency_missing")
+            test.eq(ghost.error.dependency_key, "crm:" .. crm_id .. ":record:entity:ghost")
+            test.eq(event_count(crm_id), 0)
+        end)
+
+        -- A source that mirrors another system gives a field it holds empty
+        -- as an empty value: a clear of a held field, nothing otherwise.
+        test.it("clears a held field an upsert gives empty", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet", note = "Old" }))).success, true)
+            local cleared = call_sink(execute, request(crm_id, "record:clear:2", record({ name = "Quiet", note = "" })))
+            test.eq(cleared.success, true, error_text(cleared))
+            local body = last_body(crm_id)
+            test.eq(table.concat(list(body.unset) :: { string }, ","), "note")
+            test.is_nil(map(body.set).note)
+            local db = assert(sql.get(types.db_id())) :: sql.DB
+            local stored = assert(storage.get(db, applied(db, crm_id), "entity", "entity:quiet"))
+            db:release()
+            test.is_nil(map(map(stored).values).note)
+            test.eq(map(map(stored).values).name, "Quiet")
+        end)
+
+        test.it("writes nothing for an upsert that empties only fields the record does not hold", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet" }))).success, true)
+            local empty = call_sink(execute, request(crm_id, "record:clear:2", record({ note = "", name = "" })))
+            test.eq(empty.success, true, error_text(empty))
+            test.eq(event_count(crm_id), 1)
+        end)
+
+        test.it("creates a record without the empty values of its upsert", function()
+            local crm_id, execute = f.crm()
+            local created = call_sink(execute, request(crm_id, "record:clear:1", record({ name = "Quiet", note = "" })))
+            test.eq(created.success, true, error_text(created))
+            test.is_nil(map(last_body(crm_id).values).note)
+        end)
+
+        test.it("binds an omitted field and an explicit clear to separate deliveries", function()
+            local crm_id, execute = f.crm()
+            local seed = call_sink(execute, request(crm_id, "seed", record({ name = "Quiet", note = "Old" })))
+            test.eq(seed.success, true, error_text(seed))
+            local omitted = request(crm_id, "update", record({ name = "Quiet" }))
+            local clear = request(crm_id, "update", record({ name = "Quiet", note = "" }))
+            test.eq(call_sink(execute, omitted).success, true)
+            test.eq(call_sink(execute, clear).error.code, "idempotency_conflict")
+            -- The event remains authoritative if the receipt must be recovered.
+            f.exec("DELETE FROM kickside_crm_sink_receipt WHERE crm_id = $1 AND idempotency_key = $2", { crm_id, "update" })
+            test.eq(call_sink(execute, clear).error.code, "idempotency_conflict")
+            test.eq(call_sink(execute, omitted).success, true)
+            test.eq(event_count(crm_id), 2)
+            local fresh = request(crm_id, "clear", record({ name = "Quiet", note = "" }))
+            test.eq(call_sink(execute, fresh).success, true)
+            test.eq(call_sink(execute, fresh).success, true)
+            test.eq(event_count(crm_id), 3)
+            test.eq(list(last_body(crm_id).unset)[1], "note")
+        end)
+
+        test.it("replays an identical delete and rejects changes to its original payload", function()
+            local crm_id, execute = f.crm()
+            test.eq(call_sink(execute, request(crm_id, "seed", record({ name = "Quiet" }))).success, true)
+            local deletion = request(crm_id, "delete", record({ name = "Quiet", note = "" }), "delete")
+            test.eq(call_sink(execute, deletion).success, true)
+            test.eq(call_sink(execute, deletion).success, true)
+            local different = call_sink(execute, request(crm_id, "delete", record({ name = "Quiet" }), "delete"))
+            test.eq(different.error.code, "idempotency_conflict")
+        end)
     end)
 end
 

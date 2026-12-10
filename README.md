@@ -120,11 +120,31 @@ downloads at once and a removed one is unlinked at once:
 | source | filter |
 | --- | --- |
 | `kickside.crm.ports:record_created` | `payload.object_type == "person" && trim(payload.values.file_url ?? "") != ""` |
-| `kickside.crm.ports:record_updated` | `payload.object_type == "person" && ((payload.set != nil && payload.set.file_url != nil) \|\| (payload.unset != nil && "file_url" in payload.unset))` |
+| `kickside.crm.ports:record_updated` | `payload.object_type == "person" && ((type(payload.set) == "map" && payload.set.file_url != nil) \|\| (payload.unset != nil && "file_url" in payload.unset))` |
 
 Use the object type and attribute of your marked field. `record_updated`
-carries only what changed: a set value (an emptied field from a sync arrives as
-`set.file_url = ""`) or a cleared one in `unset`.
+carries only what changed: a set value or a cleared one in `unset`. A field a
+source mirrors as empty ("" or an empty list in a `crm_records` upsert or a
+`resolve`) arrives in `unset` when the record held a value, and not at all when
+it held none or the field is required; an explicit `update` that sets `""`
+still arrives as `set.file_url = ""`. Test `set` with
+`type(payload.set) == "map"`, not `!= nil`: reading a field of an array fails
+the filter, and `set` can still be an empty array. The CRM's own writers no
+longer store one, but older events and commands posted as they are to the
+commands endpoint can still carry it.
+
+When a sink delivery merges records, its final update clears the optional
+scalar attributes the source explicitly emptied. This update runs after the
+merge so it also clears inherited values. Field write policies apply to these
+clears. Relation changes use the relation commands.
+
+The `crm_records` sink binds each idempotency key to the full delivery payload.
+An exact retry reuses its receipt, including one written by an earlier CRM release.
+Omitting an attribute preserves its value. Sending it empty requests a clear.
+A source that starts emitting clears for an already delivered version must send
+the changed payload under a new key. Reusing the old key returns
+`idempotency_conflict`. This matters when replaying a HubSpot object whose
+modification timestamp stayed the same across a field-mapping upgrade.
 
 ### Host requirements
 

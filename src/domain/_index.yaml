@@ -21,6 +21,16 @@ entries:
       component: kickside.component:component
       storage: kickside.crm.persist:repo
 
+  - name: clearing
+    kind: library.lua
+    meta:
+      comment: Empty values a mirroring writer gives, as clears of an existing record's fields.
+    source: file://clearing.lua
+    modules: [sql]
+    imports:
+      types: kickside.crm:types
+      storage: kickside.crm.persist:repo
+
   - name: policy
     kind: library.lua
     meta:

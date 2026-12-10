@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: MIT
+local json = require("json")
 local sql = require("sql")
 local storage = require("storage")
 local test = require("test")
@@ -109,6 +110,39 @@ end
 
 local function define()
     test.describe("CRM writable sink merged records", function()
+        test.it("rejects a no-change update that names another object type", function()
+            local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+            local seed = call_sink(execute, request(crm_id, "seed", person("shared", { name = "Pat" })))
+            test.eq(seed.success, true, error_text(seed))
+            local result = call_sink(execute, request(crm_id, "wrong-type", {
+                kind = "record", object_type = "company", record_id = "shared", set = {},
+            }, "update"))
+            test.eq(result.success, false)
+            test.eq(result.error.code, "invalid_request")
+            test.eq(#f.receipt_rows(crm_id, "wrong-type"), 0)
+        end)
+
+        for _, existing in ipairs({ true, false }) do
+            test.it("clears the title inherited in a merge, with an existing survivor=" .. tostring(existing), function()
+                local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+                if existing then
+                    local seed = call_sink(execute, request(crm_id, "winner", person("winner", { name = "Pat" })))
+                    test.eq(seed.success, true, error_text(seed))
+                end
+                local seed = call_sink(execute, request(crm_id, "loser", person("loser", { name = "Pat L", title = "CTO" })))
+                test.eq(seed.success, true, error_text(seed))
+                local result = call_sink(execute, request(crm_id, "merge",
+                    person("winner", { name = "", title = "", company = "", unknown_attr = "" }, { "loser" })))
+                test.eq(result.success, true, error_text(result))
+                local winner = assert(stored(crm_id, "person", "winner"))
+                test.is_nil(winner.title)
+                test.eq(winner.name, existing and "Pat" or "Pat L")
+                local events = query("SELECT body FROM kickside_event WHERE thread_id = $1 ORDER BY seq DESC LIMIT 1", { crm_id })
+                local body = map(assert(json.decode(tostring(events[1].body))))
+                test.eq(table.concat(list(body.unset) :: { string }, ","), "title")
+            end)
+        end
+
         test.it("merges the records a survivor absorbed into it and keeps their history", function()
             local crm_id, execute = f.crm(PEOPLE_SCHEMA)
             seed_predecessors(crm_id, execute)
@@ -177,6 +211,26 @@ local function define()
             test.eq(replayed.success, true, error_text(replayed))
             test.eq(replayed.result, first.result)
             test.eq(f.event_count(crm_id), events)
+        end)
+
+        -- An empty `set` is stored as a JSON array, and a subscriber reading
+        -- `payload.set.<field>` fails on it.
+        test.it("merges with nothing to set and writes no set on the survivor's update", function()
+            local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+            seed_predecessors(crm_id, execute)
+            local existing = call_sink(execute, request(crm_id, "person:3:v1", person("person:3", { name = "Pat Lee" })))
+            test.eq(existing.success, true, error_text(existing))
+
+            local merged = call_sink(execute, request(crm_id, "person:3:v2", person("person:3", {}, { "person:1", "person:2" })))
+            test.eq(merged.success, true, error_text(merged))
+            test.is_nil(stored(crm_id, "person", "person:1"))
+            test.is_nil(stored(crm_id, "person", "person:2"))
+            local rows = query("SELECT body FROM kickside_event WHERE thread_id = $1 AND type = $2 ORDER BY seq DESC LIMIT 1",
+                { crm_id, types.EVENTS.RECORD_UPDATED })
+            local body = map(json.decode(tostring(rows[1].body)))
+            test.is_nil(body.set)
+            test.eq(#list(body.unset), 0)
+            test.is_true(map(body.delivery).payload_hash ~= nil, "the update carries the delivery")
         end)
 
         test.it("writes a record whose absorbed records are absent exactly like a plain one", function()

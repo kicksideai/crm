@@ -5,6 +5,7 @@ local actors = require("actors")
 local funcs = require("funcs")
 local json = require("json")
 local security = require("security")
+local sql = require("sql")
 local test = require("test")
 local types = require("types")
 local uuid = require("uuid")
@@ -200,6 +201,37 @@ local function define_tests()
             test.is_nil(updated)
             test.is_true(errors.is(update_err, errors.INVALID), tostring(update_err))
             test.contains(tostring(update_err), "record not found")
+        end)
+
+        -- An empty `set` is stored as a JSON array, and a subscriber reading
+        -- `payload.set.<field>` fails on it: nothing to set is not written, and
+        -- an update that only clears fields carries no `set`.
+        test.it("writes no update for nothing to change and no empty set beside an unset", function()
+            local execute, crm_id = fixture()
+            local function updates(): { Map }
+                local db = assert(sql.get(types.db_id())) :: sql.DB
+                local rows, err = db:query("SELECT body FROM kickside_event WHERE thread_id = $1 AND type = $2 ORDER BY seq",
+                    { crm_id, types.EVENTS.RECORD_UPDATED })
+                db:release()
+                test.is_nil(err)
+                return rows :: { Map }
+            end
+            call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", set = {} })
+            call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", set = {}, unset = {} })
+            test.eq(#updates(), 0)
+            -- Nothing to change on a record that does not exist is still a failure.
+            local ghost, ghost_err = execute:call("kickside.crm.traits:update_record", {
+                crm_id = crm_id, object_type = "deal", record_id = "deal:absent", set = {},
+            })
+            test.is_nil(ghost)
+            test.is_true(errors.is(ghost_err, errors.INVALID), tostring(ghost_err))
+            test.contains(tostring(ghost_err), "record not found")
+            call(execute, "kickside.crm.traits:update_record", { crm_id = crm_id, object_type = "deal", record_id = "deal:1", unset = { "notes" } })
+            local rows = updates()
+            test.eq(#rows, 1)
+            local body = map(json.decode(tostring(rows[1].body)))
+            test.is_nil(body.set)
+            test.eq(tostring(list(body.unset)[1]), "notes")
         end)
 
         test.it("fails schema.apply against a stale revision with a typed conflict", function()

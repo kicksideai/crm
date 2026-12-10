@@ -37,6 +37,7 @@ entries:
       writer: kickside.crm.command:writer
       types: kickside.crm:types
       suggest: kickside.crm.resolution:suggest
+      clearing: kickside.crm.domain:clearing
 
   - name: resolve
     kind: function.lua
@@ -52,6 +53,7 @@ entries:
       writer: kickside.crm.command:writer
       types: kickside.crm:types
       suggest: kickside.crm.resolution:suggest
+      clearing: kickside.crm.domain:clearing
     security:
       policies:
         - kickside.crm:secret_key_access
@@ -70,6 +72,7 @@ entries:
       writer: kickside.crm.command:writer
       types: kickside.crm:types
       suggest: kickside.crm.resolution:suggest
+      clearing: kickside.crm.domain:clearing
     security:
       policies:
         - kickside.crm:secret_key_access

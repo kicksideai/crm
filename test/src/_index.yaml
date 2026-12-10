@@ -694,7 +694,7 @@ entries:
       comment: CRM writable sink merges the records a delivered record absorbed into it.
     source: file://crm_sink_merge_test.lua
     method: run
-    modules: [sql]
+    modules: [json, sql]
     imports:
       test: wippy.test:test
       types: kickside.crm:types
@@ -774,7 +774,7 @@ entries:
       comment: Registered CRM tools return complete records, the stage-keyed board, the timeline array and a CRMConfig artifact that schema.apply accepts back.
     source: file://crm_tool_shapes_test.lua
     method: run
-    modules: [funcs, json, security, uuid]
+    modules: [funcs, json, security, sql, uuid]
     imports:
       actors: app:actors
       test: wippy.test:test
@@ -1106,6 +1106,18 @@ entries:
     imports:
       actors: app:actors
       aliases: kickside.crm.resolution:aliases
+      storage: kickside.crm.persist:repo
+      types: kickside.crm:types
+      test: wippy.test:test
+
+  - name: crm_resolve_clear_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_crm }
+    source: file://crm_resolve_clear_test.lua
+    method: run
+    modules: [contract, funcs, json, security, sql, uuid]
+    imports:
+      actors: app:actors
       storage: kickside.crm.persist:repo
       types: kickside.crm:types
       test: wippy.test:test

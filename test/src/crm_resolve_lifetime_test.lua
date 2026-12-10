@@ -96,6 +96,33 @@ local function define()
             end)
         end
 
+        test.it("reads an existing record given nothing to set without writing an update", function()
+            local crm_id, execute = setup()
+            local created, err = resolve(execute, crm_id, "entity:quiet")
+            test.is_nil(err)
+            local again, again_err = execute:call("kickside.crm.resolution:resolve", {
+                crm_id = crm_id, object_type = "entity", record_id = "entity:other",
+                match = { alias_type = "email", alias_value = "identity@example.test" }, values = {},
+            })
+            test.is_nil(again_err)
+            test.eq((again :: Map).created, false)
+            -- The Resolve Block's output schema requires every checkpoint position as an
+            -- integer; a read that wrote nothing targets the position already covered.
+            local created_seq = (created :: Map).checkpoint.appended_seq
+            local checkpoint = (again :: Map).checkpoint :: Map
+            for _, field in ipairs({ "appended_seq", "projected_seq", "last_seq", "target_seq" }) do
+                local value = checkpoint[field]
+                test.is_true(type(value) == "number" and value % 1 == 0, field .. " = " .. tostring(value))
+                test.is_true(value >= created_seq, field .. " = " .. tostring(value))
+            end
+            test.eq(checkpoint.target_seq, checkpoint.projected_seq)
+            test.eq((again :: Map).record.record_id, "entity:quiet")
+            test.eq((again :: Map).record.values.name, "Input")
+            local updates = query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1 AND type = $2",
+                { crm_id, types.EVENTS.RECORD_UPDATED })
+            test.eq(tonumber(updates[1].count), 0)
+        end)
+
         test.it("returns the projected create values including schema defaults", function()
             local crm_id, execute = setup()
             local result, err = resolve(execute, crm_id, "entity:defaults")

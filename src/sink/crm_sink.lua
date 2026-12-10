@@ -8,6 +8,7 @@ local types = require("types")
 local writer = require("writer")
 local commands = require("sink_commands")
 local sink_receipts = require("sink_receipts")
+local clearing = require("clearing")
 
 local M = {}
 
@@ -109,6 +110,8 @@ local function stable(value: unknown): string
     return "{" .. table.concat(parts, ",") .. "}"
 end
 
+-- Bind the delivery key to the source request before mapping it into a command.
+-- A repeated delivery must match both its historical receipt and its durable event.
 local function payload_hash(config: UnknownMap, input: UnknownMap, operation: string, dest_ref: unknown): (string?, string?)
     local ok, encoded = pcall(stable, { config = config, input = input, operation = operation, dest_ref = dest_ref })
     if not ok then return nil, tostring(encoded) end
@@ -169,12 +172,15 @@ end
 -- legitimately arrives with no dest_ref for a record that already exists. A
 -- crash-window replay of this delivery never reaches here: it is answered from its
 -- durable event first.
-local function record_exists(crm_id: string, record_id: string): (boolean?, ErrorResponse?)
+local function record_exists(crm_id: string, record_id: string, object_type: string?): (boolean?, ErrorResponse?)
     local db, db_err = open_db()
     if not db then return nil, response_error("provider_unavailable", db_err, true, "provider") end
     local existing, locate_err = storage.locate(db, crm_id, record_id)
     db:release()
     if locate_err then return nil, response_error("provider_unavailable", locate_err, true, "provider") end
+    if existing and object_type and (existing :: UnknownMap).object_type ~= object_type then
+        return nil, validation_error("record object type mismatch")
+    end
     return existing ~= nil, nil
 end
 
@@ -293,7 +299,7 @@ local function absorption(crm_id: string, object_type: string, record_id: string
         if not identity then return nil, identity_err end
         local initial: UnknownMap = {}
         for attr, value in pairs(values) do
-            if not identity[attr] then initial[attr] = value end
+            if not identity[attr] and not clearing.is_empty(value) then initial[attr] = value end
         end
         local body: UnknownMap = { object_type = object_type, record_id = record_id, values = initial }
         if provenance ~= nil then body.provenance = provenance end
@@ -421,6 +427,18 @@ function M.write(req: unknown): UnknownMap
         if shape_err then return shape_err end
         command_input._update_shape = update_shape
     end
+    if operation == "upsert" and trim(input.kind) == "record" then
+        -- An empty value says the field is empty at the source: nothing on a
+        -- new record, a clear of what an existing one holds.
+        if command_input._update_shape or request.dest_ref ~= nil then
+            local set, unset, clear_err = clearing.update(crm_id, trim(input.object_type), trim(input.record_id),
+                command_input.values :: UnknownMap, #absorbing.commands > 0)
+            if clear_err then return append_failure(clear_err) end
+            command_input.values, command_input.unset = set, unset
+        else
+            command_input.values = clearing.without_empty(command_input.values :: UnknownMap)
+        end
+    end
     local command, outcome, dest_ref, command_err = commands.command_for(operation, command_input, request.dest_ref)
     if not command then return validation_error(command_err :: string) end
     if absorbing.creates then outcome = "created" end
@@ -454,7 +472,32 @@ function M.write(req: unknown): UnknownMap
         if receipt_err then return receipt_err end
         return delivered(recovered.outcome, recovered.dest_ref)
     end
-    ((command :: Command).body :: UnknownMap).delivery = { payload_hash = digest, outcome = outcome, dest_ref = dest_ref }
+    local body = (command :: Command).body :: UnknownMap
+    if (command :: Command).type == types.EVENTS.RECORD_UPDATED and commands.changes_nothing(body) then
+        if #absorbing.commands > 0 then
+            -- The delivery's own event must land with the merges it binds, and the
+            -- domain wants one change map on it: an empty unset is an array as an
+            -- unset always is, and leaves `set` absent.
+            body.unset = {}
+        else
+            local record_id = trim(input.record_id)
+            local exists, exists_err = record_exists(crm_id, record_id, trim(input.object_type))
+            if exists_err then return exists_err end
+            if not exists then
+                local blocked = response_error("dependency_missing", "record not found: " .. record_id, true, "item")
+                local blocked_error = blocked.error :: UnknownMap
+                blocked_error.dependency_key = writer.record_dependency_key(crm_id, record_id)
+                return blocked
+            end
+            -- Nothing to change is not written. The receipt still lists the key,
+            -- or reconcile would delete a record its source still has.
+            local _, receipt_err = commit_receipt(crm_id, origin, operation, idempotency_key, digest,
+                outcome :: string, dest_ref :: UnknownMap)
+            if receipt_err then return receipt_err end
+            return delivered(outcome :: string, dest_ref :: UnknownMap)
+        end
+    end
+    body.delivery ={ payload_hash = digest, outcome = outcome, dest_ref = dest_ref }
     local batch: { Command } = {}
     for _, step in ipairs(absorbing.commands) do batch[#batch + 1] = step end
     batch[#batch + 1] = command :: Command
