@@ -133,6 +133,11 @@ the filter, and `set` can still be an empty array. The CRM's own writers no
 longer store one, but older events and commands posted as they are to the
 commands endpoint can still carry it.
 
+When a sink delivery merges records, its final update clears the optional
+scalar attributes the source explicitly emptied. This update runs after the
+merge so it also clears inherited values. Field write policies apply to these
+clears. Relation changes use the relation commands.
+
 The `crm_records` sink binds each idempotency key to the full delivery payload.
 An exact retry reuses its receipt, including one written by an earlier CRM release.
 Omitting an attribute preserves its value. Sending it empty requests a clear.

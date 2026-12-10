@@ -12,9 +12,8 @@ local types = require("types")
 local M = {}
 
 type Values = { [string]: unknown }
-type Field = { config: { required: boolean?, default: unknown? }? }
+type Field = { config: { required: boolean? }? }
 type Object = { fields: { [string]: Field } }
-type Schema = { objects: { [string]: Object } }
 type Stored = { values: Values? }
 
 function M.is_empty(value: unknown): boolean
@@ -32,22 +31,18 @@ function M.without_empty(values: Values): Values
     return out
 end
 
-local function is_required(schema: Schema, object_type: string, attr: string): boolean
-    local object = schema.objects[object_type]
-    local field = object and object.fields[attr]
-    local config = field and field.config
-    return config ~= nil and config.required == true
-end
-
---- split(schema, object_type, held, values) -> set, unset: the update `values`
---- make of a record holding `held`.
-function M.split(schema: Schema, object_type: string, held: Values, values: Values): (Values, { string })
+-- During a merge, the preceding commands can supply values to the survivor.
+-- A nil held map emits the requested optional scalar clears after those commands.
+local function split(object: Object, held: Values?, values: Values): (Values, { string })
     local set: Values, unset: { string } = {}, {}
     for key, value in pairs(values) do
         if not M.is_empty(value) then
             set[key] = value
-        elseif not M.is_empty(held[key]) and not is_required(schema, object_type, key) then
-            unset[#unset + 1] = key
+        elseif not held or not M.is_empty(held[key]) then
+            local field = object.fields[key]
+            if field and not (field.config and field.config.required) then
+                unset[#unset + 1] = key
+            end
         end
     end
     table.sort(unset)
@@ -64,33 +59,22 @@ end
 --- update(crm_id, object_type, record_id, values) -> set, unset: the update
 --- `values` make of the stored record. A record not stored yet holds nothing.
 function M.update(crm_id: string, object_type: string, record_id: string, values: Values,
-    merged_ids: { string }?): (Values?, { string }?, error?)
+    merging: boolean?): (Values?, { string }?, error?)
     if not has_empty(values) then return values, {}, nil end
     local db, db_err = sql.get(types.db_id())
     if not db then return nil, nil, db_err end
     local schema, schema_err = storage.load_schema(db, crm_id)
     if schema_err then db:release(); return nil, nil, schema_err end
-    local stored, get_err = storage.get(db, schema, object_type, record_id)
-    if get_err then db:release(); return nil, nil, get_err end
-    local held: Values = stored and (stored :: Stored).values or {}
-    if merged_ids then
-        -- Creation applies defaults first. Each merge then fills only the
-        -- survivor's NULL scalar columns, in the order the commands will run.
-        if not stored then
-            for key, field in pairs((schema :: Schema).objects[object_type].fields) do
-                if field.config then held[key] = field.config.default end
-            end
-        end
-        for _, id in ipairs(merged_ids) do
-            local loser, loser_err = storage.get(db, schema, object_type, id)
-            if loser_err then db:release(); return nil, nil, loser_err end
-            for key, value in pairs(loser and (loser :: Stored).values or {}) do
-                if held[key] == nil then held[key] = value end
-            end
-        end
+    local object, object_err = storage.object(schema, object_type)
+    if object_err then db:release(); return nil, nil, object_err end
+    local held: Values? = nil
+    if not merging then
+        local stored, get_err = storage.get(db, schema, object_type, record_id)
+        if get_err then db:release(); return nil, nil, get_err end
+        held = stored and (stored :: Stored).values or {}
     end
     db:release()
-    local set, unset = M.split(schema :: Schema, object_type, held :: Values, values)
+    local set, unset = split(object :: Object, held, values)
     return set, unset, nil
 end
 

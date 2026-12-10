@@ -45,16 +45,13 @@ type MergeDecisionRow = {
 }
 type AppendSummary = { [string]: unknown }
 type ProjectionClient = {
-    observe_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
-    await_projection: (self: any, request: UnknownMap) -> (unknown?, unknown?),
-    get_projection_cursor: (self: any, request: UnknownMap) -> (unknown?, unknown?),
+    observe_projection: (self: ProjectionClient, request: UnknownMap) -> (unknown?, unknown?),
+    await_projection: (self: ProjectionClient, request: UnknownMap) -> (unknown?, unknown?),
+    get_projection_cursor: (self: ProjectionClient, request: UnknownMap) -> (unknown?, unknown?),
 }
 
-type ThreadsClient = {
+type ThreadsClient = ProjectionClient & {
     find: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
-    observe_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
-    await_projection: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
-    get_projection_cursor: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     find_event_by_external: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
     append_events: (self: ThreadsClient, request: UnknownMap) -> (unknown?, unknown?),
 }

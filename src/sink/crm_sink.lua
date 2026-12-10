@@ -432,7 +432,7 @@ function M.write(req: unknown): UnknownMap
         -- new record, a clear of what an existing one holds.
         if command_input._update_shape or request.dest_ref ~= nil then
             local set, unset, clear_err = clearing.update(crm_id, trim(input.object_type), trim(input.record_id),
-                command_input.values :: UnknownMap, #absorbing.commands > 0 and merged_ids or nil)
+                command_input.values :: UnknownMap, #absorbing.commands > 0)
             if clear_err then return append_failure(clear_err) end
             command_input.values, command_input.unset = set, unset
         else
