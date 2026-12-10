@@ -136,11 +136,25 @@ end
 --
 -- A sealed head carries its cursor's identity: a cursor reset or replaced
 -- meanwhile answers CONFLICT cursor_changed. The wait then seals the head anew
--- and waits again, within the same deadline -- Core answers a wait past it as
--- not covered, which ends the waits. A caller without a deadline gets one,
--- WAIT_SECONDS from now, Core's own bound on a wait. A write token names no
--- cursor and never meets it.
+-- and waits again, while the deadline has not passed by the local clock. Core
+-- checks the cursor before the deadline, so a stale seal past it meets
+-- cursor_changed again: only this check bounds the waits again. Past it the
+-- wait answers as one not covered, retryably. A caller without a deadline gets
+-- one, WAIT_SECONDS from now, Core's own bound on a wait. A write token names
+-- no cursor and never meets it.
 M.WAIT_SECONDS = 30
+
+local function passed(deadline: string): boolean
+    local at, err = time.parse(time.RFC3339, deadline)
+    if err or not at then return false end
+    return time.now():unix() >= at:unix()
+end
+
+local function not_covered(min_seq: number?, why: string?): error
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+        message = "projection did not catch up before the deadline (required "
+            .. tostring(min_seq or "head") .. ")" .. (why and (": " .. why) or "") })
+end
 
 local function cursor_conflict(err: unknown, reason: string): boolean
     if not errors.is(err, errors.CONFLICT) then return false end
@@ -168,7 +182,7 @@ local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, dead
         deadline = time.now():add(M.WAIT_SECONDS * time.SECOND):utc():format(time.RFC3339)
     end
     local waited, werr
-    repeat
+    while true do
         if observe then
             local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
             if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
@@ -180,16 +194,14 @@ local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, dead
             kind = types.PROJECTION_KIND,
             deadline = deadline,
         })
-    until not (observe and cursor_conflict(werr, "cursor_changed"))
+        if not (observe and cursor_conflict(werr, "cursor_changed")) then break end
+        if passed(deadline :: string) then return nil, not_covered(min_seq, "its cursor changed") end
+    end
     if werr then
         if cursor_conflict(werr, "cursor_inactive") then return nil, stopped_error(c, tid, min_seq) end
         return nil, errors.wrap(werr, "projection wait failed")
     end
-    if (waited :: UnknownMap).covered ~= true then
-        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true,
-            message = "projection did not catch up before the deadline (required "
-                .. tostring(min_seq or "head") .. ")" })
-    end
+    if (waited :: UnknownMap).covered ~= true then return nil, not_covered(min_seq) end
     if min_seq then return { covered = true, last_seq = min_seq }, nil end
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return nil, errors.wrap(read_err, "projection cursor read failed") end

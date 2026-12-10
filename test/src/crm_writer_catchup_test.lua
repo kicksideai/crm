@@ -198,6 +198,20 @@ local function define_tests()
             test.is_true((err :: error):retryable(), tostring(err))
         end)
 
+        -- #1731 review N-1: Core checks the cursor before the deadline, so a
+        -- stale seal past it meets cursor_changed again; the local clock ends
+        -- the waits again, as Leads does.
+        test.it("waits no more once the deadline passed, though the cursor changed", function()
+            local client, seen = changing_client({ changed(), { covered = true } })
+            local result, err = writer._catch_up_for_test(client, "crm-thread", 9, "2026-01-01T00:00:00Z")
+            test.is_nil(result)
+            test.eq(#(seen.awaits :: { Map }), 1, "the wait went again past the deadline")
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+            test.is_true((err :: error):retryable(), tostring(err))
+            test.is_true(tostring(err):find("did not catch up before the deadline (required 9): its cursor changed", 1, true) ~= nil,
+                tostring(err))
+        end)
+
         test.it("does not wait again on an append's write token", function()
             local client, seen = changing_client({ changed(), { covered = true } })
             local result, err = writer._catch_up_for_test(client, "crm-thread", 9, nil, "write-token")
