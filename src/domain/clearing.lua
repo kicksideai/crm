@@ -12,7 +12,7 @@ local types = require("types")
 local M = {}
 
 type Values = { [string]: unknown }
-type Field = { config: { required: boolean? }? }
+type Field = { config: { required: boolean?, default: unknown? }? }
 type Object = { fields: { [string]: Field } }
 type Schema = { objects: { [string]: Object } }
 type Stored = { values: Values? }
@@ -63,16 +63,33 @@ end
 
 --- update(crm_id, object_type, record_id, values) -> set, unset: the update
 --- `values` make of the stored record. A record not stored yet holds nothing.
-function M.update(crm_id: string, object_type: string, record_id: string, values: Values): (Values?, { string }?, error?)
+function M.update(crm_id: string, object_type: string, record_id: string, values: Values,
+    merged_ids: { string }?): (Values?, { string }?, error?)
     if not has_empty(values) then return values, {}, nil end
     local db, db_err = sql.get(types.db_id())
     if not db then return nil, nil, db_err end
     local schema, schema_err = storage.load_schema(db, crm_id)
     if schema_err then db:release(); return nil, nil, schema_err end
     local stored, get_err = storage.get(db, schema, object_type, record_id)
+    if get_err then db:release(); return nil, nil, get_err end
+    local held: Values = stored and (stored :: Stored).values or {}
+    if merged_ids then
+        -- Creation applies defaults first. Each merge then fills only the
+        -- survivor's NULL scalar columns, in the order the commands will run.
+        if not stored then
+            for key, field in pairs((schema :: Schema).objects[object_type].fields) do
+                if field.config then held[key] = field.config.default end
+            end
+        end
+        for _, id in ipairs(merged_ids) do
+            local loser, loser_err = storage.get(db, schema, object_type, id)
+            if loser_err then db:release(); return nil, nil, loser_err end
+            for key, value in pairs(loser and (loser :: Stored).values or {}) do
+                if held[key] == nil then held[key] = value end
+            end
+        end
+    end
     db:release()
-    if get_err then return nil, nil, get_err end
-    local held = stored and (stored :: Stored).values or {}
     local set, unset = M.split(schema :: Schema, object_type, held :: Values, values)
     return set, unset, nil
 end

@@ -110,6 +110,37 @@ end
 
 local function define()
     test.describe("CRM writable sink merged records", function()
+        test.it("rejects a no-change update that names another object type", function()
+            local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+            local seed = call_sink(execute, request(crm_id, "seed", person("shared", { name = "Pat" })))
+            test.eq(seed.success, true, error_text(seed))
+            local result = call_sink(execute, request(crm_id, "wrong-type", {
+                kind = "record", object_type = "company", record_id = "shared", set = {},
+            }, "update"))
+            test.eq(result.success, false)
+            test.eq(result.error.code, "invalid_request")
+            test.eq(#f.receipt_rows(crm_id, "wrong-type"), 0)
+        end)
+
+        for _, existing in ipairs({ true, false }) do
+            test.it("clears the title inherited in a merge, with an existing survivor=" .. tostring(existing), function()
+                local crm_id, execute = f.crm(PEOPLE_SCHEMA)
+                if existing then
+                    local seed = call_sink(execute, request(crm_id, "winner", person("winner", { name = "Pat" })))
+                    test.eq(seed.success, true, error_text(seed))
+                end
+                local seed = call_sink(execute, request(crm_id, "loser", person("loser", { name = "Pat L", title = "CTO" })))
+                test.eq(seed.success, true, error_text(seed))
+                local result = call_sink(execute, request(crm_id, "merge",
+                    person("winner", { name = "Pat", title = "" }, { "loser" })))
+                test.eq(result.success, true, error_text(result))
+                test.is_nil(assert(stored(crm_id, "person", "winner")).title)
+                local events = query("SELECT body FROM kickside_event WHERE thread_id = $1 ORDER BY seq DESC LIMIT 1", { crm_id })
+                local body = map(assert(json.decode(tostring(events[1].body))))
+                test.eq(table.concat(list(body.unset) :: { string }, ","), "title")
+            end)
+        end
+
         test.it("merges the records a survivor absorbed into it and keeps their history", function()
             local crm_id, execute = f.crm(PEOPLE_SCHEMA)
             seed_predecessors(crm_id, execute)

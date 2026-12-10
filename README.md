@@ -133,6 +133,14 @@ the filter, and `set` can still be an empty array. The CRM's own writers no
 longer store one, but older events and commands posted as they are to the
 commands endpoint can still carry it.
 
+The `crm_records` sink binds each idempotency key to the full delivery payload.
+An exact retry reuses its receipt, including one written by an earlier CRM release.
+Omitting an attribute preserves its value. Sending it empty requests a clear.
+A source that starts emitting clears for an already delivered version must send
+the changed payload under a new key. Reusing the old key returns
+`idempotency_conflict`. This matters when replaying a HubSpot object whose
+modification timestamp stayed the same across a field-mapping upgrade.
+
 ### Host requirements
 
 Bind these exact requirement IDs through the module’s dependency declaration

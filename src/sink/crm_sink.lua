@@ -110,17 +110,9 @@ local function stable(value: unknown): string
     return "{" .. table.concat(parts, ",") .. "}"
 end
 
--- An empty value is left out of the digest of any delivery that carries
--- values, an upsert's or a deletion's: a source that starts passing an empty
--- field for a version it already delivered without it repeats the delivery,
--- not conflicts with it.
+-- Bind the delivery key to the source request before mapping it into a command.
+-- A repeated delivery must match both its historical receipt and its durable event.
 local function payload_hash(config: UnknownMap, input: UnknownMap, operation: string, dest_ref: unknown): (string?, string?)
-    if type(input.values) == "table" then
-        local hashed: UnknownMap = {}
-        for key, value in pairs(input) do hashed[key] = value end
-        hashed.values = clearing.without_empty(input.values :: UnknownMap)
-        input = hashed
-    end
     local ok, encoded = pcall(stable, { config = config, input = input, operation = operation, dest_ref = dest_ref })
     if not ok then return nil, tostring(encoded) end
     return tostring(hash.sha256(encoded)), nil
@@ -180,12 +172,15 @@ end
 -- legitimately arrives with no dest_ref for a record that already exists. A
 -- crash-window replay of this delivery never reaches here: it is answered from its
 -- durable event first.
-local function record_exists(crm_id: string, record_id: string): (boolean?, ErrorResponse?)
+local function record_exists(crm_id: string, record_id: string, object_type: string?): (boolean?, ErrorResponse?)
     local db, db_err = open_db()
     if not db then return nil, response_error("provider_unavailable", db_err, true, "provider") end
     local existing, locate_err = storage.locate(db, crm_id, record_id)
     db:release()
     if locate_err then return nil, response_error("provider_unavailable", locate_err, true, "provider") end
+    if existing and object_type and (existing :: UnknownMap).object_type ~= object_type then
+        return nil, validation_error("record object type mismatch")
+    end
     return existing ~= nil, nil
 end
 
@@ -304,7 +299,7 @@ local function absorption(crm_id: string, object_type: string, record_id: string
         if not identity then return nil, identity_err end
         local initial: UnknownMap = {}
         for attr, value in pairs(values) do
-            if not identity[attr] then initial[attr] = value end
+            if not identity[attr] and not clearing.is_empty(value) then initial[attr] = value end
         end
         local body: UnknownMap = { object_type = object_type, record_id = record_id, values = initial }
         if provenance ~= nil then body.provenance = provenance end
@@ -437,7 +432,7 @@ function M.write(req: unknown): UnknownMap
         -- new record, a clear of what an existing one holds.
         if command_input._update_shape or request.dest_ref ~= nil then
             local set, unset, clear_err = clearing.update(crm_id, trim(input.object_type), trim(input.record_id),
-                command_input.values :: UnknownMap)
+                command_input.values :: UnknownMap, #absorbing.commands > 0 and merged_ids or nil)
             if clear_err then return append_failure(clear_err) end
             command_input.values, command_input.unset = set, unset
         else
@@ -486,7 +481,7 @@ function M.write(req: unknown): UnknownMap
             body.unset = {}
         else
             local record_id = trim(input.record_id)
-            local exists, exists_err = record_exists(crm_id, record_id)
+            local exists, exists_err = record_exists(crm_id, record_id, trim(input.object_type))
             if exists_err then return exists_err end
             if not exists then
                 local blocked = response_error("dependency_missing", "record not found: " .. record_id, true, "item")
