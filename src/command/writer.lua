@@ -144,6 +144,9 @@ end
 -- no cursor and never meets it.
 M.WAIT_SECONDS = 30
 
+-- The status of a cursor an administrator paused (core pause_projection).
+M.PAUSED = "paused"
+
 local function passed(deadline: string): boolean
     local at, err = time.parse(time.RFC3339, deadline)
     if err or not at then return false end
@@ -162,13 +165,19 @@ local function cursor_conflict(err: unknown, reason: string): boolean
     return type(detail) == "table" and (detail :: UnknownMap).reason == reason
 end
 
--- A stopped cursor (a dead-lettered drain, or a paused one) records why on its
--- last_error. Lead with that cause, so the surfaced automation state names why
--- the drain stopped.
+-- A cursor that is not active answers CONFLICT cursor_inactive. Core keeps two
+-- such states apart: `paused`, an administrator's pause that resume lifts --
+-- the wait is tried again later -- and `invalid`, a drain that failed for good
+-- on an event. That one records why on its last_error: lead with that cause,
+-- so the surfaced automation state names why the drain stopped.
 local function stopped_error(c: ProjectionClient, tid: string, min_seq: number?): error
     local snapshot, read_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
     if read_err then return errors.wrap(read_err, "projection cursor stopped; reading it failed") end
     local cursor = (snapshot :: UnknownMap).cursor :: UnknownMap
+    if trim(cursor.status) == M.PAUSED then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection is paused at last_seq="
+            .. tostring(cursor.last_seq) .. " (required " .. tostring(min_seq or "head") .. "): it goes on once it is resumed" })
+    end
     local cause = trim(cursor.last_error)
     if cause == "" then cause = "stopped with no recorded cause" end
     return errors.new({ kind = errors.INTERNAL, message = "projection stopped at last_seq=" .. tostring(cursor.last_seq)
