@@ -15,6 +15,7 @@ local aliases = require("aliases")
 local policy = require("policy")
 local sql = require("sql")
 local storage = require("storage")
+local time = require("time")
 
 local M = {}
 
@@ -132,10 +133,19 @@ end
 -- it too, and appends after the seal leave the target fixed. A head wait does
 -- not dispatch the projection; it relies on the writers of those events. Core
 -- wakes no slot it disabled after a failure, so such a wait ends at the deadline.
-local function cursor_stopped(err: unknown): boolean
+--
+-- A sealed head carries its cursor's identity: a cursor reset or replaced
+-- meanwhile answers CONFLICT cursor_changed. The wait then seals the head anew
+-- and waits again, within the same deadline -- Core answers a wait past it as
+-- not covered, which ends the waits. A caller without a deadline gets one,
+-- WAIT_SECONDS from now, Core's own bound on a wait. A write token names no
+-- cursor and never meets it.
+M.WAIT_SECONDS = 30
+
+local function cursor_conflict(err: unknown, reason: string): boolean
     if not errors.is(err, errors.CONFLICT) then return false end
     local detail = (err :: error):details()
-    return type(detail) == "table" and (detail :: UnknownMap).reason == "cursor_inactive"
+    return type(detail) == "table" and (detail :: UnknownMap).reason == reason
 end
 
 -- A stopped cursor (a dead-lettered drain, or a paused one) records why on its
@@ -153,19 +163,26 @@ end
 
 local function catch_up(c: ProjectionClient, tid: string, min_seq: number?, deadline: string?,
     token: string?): (CatchUpResult?, error?)
-    if not token then
-        local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
-        if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
-        token = (observed :: UnknownMap).token :: string
+    local observe = not token
+    if observe and not deadline then
+        deadline = time.now():add(M.WAIT_SECONDS * time.SECOND):utc():format(time.RFC3339)
     end
-    local waited, werr = c:await_projection({
-        token = token,
-        thread_id = tid,
-        kind = types.PROJECTION_KIND,
-        deadline = deadline,
-    })
+    local waited, werr
+    repeat
+        if observe then
+            local observed, oerr = c:observe_projection({ thread_id = tid, kind = types.PROJECTION_KIND, through = "head" })
+            if oerr then return nil, errors.wrap(oerr, "projection observe failed") end
+            token = (observed :: UnknownMap).token :: string
+        end
+        waited, werr = c:await_projection({
+            token = token,
+            thread_id = tid,
+            kind = types.PROJECTION_KIND,
+            deadline = deadline,
+        })
+    until not (observe and cursor_conflict(werr, "cursor_changed"))
     if werr then
-        if cursor_stopped(werr) then return nil, stopped_error(c, tid, min_seq) end
+        if cursor_conflict(werr, "cursor_inactive") then return nil, stopped_error(c, tid, min_seq) end
         return nil, errors.wrap(werr, "projection wait failed")
     end
     if (waited :: UnknownMap).covered ~= true then
