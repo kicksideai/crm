@@ -994,11 +994,6 @@ entries:
     imports:
       test: wippy.test:test
 
-  - name: shared_fixture_db
-    kind: db.sql.sqlite
-    foreign_keys: true
-    file: "${sqlite_path}"
-
   - name: receipt_schema_db
     kind: db.sql.sqlite
     file: ":memory:"

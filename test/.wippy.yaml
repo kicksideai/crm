@@ -27,7 +27,6 @@ workspace:
     kickside/realtime-dispatch: ../../kickside/core/realtime-dispatch
 override:
   app:db:file: ${sqlite_path}
-  app:shared_fixture_db:file: ${sqlite_path}
   app:env_storage:file_path: ${test_env_path}
   app.env:store:file_path: ${test_env_path}
   kickside.core.retention.service:sweeper.service:lifecycle.auto_start: false
@@ -59,13 +58,6 @@ profiles:
       app:receipt_schema_db:username: ${pg_username}
       app:receipt_schema_db:password: ${pg_password}
       app:receipt_schema_db:options.sslmode: disable
-      app:shared_fixture_db:kind: db.sql.postgres
-      app:shared_fixture_db:host: ${pg_host}
-      app:shared_fixture_db:port: ${pg_port}
-      app:shared_fixture_db:database: ${pg_database}
-      app:shared_fixture_db:username: ${pg_username}
-      app:shared_fixture_db:password: ${pg_password}
-      app:shared_fixture_db:options.sslmode: disable
       app:schema_fault_db:kind: db.sql.postgres
       app:schema_fault_db:host: ${pg_host}
       app:schema_fault_db:port: ${pg_port}

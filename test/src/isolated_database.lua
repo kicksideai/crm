@@ -6,11 +6,12 @@ local ctx = require("ctx")
 local uuid = require("uuid")
 local time = require("time")
 
-local function apply(entry)
+local function apply(entry, edit)
     for attempt = 1, 3 do
         local snapshot = assert(registry.snapshot())
         local changes = snapshot:changes()
         changes:update(entry)
+        if edit then edit(changes) end
         local applied, err = changes:apply()
         if applied then return end
         if tostring(err) ~= "registry moved since the plan was computed" or attempt == 3 then
@@ -46,7 +47,11 @@ local function supervise(input)
             isolated.data.options.search_path = schema_name
         end
         isolated.id = input.database
-        apply(isolated)
+        apply(isolated, input.shared and function(changes)
+            -- Each writable SQLite pool owns a WAL checkpointer. Open the
+            -- shared file through this alias only while app:db is isolated.
+            changes:create({ id = input.shared, kind = original.kind, data = original.data })
+        end)
         changed = true
         input.context.database_fixture_pid = tostring(process.pid())
         command = assert(funcs.new():with_context(input.context):async(input.target, input.args))
@@ -69,7 +74,9 @@ local function supervise(input)
         end
     end, function(err) return tostring(err) end)
     local clean, cleanup_failure = xpcall(function()
-        if changed then apply(original) end
+        if changed then
+            apply(original, input.shared and function(changes) changes:delete(input.shared) end)
+        end
         if admin then
             if schema_created then execute(admin, 'DROP SCHEMA "' .. schema_name .. '" CASCADE') end
             admin:release()
@@ -89,6 +96,7 @@ local function run(input)
     local pid = assert(process.spawn_monitored("app:isolated_database_owner", "app:processes", {
         owner = tostring(process.pid()), reply = reply, context = assert(ctx.all()), args = input.args,
         target = input.target, database = input.database, isolated = input.isolated,
+        shared = input.shared,
     }))
     local started = mailbox:receive():payload():data()
     assert(started.kind == "started", "database fixture start acknowledgment is invalid")
