@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Catalog-resolved persistence; callers never construct physical identifiers.
 local compiler = require("compiler")
 local json = require("json")
@@ -312,6 +313,18 @@ local function encode_value(field: ScalarField, value: unknown): unknown
     return encoded
 end
 
+local TYPED_COLUMN_CLEARS = {
+    boolean = true, currency = true, date = true, datetime = true,
+    multi_select = true, number = true, time = true,
+}
+
+local function encode_column_value(field: ScalarField, value: unknown): unknown
+    -- Older events can represent clears with an empty string. Keep the column
+    -- in the write, but bind SQL NULL for these types in either dialect.
+    if value == "" and TYPED_COLUMN_CLEARS[field.data_type] then return nil end
+    return encode_value(field, value)
+end
+
 local function cast_placeholder(schema: Schema, field: ScalarField, index: number): string
     local placeholder = "$" .. tostring(index)
     if schema.dialect == "postgres" and field.data_type == "multi_select" then return "CAST(" .. placeholder .. " AS JSONB)" end
@@ -324,17 +337,16 @@ local function append_value(params: SqlParams, sql_values: { string }, schema: S
     sql_values[#sql_values + 1] = field and cast_placeholder(schema, field, #params) or "$" .. tostring(#params)
 end
 
-local function assert_unique_available(db: Executor, schema: Schema, object: ObjectSchema, record_id: string, values: UnknownMap)
-    for attr, value in pairs(values) do
+local function assert_unique_available(db: Executor, schema: Schema, object: ObjectSchema, record_id: string, column_values: UnknownMap)
+    for attr, value in pairs(column_values) do
         local field = object.fields[attr]
         local config = field and type(field.config) == "table" and field.config or {}
-        if field and config.unique == true and value ~= nil then
-            local params = { schema.crm_id, record_id, encode_value(field, value) }
+        if field and config.unique == true then
             local duplicate = query(
                 db,
                 "SELECT record_id FROM " .. object.table_name .. " WHERE crm_id = $1 AND record_id <> $2 AND "
                     .. field.column_name .. " = " .. cast_placeholder(schema, field, 3) .. " LIMIT 1",
-                params
+                { schema.crm_id, record_id, value }
             )[1]
             if duplicate then fail(errors.CONFLICT, "CRM unique field conflict: " .. tostring(object.object_type) .. "." .. tostring(attr)) end
         end
@@ -479,10 +491,13 @@ function M.upsert(db: Executor, schema: Schema, object_type: string, record: unk
             if object.fields[attr] then unset[attr] = true else relation_assignments[attr] = {} end
         end
         if input.values ~= nil and type(input.values) ~= "table" then fail(errors.INVALID, "record.values must be a map") end
-        local input_values: UnknownMap = {}
+        local column_values: UnknownMap = {}
         for attr, value in pairs(input.values or {}) do
-            if object.fields[attr] then
-                input_values[attr] = value
+            local field = object.fields[attr]
+            if field then
+                local encoded = encode_column_value(field, value)
+                column_values[attr] = encoded
+                if encoded == nil then unset[attr] = true end
             elseif object.relations[attr] then
                 if relation_assignments[attr] ~= nil then fail(errors.INVALID, "CRM relation cannot be both set and unset: " .. tostring(attr)) end
                 relation_assignments[attr] = value
@@ -490,7 +505,7 @@ function M.upsert(db: Executor, schema: Schema, object_type: string, record: unk
                 fail(errors.INVALID, "unknown CRM value field: " .. tostring(attr))
             end
         end
-        assert_unique_available(write_db, schema, object, input.record_id, input_values)
+        assert_unique_available(write_db, schema, object, input.record_id, column_values)
         local timestamp = input.updated_at or now()
         local created_at = input.created_at or timestamp
         execute(write_db, [[INSERT INTO kickside_crm_record_locator
@@ -509,10 +524,10 @@ function M.upsert(db: Executor, schema: Schema, object_type: string, record: unk
         for _, attr in ipairs(object.field_order) do
             local field = object.fields[attr]
             if not field then fail(errors.INVALID, "unknown CRM scalar field: " .. tostring(attr)) end
-            local supplied = input_values[attr] ~= nil or unset[attr] == true
+            local supplied = column_values[attr] ~= nil or unset[attr] == true
             if supplied then
                 columns[#columns + 1] = field.column_name
-                append_value(params, values, schema, field, unset[attr] and nil or encode_value(field, input_values[attr]))
+                append_value(params, values, schema, field, column_values[attr])
                 updates[#updates + 1] = field.column_name .. " = excluded." .. field.column_name
             end
         end
