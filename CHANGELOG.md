@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.20](https://github.com/kicksideai/crm/compare/crm-v0.6.19...crm-v0.6.20) (2026-12-11)
+
+
+### Bug Fixes
+
+* **crm:** replay empty typed values as null ([#67](https://github.com/kicksideai/crm/issues/67)) ([32ee768](https://github.com/kicksideai/crm/commit/32ee7683145c52818f41ed9c8d004adaf7599b3e))
+
 ## [0.6.19](https://github.com/kicksideai/crm/compare/crm-v0.6.18...crm-v0.6.19) (2026-12-10)
 
 
