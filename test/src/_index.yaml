@@ -844,6 +844,18 @@ entries:
       storage: kickside.crm.persist:repo
       writer: kickside.crm.command:writer
 
+  - name: crm_typed_replay_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_crm }
+    source: file://crm_typed_replay_test.lua
+    method: run
+    modules: [contract, security, sql, time, uuid]
+    imports:
+      actors: app:actors
+      test: wippy.test:test
+      types: kickside.crm:types
+      storage: kickside.crm.persist:repo
+
   - name: query_fixture
     kind: library.lua
     source: file://query_fixture.lua
