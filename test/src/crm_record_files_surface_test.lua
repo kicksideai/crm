@@ -13,6 +13,7 @@ local test = require("test")
 local time = require("time")
 local uuid = require("uuid")
 local trusted_reader = require("trusted_reader")
+local traits = require("traits")
 
 type Map = { [string]: unknown }
 type Executor = { async: any, call: (self: Executor, target: string, input: Map) -> (unknown?, unknown?) }
@@ -179,6 +180,29 @@ local function ref_11(edges: { Map }, upload_id: string): (Map, { Map })
 end
 
 local function define_tests()
+    test.describe("CRM record file function contracts", function()
+        test.it("returns declared flat successes and refusal envelopes through funcs.call", function()
+            local execute, crm_id, record_id = fixture()
+            local changed = call(execute, "update_record", { crm_id = crm_id, object_type = "person",
+                record_id = record_id, set = { file_url = "image" } })
+            test.eq(changed.success, true, tostring(changed.error))
+            local upload_id = ready_upload(execute, crm_id, record_id)
+
+            for _, name in ipairs({ "record.files", "record.file_image", "record.file_url" }) do
+                local raw, err = execute:call("app:invoke_crm_trait", { name = name,
+                    input = { crm_id = crm_id, record_ref = record_id, upload_id = upload_id } })
+                test.is_nil(err, name .. ": " .. tostring(err))
+                traits.check_output(name, raw, true)
+
+                local invalid, refusal_err = execute:call("app:invoke_crm_trait", { name = name,
+                    input = { crm_id = crm_id, upload_id = upload_id } })
+                test.is_nil(refusal_err, name .. ": " .. tostring(refusal_err))
+                local refused = traits.check_output(name, invalid, false)
+                test.contains(tostring(refused.error), "record_ref")
+            end
+        end)
+    end)
+
     test.describe("CRM record file downloads", function()
         test.it("reads the upload outcome despite a stale pre-ingest failure", function()
             local execute, crm_id, record_id = fixture()
