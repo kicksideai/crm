@@ -2,7 +2,9 @@
 -- Attachment identity is stable within an attempt; uploads owns its state.
 local security = require("security")
 local time = require("time")
-local uuid = require("uuid")
+local funcs = require("funcs")
+local json = require("json")
+local asset_copy = require("asset_copy")
 local writer = require("writer")
 local files = require("files")
 local component = require("component")
@@ -26,6 +28,9 @@ M.RETRYABLE = { download_failed = true, no_access = true, expired = true, conver
 M.deps = {
     writer = writer, files = files, reader = reader, ingest = attachment_ingest,
     tokens = upload_tokens, identity = execution_identity,
+    copy_completed = function(crm_id: string, upload_id: string): (boolean?, error?)
+        return funcs.call("kickside.crm.files:copy_completed_asset", { crm_id = crm_id, upload_id = upload_id })
+    end,
 }
 
 type Map = { [string]: any }
@@ -49,10 +54,17 @@ local function detail(text: any): string
     return value
 end
 
--- link(crm_id, record_id, upload_id, attrs, active) -> writes the whole edge;
--- attrs replace the stored ones, so every write carries all of them.
-function M.link(crm_id: string, record_id: string, upload_id: string, attrs: Map, active: boolean?): (boolean?, error?)
-    return M.deps.writer.link_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, "file:" .. upload_id, attrs, active ~= false)
+-- The provider parses the current value outside the projection. Carry that
+-- value into the fold so an intervening record edit cannot publish a stale edge.
+local function field_guard(record: Map, item: Item): (Map?, error?)
+    local values = type(record.values) == "table" and record.values or {}
+    local value, err = json.encode(values[item.field])
+    if err then return nil, err end
+    return { field = item.field, provider = item.provider, value = value }, nil
+end
+
+local function link(crm_id: string, record_id: string, upload_id: string, attrs: Map, guard: Map): (boolean?, error?)
+    return M.deps.writer.link_ref(crm_id, "crm:" .. record_id, files.EDGE_TYPE, "file:" .. upload_id, attrs, true, guard)
 end
 
 -- Codes a provider's fetcher may report (contract §1); any other word is not
@@ -85,13 +97,9 @@ end
 
 M.unsupported_type = files.unsupported_type
 
--- The token binds all deliveries of one attempt to the same upload identity.
-function M.upload_id(crm_id: string, record_id: string, provider: string, ref: string, attempt: integer): (string?, error?)
-    return uuid.v5("6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-        table.concat({ crm_id, record_id, provider, ref, tostring(attempt) }, "\0"))
-end
+M.upload_id = asset_copy.upload_id
 
-function M.fetch(crm_id: string, record_id: string, item: Item, component_id: string, attempt: integer): (string?, error?)
+function M.fetch(crm_id: string, record_id: string, item: Item, component_id: string, attempt: integer, guard: Map): (string?, error?)
     local actor = security.actor()
     if not actor then return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "no actor to download as" }) end
     local identity, capture_err = M.deps.identity.capture()
@@ -120,7 +128,7 @@ function M.fetch(crm_id: string, record_id: string, item: Item, component_id: st
         },
     })
     if upload then
-        local linked, link_err = M.link(crm_id, record_id, upload_id, attrs)
+        local linked, link_err = link(crm_id, record_id, upload_id, attrs, guard)
         if not linked then return nil, link_err end
         local metadata = type(upload.metadata) == "table" and upload.metadata or {}
         return M.unsupported_type(upload.mime_type, metadata.filename) and "failed" or "downloaded", nil
@@ -128,7 +136,7 @@ function M.fetch(crm_id: string, record_id: string, item: Item, component_id: st
     if errors.is(ingest_err, errors.CONFLICT) then return "skipped", nil end
     local code, why = M.error_code(tostring(ingest_err))
     attrs.error, attrs.error_detail, attrs.updated_at = code, detail(why), now()
-    local linked, fail_err = M.link(crm_id, record_id, upload_id, attrs)
+    local linked, fail_err = link(crm_id, record_id, upload_id, attrs, guard)
     if not linked then return nil, fail_err end
     return "failed", nil
 end
@@ -168,7 +176,9 @@ function M.download_record(crm_id: string, record_id: string, component_id: stri
             end
         end
         if go then
-            local outcome, err = M.fetch(crm_id, record_id, item, component_id, attempt)
+            local guard, guard_err = field_guard(record :: Map, item)
+            if not guard then return nil, guard_err end
+            local outcome, err = M.fetch(crm_id, record_id, item, component_id, attempt, guard)
             if not outcome then return nil, err end
             counts[outcome] = counts[outcome] + 1
         else
@@ -216,12 +226,50 @@ function M.on_upload_complete(args: any): (Map?, error?)
     if trim(params.crm_id) == "" or trim(params.record_id) == "" or trim(input.upload_id) == "" then
         return nil, errors.new({ kind = errors.INVALID, message = "upload callback without crm_id, record_id or upload_id" })
     end
+    local crm_id, record_id, upload_id = trim(params.crm_id), trim(params.record_id), trim(input.upload_id)
     local attrs = type(params.attrs) == "table" and params.attrs or {}
-    local linked, err = M.link(trim(params.crm_id), trim(params.record_id), trim(input.upload_id), {
-        provider = attrs.provider, ref = attrs.ref, attempt = attrs.attempt,
-    })
-    if not linked then return nil, err end
-    return { success = true, changed = true }, nil
+    local attempt = math.tointeger(tonumber(attrs.attempt) or 1) or 1
+    local expected_id, id_err = M.upload_id(crm_id, record_id, trim(attrs.provider), trim(attrs.ref), attempt)
+    if id_err then return nil, id_err end
+    if expected_id ~= upload_id then
+        -- Before deterministic IDs, the token named its random upload
+        -- explicitly and the download wrote the edge before calling Uploads.
+        if params.upload_id ~= upload_id or upload_id:sub(15, 15) ~= "4" then
+            return { success = true, changed = false }, nil
+        end
+        local edges, edge_err = M.deps.files.edges(crm_id, record_id)
+        if edge_err then return nil, edge_err end
+        local active = false
+        for _, edge in ipairs(edges or {}) do
+            if edge.to_ref == "file:" .. upload_id and M.deps.files.edge_key(edge) == trim(attrs.provider) .. "\0" .. trim(attrs.ref) then
+                active = true
+                break
+            end
+        end
+        if not active then return { success = true, changed = false }, nil end
+    end
+    local record, read_err = M.deps.reader.internal_get_record(crm_id, record_id)
+    if errors.is(read_err, errors.NOT_FOUND) then return { success = true, changed = false }, nil end
+    if read_err then return nil, read_err end
+    if not record then return { success = true, changed = false }, nil end
+
+    local expected, expected_err = M.deps.files.expected(crm_id, record :: Map)
+    if not expected then return nil, expected_err end
+    for _, item in ipairs(expected) do
+        if item.provider == attrs.provider and item.ref == attrs.ref then
+            local guard, guard_err = field_guard(record :: Map, item)
+            if not guard then return nil, guard_err end
+            local linked, err = link(crm_id, record_id, upload_id,
+                { provider = attrs.provider, ref = attrs.ref, attempt = attempt }, guard)
+            if not linked then return nil, err end
+            if input.status == "completed" then
+                local _, copy_err = M.deps.copy_completed(crm_id, upload_id)
+                if copy_err then return nil, copy_err end
+            end
+            return { success = true, changed = true }, nil
+        end
+    end
+    return { success = true, changed = false }, nil
 end
 
 -- backfill(crm_id, component_id, opts) -> counts over every record of every

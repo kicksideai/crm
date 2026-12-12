@@ -4,6 +4,7 @@
 -- test provider's attachment.fetcher declaration.
 local channel = require("channel")
 local actors = require("actors")
+local contract = require("contract")
 local funcs = require("funcs")
 local json = require("json")
 local registry = require("registry")
@@ -14,6 +15,8 @@ local time = require("time")
 local uuid = require("uuid")
 local trusted_reader = require("trusted_reader")
 local traits = require("traits")
+local file_assets = require("file_assets")
+local storage = require("storage")
 
 type Map = { [string]: unknown }
 type Executor = { async: any, call: (self: Executor, target: string, input: Map) -> (unknown?, unknown?) }
@@ -177,6 +180,72 @@ local function ref_11(edges: { Map }, upload_id: string): (Map, { Map })
         elseif map(edge.attrs).ref == "11" then others[#others + 1] = edge end
     end
     return old, others
+end
+
+local function reader_of(crm_id: string): (Executor, security.Actor)
+    local actor = actors.make(uuid.v4())
+    local db = assert(sql.get("app:db"))
+    local _, err = db:execute([[INSERT INTO kickside_component_access(access_id,subject_id,subject_type,component_id,
+        source_component_id,access_mask,created_at) VALUES($1,$2,'user',$3,$4,1,CURRENT_TIMESTAMP)]],
+        { uuid.v7(), actor:id(), crm_id, crm_id })
+    db:release()
+    test.is_nil(err, tostring(err))
+    local scope = assert(security.new_scope({ assert(security.policy("app:user")) }))
+    return funcs.new():with_actor(actor):with_scope(scope) :: Executor, actor
+end
+
+local function bytes_as(actor: security.Actor, upload_id: string): (string?, unknown?)
+    local scope = assert(security.new_scope({ assert(security.policy("app:user")) }))
+    local provider, err = assert(contract.get("kickside.contract:content_provider")):with_actor(actor)
+        :with_scope(scope):with_context({ upload_id = upload_id }):open("kickside.uploads:content_provider")
+    if err then return nil, err end
+    local raw, read_err = provider:get_content({ format = "raw" })
+    if read_err then return nil, read_err end
+    return tostring(map(raw).content), nil
+end
+
+local function copy_row(crm_id: string, upload_id: string): Map
+    local db = assert(sql.get("app:db"))
+    local rows, err = db:query([[SELECT asset_id, state, due_at FROM kickside_crm_file_asset
+        WHERE crm_id = $1 AND to_ref = $2]], { crm_id, "file:" .. upload_id })
+    db:release()
+    test.is_nil(err, tostring(err))
+    return map(rows and rows[1])
+end
+
+local function completed(execute: Executor, crm_id: string, record_id: string, upload_id: string, ref: string): Map
+    local result, err = execute:call(ON_COMPLETE, { upload_id = upload_id, status = "completed",
+        params = { crm_id = crm_id, record_id = record_id, attrs = { provider = "test", ref = ref, attempt = 1 } } })
+    test.is_nil(err, tostring(err))
+    return map(result)
+end
+
+local function ready_copy(crm_id: string, upload_id: string): string
+    for _ = 1, 100 do
+        local row = copy_row(crm_id, upload_id)
+        if row.state == "ready" then return tostring(row.asset_id) end
+        time.sleep("50ms")
+    end
+    error("component copy never became ready: " .. tostring(json.encode(copy_row(crm_id, upload_id))))
+end
+
+local function change_reference(execute: Executor, crm_id: string, record_id: string, upload_id: string, active: boolean)
+    local answer, err = execute:call(WRITER, { link_ref = true, crm_id = crm_id, from_ref = "crm:" .. record_id,
+        to_ref = "file:" .. upload_id, edge_type = "attachment", active = active,
+        attrs = { provider = "test", ref = "11", attempt = 1 } })
+    test.is_nil(err, tostring(err))
+    test.eq(map(answer).ok, true, tostring(map(answer).error))
+end
+
+local function retain()
+    -- Other fixtures share this database, so empty the due queue across pages.
+    for _ = 1, 25 do
+        local result, err = funcs.call("kickside.crm.files:asset_retention", {})
+        test.is_nil(err, tostring(err))
+        test.eq(map(result).success, true, tostring(map(result).error))
+        if not map(result).needs_continue then return end
+    end
+    error("asset retention did not drain the due queue")
 end
 
 local function define_tests()
@@ -594,6 +663,20 @@ local function define_tests()
             test.eq(tostring(image.error):find("not a file of this record", 1, true) ~= nil, true, tostring(image.error))
         end)
 
+        test.it("does not relink a removed file when its download completes late", function()
+            local execute, crm_id, record_id = fixture()
+            deliver(execute, crm_id, record_id)
+            local old_id = assert(upload_of(files_of(execute, crm_id, record_id), "22"))
+            set_files(execute, crm_id, record_id, "11")
+            deliver(execute, crm_id, record_id)
+            test.eq(completed(execute, crm_id, record_id, old_id, "22").changed, false)
+            set_files(execute, crm_id, record_id, "11; 22")
+            completed(execute, crm_id, record_id, old_id, "22")
+            local edge = ref_11(edges_of(execute, crm_id, record_id), old_id)
+            test.eq(edge.active, false)
+            test.eq(files_of(execute, crm_id, record_id)[2].status, "pending")
+        end)
+
         test.it("downloads a file put back into the field again", function()
             local execute, crm_id, record_id = fixture()
             deliver(execute, crm_id, record_id)
@@ -625,12 +708,43 @@ local function define_tests()
     end)
 
     test.describe("CRM record file links (#1115)", function()
+        test.it("opens a record file to a read-only CRM member who did not upload it", function()
+            local owner, crm_id, record_id = fixture()
+            local upload_id = ready_upload(owner, crm_id, record_id)
+            local reader, actor = reader_of(crm_id)
+            test.eq(files_of(reader, crm_id, record_id)[1].status, "ready")
+            local asset_id = ready_copy(crm_id, upload_id)
+            local link = call(reader, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = upload_id })
+            test.eq(link.success, true, tostring(link.error))
+            test.eq(link.url, "/api/v1/uploads/" .. asset_id .. "/raw")
+            local bytes, err = bytes_as(actor, asset_id)
+            test.is_nil(err, tostring(err))
+            test.eq(bytes, "file 11")
+            local _, original_err = bytes_as(actor, upload_id)
+            test.not_nil(original_err)
+            local _, stranger_err = bytes_as(actors.make(uuid.v4()), asset_id)
+            test.not_nil(stranger_err)
+        end)
+
+        test.it("opens a legacy attachment with a random download ID", function()
+            local owner, crm_id, record_id = fixture()
+            local upload_id, err = owner:call("app:legacy_file_probe", { crm_id = crm_id, record_id = record_id })
+            test.is_nil(err, tostring(err))
+            test.not_nil(upload_id)
+            local asset_id = ready_copy(crm_id, tostring(upload_id))
+            local reader, actor = reader_of(crm_id)
+            local link = call(reader, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = upload_id })
+            test.eq(link.url, "/api/v1/uploads/" .. asset_id .. "/raw", tostring(link.error))
+            test.eq(bytes_as(actor, asset_id), "file 11")
+        end)
+
         test.it("hands out a short-lived link to a ready file of the record", function()
             local execute, crm_id, record_id = fixture()
             local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = ready_copy(crm_id, upload_id)
             local link = call(execute, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = upload_id })
             test.eq(link.success, true, tostring(link.error))
-            test.eq(tostring(link.url):find(upload_id, 1, true) ~= nil, true, tostring(link.url))
+            test.eq(link.url, "/api/v1/uploads/" .. asset_id .. "/raw")
             test.eq(link.expires_in, 300)
             test.eq(link.filename, "11.txt")
         end)
@@ -659,6 +773,65 @@ local function define_tests()
                 provider = "test", ref = "11", attempt = 1, updated_at = "2026-11-04T09:00:00Z" })
             local link = call(execute, "record.file_url", { crm_id = crm_id, record_ref = record_id, upload_id = pending_id })
             test.eq(link.success, false)
+        end)
+    end)
+
+    test.describe("CRM record file copy retention", function()
+        test.it("keeps a selected copy that regains a reference before collection claims it", function()
+            local execute, crm_id, record_id = fixture()
+            local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = ready_copy(crm_id, upload_id)
+            local other = call(execute, "create_record", { crm_id = crm_id, object_type = "person",
+                values = { name = "Other", file_url = "11" } })
+            local other_id = tostring(other.record_id)
+            change_reference(execute, crm_id, other_id, upload_id, true)
+            change_reference(execute, crm_id, record_id, upload_id, false)
+            test.is_nil(copy_row(crm_id, upload_id).due_at)
+            change_reference(execute, crm_id, other_id, upload_id, false)
+            test.eq(copy_row(crm_id, upload_id).due_at, 0)
+
+            local db = assert(sql.get("app:db"))
+            local candidates = assert(file_assets.due(db, 0, 1000))
+            local selected: file_assets.Key? = nil
+            for _, key in ipairs(candidates) do
+                if key.crm_id == crm_id and key.to_ref == "file:" .. upload_id then selected = key end
+            end
+            test.not_nil(selected)
+            change_reference(execute, crm_id, other_id, upload_id, true)
+            local version = assert(uuid.v7())
+            local claim, err = file_assets.claim(db, selected :: file_assets.Key, 0, 1000, version)
+            db:release()
+            test.is_nil(err, tostring(err))
+            test.is_nil(claim)
+            retain()
+            local _, actor = reader_of(crm_id)
+            test.eq(bytes_as(actor, asset_id), "file 11")
+
+            change_reference(execute, crm_id, other_id, upload_id, false)
+            retain()
+            test.is_nil(copy_row(crm_id, upload_id).asset_id)
+            local asset_provenance, asset_err = trusted_reader.provenance(asset_id)
+            test.is_nil(asset_provenance, asset_err and asset_err:message())
+            local upload_provenance, upload_err = trusted_reader.provenance(upload_id)
+            test.not_nil(upload_provenance, upload_err and upload_err:message())
+        end)
+
+        test.it("collects the copies of a deleted CRM", function()
+            local execute, crm_id, record_id = fixture()
+            local upload_id = ready_upload(execute, crm_id, record_id)
+            local asset_id = ready_copy(crm_id, upload_id)
+            local db = assert(sql.get("app:db"))
+            local destroyed, err = storage.destroy_crm(db, crm_id)
+            db:release()
+            test.is_nil(err, tostring(err))
+            test.eq(destroyed, true)
+            test.eq(copy_row(crm_id, upload_id).due_at, 0)
+            retain()
+            test.is_nil(copy_row(crm_id, upload_id).state)
+            local asset_provenance, asset_err = trusted_reader.provenance(asset_id)
+            test.is_nil(asset_provenance, asset_err and asset_err:message())
+            local upload_provenance, upload_err = trusted_reader.provenance(upload_id)
+            test.not_nil(upload_provenance, upload_err and upload_err:message())
         end)
     end)
 

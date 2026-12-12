@@ -14,14 +14,16 @@ entries:
       reader_internal: kickside.crm.persist:read_model
       trusted_reader: kickside.uploads:trusted_reader
       uploads: kickside.uploads:uploads
+      file_assets: kickside.crm.persist:file_assets
 
   - name: download
     kind: library.lua
     meta:
       comment: Downloads the files a record's attachment fields promise into uploads, tracks their identity on attachment edges, and reads their state from uploads.
     source: file://download.lua
-    modules: [security, time, uuid]
+    modules: [funcs, json, security, time]
     imports:
+      asset_copy: kickside.crm.files:asset_copy
       component: kickside.component:component
       writer: kickside.crm.command:writer
       files: kickside.crm.files:files
@@ -29,6 +31,74 @@ entries:
       attachment_ingest: kickside.uploads:attachment_ingest
       upload_tokens: kickside.uploads.persist:upload_tokens
       execution_identity: kickside.execution:execution_identity
+
+  - name: asset_copy
+    kind: library.lua
+    source: file://asset_copy.lua
+    modules: [json, sql, time, uuid]
+    imports:
+      files: kickside.crm.files:files
+      file_assets: kickside.crm.persist:file_assets
+      upload_query_repo: kickside.uploads.persist:upload_query_repo
+      uploads_resources: kickside.uploads.binding:uploads_resources
+      artifact_content_repo: kickside.uploads.persist:artifact_content_repo
+      uploads: kickside.uploads:uploads
+      attachment_ingest: kickside.uploads:attachment_ingest
+
+  - name: copy_completed_asset
+    kind: function.lua
+    meta: { private: true }
+    source: file://copy_completed_asset.lua
+    method: run
+    security:
+      actor: { id: system:kickside.crm.files.asset_copy }
+      policies: [kickside.crm.files:asset_db_access]
+    imports:
+      asset_copy: kickside.crm.files:asset_copy
+
+  - name: asset_retention
+    kind: function.lua
+    meta: { private: true, type: kickside.retention.owner }
+    source: file://asset_retention.lua
+    method: run
+    modules: [funcs, sql, time]
+    security:
+      actor: { id: system:kickside.crm.files.asset_retention }
+      policies: [kickside.crm.files:asset_db_access, kickside.crm.files:asset_reap_call, kickside.crm.files:asset_reap_action]
+    imports:
+      asset_copy: kickside.crm.files:asset_copy
+      file_assets: kickside.crm.persist:file_assets
+
+  - name: asset_db_access
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy: { resources: '*', actions: [db.get], effect: allow }
+
+  - name: asset_reap_call
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy: { resources: [kickside.uploads:reap_component_upload], actions: [funcs.call], effect: allow }
+
+  - name: asset_reap_action
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: [uploads.asset.reap]
+      effect: allow
+      conditions:
+        - { field: meta.impl_id, operator: eq, value: "kickside.crm.binding:crm" }
+
+  - name: copy_completed_asset_call
+    kind: security.policy
+    meta: { private: true }
+    policy: { resources: [kickside.crm.files:copy_completed_asset], actions: [funcs.call], effect: allow }
+
+  - name: attachment_parsers_declaration
+    kind: security.policy
+    meta: { private: true }
+    groups: [kickside.crm.files:attachment_parsers]
+    policy: { resources: [kickside.crm.files:files], actions: [registry.get], effect: allow }
 
   - name: on_upload_complete
     kind: function.lua
@@ -38,6 +108,9 @@ entries:
     method: on_upload_complete
     imports: &download_imports
       download: kickside.crm.files:download
+    security:
+      groups: [kickside.crm.files:attachment_parsers]
+      policies: [kickside.crm.files:copy_completed_asset_call]
 
   - name: backfill
     kind: function.lua
@@ -47,6 +120,7 @@ entries:
     method: backfill
     imports: *download_imports
     security:
+      groups: [kickside.crm.files:attachment_parsers]
       policies:
       - kickside.crm:upload_callback_token_call
 
@@ -58,6 +132,7 @@ entries:
     method: write
     imports: *download_imports
     security:
+      groups: [kickside.crm.files:attachment_parsers]
       policies:
       - kickside.crm:upload_callback_token_call
 

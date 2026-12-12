@@ -19,6 +19,9 @@ local function define_tests()
             local writes = {}
             local token_args
             download.deps = {
+                reader = { internal_get_record = function() return { values = { file_url = "11" } }, nil end },
+                files = { expected = function() return { { provider = "test", ref = "11", field = "file_url" } }, nil end },
+                copy_completed = function() return true, nil end,
                 identity = {
                     capture = function() return {}, nil end,
                     to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
@@ -38,7 +41,7 @@ local function define_tests()
                     return { mime_type = "text/plain" }, nil
                 end },
             }
-            local result, err = download.fetch("crm", "record", { provider = "test", ref = "11", field = "file_url" }, "", 2)
+            local result, err = download.fetch("crm", "record", { provider = "test", ref = "11", field = "file_url" }, "", 2, {})
             test.is_nil(err, tostring(err))
             test.eq(result, "downloaded")
             test.eq(#writes, 2)
@@ -57,8 +60,14 @@ local function define_tests()
 
         test.it("preserves callback reference append errors", function()
             local fault = errors.new({ kind = errors.UNAVAILABLE, message = "reference storage unavailable" })
-            download.deps = { writer = { link_ref = function() return nil, fault end } }
-            local result, err = download.on_upload_complete({ upload_id = "upload", status = "error",
+            download.deps = {
+                reader = { internal_get_record = function() return { values = { file_url = "11" } }, nil end },
+                files = { expected = function() return { { provider = "test", ref = "11", field = "file_url" } }, nil end },
+                copy_completed = function() return true, nil end,
+                writer = { link_ref = function() return nil, fault end },
+            }
+            local upload_id = assert(download.upload_id("crm", "record", "test", "11", 1))
+            local result, err = download.on_upload_complete({ upload_id = upload_id, status = "error",
                 params = { crm_id = "crm", record_id = "record", attrs = { provider = "test", ref = "11", attempt = 1 } } })
             test.is_nil(result)
             test.eq(err, fault)
