@@ -3,6 +3,7 @@
 local compiler = require("compiler")
 local json = require("json")
 local sql = require("sql")
+local file_assets = require("file_assets")
 
 local M = {}
 type SqlParams = { unknown }
@@ -1281,6 +1282,8 @@ function M.destroy_crm(db: sql.DB, crm_id: string)
         }) do
             execute(tx, "DELETE FROM " .. table_name .. " WHERE crm_id = $1", { crm_id })
         end
+        local asset_err = file_assets.destroy(tx, crm_id)
+        if asset_err then raise(asset_err) end
         return true
         end)
         if not ok then tx:rollback(); error(result, 0) end

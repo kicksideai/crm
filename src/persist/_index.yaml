@@ -26,6 +26,7 @@ entries:
     modules: [json, sql]
     imports:
       compiler: kickside.crm.persist:compiler
+      file_assets: kickside.crm.persist:file_assets
 
   - name: sink_receipts
     kind: library.lua
@@ -33,6 +34,13 @@ entries:
       comment: Writable sink bookkeeping - committed receipts and age-based receipt removal.
     source: file://sink_receipts.lua
     modules: [sql]
+
+  - name: file_assets
+    kind: library.lua
+    source: file://file_assets.lua
+    modules: [sql]
+    imports:
+      types: kickside.crm:types
 
   - name: materializer
     kind: library.lua
@@ -44,6 +52,7 @@ entries:
       types: kickside.crm:types
       storage: kickside.crm.persist:repo
       aliases: kickside.crm.resolution:aliases
+      file_assets: kickside.crm.persist:file_assets
 
   - name: read_model
     kind: library.lua

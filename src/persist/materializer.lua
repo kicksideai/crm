@@ -6,6 +6,7 @@ local storage = require("storage")
 local aliases = require("aliases")
 local types = require("types")
 local sql = require("sql")
+local file_assets = require("file_assets")
 
 local M = {}
 local EV = types.EVENTS
@@ -84,6 +85,23 @@ local function ref_identity(from_ref: string, edge_type: string, to_ref: string)
     return tostring(hash.sha256(from_ref .. "\0" .. edge_type .. "\0" .. to_ref))
 end
 
+local function delete_refs(db: Executor, crm_id: string, statement: string, params: SqlParams): error?
+    local rows, err = db:query(statement .. " RETURNING from_ref, edge_type, to_ref, active", params)
+    if err then return err end
+    local retired: { [string]: boolean } = {}
+    for _, row in ipairs(rows or {}) do
+        if (row.active == true or row.active == 1) and row.edge_type == "attachment"
+            and row.from_ref:sub(1, 4) == "crm:" and row.to_ref:sub(1, 5) == "file:" then
+            retired[row.to_ref] = true
+        end
+    end
+    for to_ref in pairs(retired) do
+        local retire_err = file_assets.unreference(db, crm_id, to_ref)
+        if retire_err then return retire_err end
+    end
+    return nil
+end
+
 -- Repoint every edge naming one identity onto another. The natural key is
 -- (crm_id, from_ref, edge_type, to_ref), so an edge the target already carries is
 -- dropped before the update, and ref_id is reminted from the new key.
@@ -91,7 +109,7 @@ local function repoint_refs(db: Executor, crm_id: string, column: string,
     old_ref: string, new_ref: string, at: string): error?
     if old_ref == new_ref then return nil end
     local other = column == "from_ref" and "to_ref" or "from_ref"
-    local err = execute(db, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND " .. column .. " = $2"
+    local err = delete_refs(db, crm_id, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND " .. column .. " = $2"
         .. " AND (edge_type, " .. other .. ") IN (SELECT edge_type, " .. other
         .. " FROM kickside_crm_ref WHERE crm_id = $1 AND " .. column .. " = $3)",
         { crm_id, old_ref, new_ref })
@@ -234,7 +252,7 @@ local function project_delete(db: Executor, crm_id: string, schema: storage.Sche
         .. " WHERE crm_id = $1 AND (record_id = $2 OR participant_record_id = $2)"
     local owned_activity_refs = "SELECT '" .. types.REF_PREFIX.activity .. "' || activity_id"
         .. " FROM kickside_crm_activity WHERE crm_id = $1 AND (record_id = $3 OR participant_record_id = $3)"
-    err = execute(db, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND (from_ref = $2 OR to_ref = $2"
+    err = delete_refs(db, crm_id, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND (from_ref = $2 OR to_ref = $2"
         .. " OR from_ref IN (" .. owned_activity_refs .. ") OR to_ref IN (" .. owned_activity_refs .. "))",
         { crm_id, types.record_ref(record_id :: string), record_id })
     if err then return err end
@@ -752,7 +770,7 @@ local function project_activity_delete(db: Executor, crm_id: string, body: Unkno
     if err then return err end
     if target_id == nil then return nil end
     local ref = types.activity_ref(target_id :: string)
-    err = execute(db, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND (from_ref = $2 OR to_ref = $2)",
+    err = delete_refs(db, crm_id, "DELETE FROM kickside_crm_ref WHERE crm_id = $1 AND (from_ref = $2 OR to_ref = $2)",
         { crm_id, ref })
     if err then return err end
     err = execute(db, "DELETE FROM kickside_crm_activity_alias WHERE crm_id = $1 AND activity_id = $2",
@@ -787,11 +805,24 @@ local function resolved_ref(db: Executor, crm_id: string, ref: string): (string,
     return ref, nil
 end
 
+local function attachment_matches(db: Executor, crm_id: string, schema: storage.Schema,
+    record_ref: string, guard: UnknownMap): (boolean, error?)
+    local record, err = storage.get_any(db, schema, record_ref:sub(5))
+    if err or not record then return false, err end
+    local object = schema.objects[record.object_type]
+    local field = type(guard.field) == "string" and object and object.fields[guard.field]
+    local config = field and field.config
+    local attachment = type(config) == "table" and (config :: UnknownMap).attachment or nil
+    if type(attachment) ~= "table" or optional_string(attachment.provider) ~= guard.provider then return false, nil end
+    local value, encode_err = encode(record.values[guard.field])
+    return value == guard.value, encode_err
+end
+
 -- The generalized reference edge: the loose cross-kind plane linking a record or
 -- activity to another record, an activity, a KB, a document, a component, a file, a
 -- URL, or an external system. Natural key is (crm_id, from_ref, edge_type, to_ref);
 -- unlink is a soft delete that clears active without dropping the row.
-local function project_reference(db: Executor, crm_id: string, body: UnknownMap, linked: boolean): error?
+local function project_reference(db: Executor, crm_id: string, body: UnknownMap, linked: boolean, schema: storage.Schema?): error?
     local from_ref, err = required_string(body.from_ref, "from_ref")
     if err then return err end
     local edge_type
@@ -815,8 +846,15 @@ local function project_reference(db: Executor, crm_id: string, body: UnknownMap,
         if err then return err end
     end
     local source = optional_string(body.source)
+    local from, target = from_ref :: string, to_ref :: string
+    local attachment = edge_type == "attachment" and from:sub(1, 4) == "crm:" and target:sub(1, 5) == "file:"
+    local guarded = attachment and schema ~= nil and type(body.attachment_guard) == "table"
+    if guarded then
+        local matches, match_err = attachment_matches(db, crm_id, schema :: storage.Schema, from, body.attachment_guard :: UnknownMap)
+        if not matches or match_err then return match_err end
+    end
     if linked then
-        return execute(db, [[
+        local updated, link_err = db:execute([[
             INSERT INTO kickside_crm_ref
                 (crm_id, ref_id, from_ref, edge_type, to_ref, attrs, active, source, updated_at)
             VALUES ($1, $2, $3, $4, $5, COALESCE($6, '{}'), $7, $8, $9)
@@ -826,16 +864,21 @@ local function project_reference(db: Executor, crm_id: string, body: UnknownMap,
                 active = excluded.active,
                 source = COALESCE(excluded.source, kickside_crm_ref.source),
                 updated_at = excluded.updated_at
-        ]], { crm_id, ref_identity(from_ref :: string, edge_type :: string, to_ref :: string),
-            from_ref, edge_type, to_ref, attrs, body.active ~= false, source, at })
+        ]] .. (guarded and " WHERE kickside_crm_ref.active" or ""), {
+            crm_id, ref_identity(from, edge_type :: string, target), from, edge_type, target, attrs, body.active ~= false, source, at })
+        if link_err or not attachment or tonumber(updated.rows_affected) == 0 then return link_err end
+        if body.active ~= false then return file_assets.reference(db, crm_id, target) end
+        return file_assets.unreference(db, crm_id, target)
     end
     -- Soft delete: an existing edge loses active and keeps its attrs and the
     -- provenance of the source that linked it. An edge that was never linked leaves
     -- no row behind.
-    return execute(db, [[
+    local unlink_err = execute(db, [[
         UPDATE kickside_crm_ref SET active = $1, updated_at = $2
         WHERE crm_id = $3 AND from_ref = $4 AND edge_type = $5 AND to_ref = $6
     ]], { false, at, crm_id, from_ref, edge_type, to_ref })
+    if unlink_err or not attachment then return unlink_err end
+    return file_assets.unreference(db, crm_id, target)
 end
 
 local function project_ai_value(db: Executor, crm_id: string, schema: storage.Schema, body: UnknownMap): error?
@@ -943,7 +986,10 @@ function M.project_events(db: Executor, crm_id: string, events: unknown): error?
             local typed_event = event :: ProjectionEvent
             local schema_fold = SCHEMA_FOLDS[typed_event.type]
             local plain_fold = PLAIN_FOLDS[typed_event.type]
-            if schema_fold then
+            if typed_event.type == EV.REFERENCE_LINKED and type(typed_event.body.attachment_guard) == "table" then
+                if not schema then schema, err = storage.load_schema(db, crm_id) end
+                if schema then err = project_reference(db, crm_id, typed_event.body, true, schema) end
+            elseif schema_fold then
                 if not schema then schema, err = storage.load_schema(db, crm_id) end
                 if schema then
                     err = schema_fold(db, crm_id, schema, typed_event.body, {

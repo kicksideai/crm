@@ -229,6 +229,15 @@ entries:
         to_ref: { type: string, description: "Edge target: crm:<object_type>:<id> | activity:<id> | kb:<id> | kbdoc:<kb>:<doc> | component:<id> | file:<id> | url:<u> | external:<sys>:<type>:<id>." }
         attrs: { type: object, description: Optional metadata carried on the edge. }
         active: { type: boolean, description: Edge state; defaults true on link. }
+        attachment_guard:
+          type: object
+          description: The attachment field and value observed by the downloader when it verified that the field named this file.
+          additionalProperties: false
+          properties:
+            field: { type: string }
+            provider: { type: string }
+            value: { type: string }
+          required: [field, provider, value]
         source: { type: string }
         actor: { type: string }
         occurred_at: { type: string }
