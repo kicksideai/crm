@@ -6,6 +6,11 @@ entries:
     kind: library.lua
     meta:
       comment: Single CRM command path; appends typed events to the CRM component thread.
+      uses:
+        - contract: kickside.core:threads
+          method: observe_projection
+        - contract: kickside.core:threads
+          method: await_projection
     source: file://writer.lua
     modules: [contract, json, security, sql, ctx, time]
     imports:
