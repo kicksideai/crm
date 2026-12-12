@@ -48,11 +48,14 @@ local function define()
     test.describe("Isolated database fixture lifetime", function()
         test.it("restores shared storage and drops private schema after its entry exits", function()
             local original = assert(registry.get("app:db"))
+            local shared_id = "app:shared_fixture_db"
+            test.is_nil(registry.get(shared_id), "the shared alias must start absent")
             local reply = "fixture.cancellation." .. uuid.v4()
             local mailbox = process.listen(reply, { message = true })
             local events = process.events()
             local owner = assert(process.spawn_monitored("app:isolated_database_cancellation_owner", "app:processes", {
                 target = "app:isolated_database_blocked", database = "app:db", isolated = "app:schema_fault_db",
+                shared = shared_id,
                 args = { reply_pid = tostring(process.pid()), reply = reply },
             }))
             local ready = channel.select({ mailbox:case_receive(), time.after("5s"):case_receive() })
@@ -60,6 +63,10 @@ local function define()
             local guardian = ready.value:payload():data().guardian
             test.is_true(assert(process.monitor(guardian)))
             local private = assert(registry.get("app:db"))
+            local shared = assert(registry.get(shared_id))
+            test.eq(shared.kind, original.kind)
+            test.eq(shared.data.file, original.data.file)
+            test.eq(shared.data.database, original.data.database)
             test.is_true(private.data.file ~= original.data.file or private.data.database ~= original.data.database
                 or private.data.options.search_path ~= original.data.options.search_path)
             assert(process.terminate(owner))
@@ -75,6 +82,7 @@ local function define()
             end
             process.unlisten(mailbox)
             local restored = assert(registry.get("app:db"))
+            test.is_nil(registry.get(shared_id), "fixture cleanup must remove the shared alias")
             test.eq(restored.kind, original.kind)
             test.eq(restored.data.file, original.data.file)
             test.eq(restored.data.database, original.data.database)
