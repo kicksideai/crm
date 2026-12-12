@@ -17,6 +17,7 @@ local registry = require("registry")
 local reader = require("reader_internal")
 local trusted = require("trusted_reader")
 local uploads = require("uploads")
+local file_assets = require("file_assets")
 
 local M = {}
 
@@ -218,6 +219,16 @@ function M.state(crm_id: string, record_id: string, edge: Map): (Map?, error?)
     local info, info_err = M.deps.trusted.info(upload_id)
     if info_err and not errors.is(info_err, errors.NOT_FOUND) then return nil, info_err end
     if not info then
+        local asset_id, asset_err = file_assets.ready(crm_id, edge.to_ref)
+        if asset_err then return nil, asset_err end
+        if asset_id then
+            local copy, copy_err = M.deps.trusted.info(asset_id)
+            if copy_err and not errors.is(copy_err, errors.NOT_FOUND) then return nil, copy_err end
+            if copy and copy.status == "completed" then
+                file.status, file.filename, file.content_type, file.size = "ready", copy.filename, copy.mime_type, copy.size
+                return file, nil
+            end
+        end
         if trim(attrs.error) ~= "" then
             file.status, file.error, file.error_detail = "failed", attrs.error, attrs.error_detail
         end
@@ -389,7 +400,7 @@ end
 -- owned_file(crm_id, record_ref, upload_id) -> (upload id, edge attrs) of one
 -- of the record's files: an edge the record's field still names whose upload
 -- this CRM wrote for it. Anything else is PERMISSION_DENIED.
-local function owned_file(crm_id: string, record_ref: any, upload_id: any): (string?, Map?, error?)
+local function owned_file(crm_id: string, record_ref: any, upload_id: any, copy_url: boolean?): (string?, Map?, error?)
     local record_id = M.record_id(record_ref)
     local id = trim(upload_id)
     if record_id == "" or id == "" then return nil, nil, invalid("record_ref and upload_id are required") end
@@ -398,6 +409,17 @@ local function owned_file(crm_id: string, record_ref: any, upload_id: any): (str
     local edge: Map? = nil
     for _, candidate in ipairs(edges) do
         if trim(candidate.to_ref) == "file:" .. id then edge = candidate; break end
+    end
+    if edge and copy_url then
+        local asset_id, asset_err = file_assets.ready(crm_id, "file:" .. id)
+        if asset_err then return nil, nil, asset_err end
+        if asset_id then
+            local info, info_err = M.deps.trusted.info(asset_id)
+            if info_err and not errors.is(info_err, errors.NOT_FOUND) then return nil, nil, info_err end
+            if info and info.status == "completed" then
+                return asset_id, { status = "ready", filename = info.filename, content_type = info.mime_type }, nil
+            end
+        end
     end
     local attrs = edge and type(edge.attrs) == "table" and edge.attrs or {}
     local authentic, provenance_err = false, nil
@@ -416,7 +438,7 @@ end
 -- ready files, good for URL_TTL_SECONDS (#1115). uploads.delivery_url leaves
 -- the access check to its caller: owned_file is it.
 function M.record_file_url(crm_id: string, record_ref: any, upload_id: any): (Map?, error?)
-    local id, attrs, err = owned_file(crm_id, record_ref, upload_id)
+    local id, attrs, err = owned_file(crm_id, record_ref, upload_id, true)
     if not id then return nil, err end
     local file = attrs :: Map
     if trim(file.status) ~= "ready" then

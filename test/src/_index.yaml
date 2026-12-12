@@ -1250,6 +1250,17 @@ entries:
       download: kickside.crm.files:download
       files: kickside.crm.files:files
 
+  - name: legacy_file_probe
+    kind: function.lua
+    source: file://legacy_file_probe.lua
+    method: run
+    modules: [security, uuid]
+    imports:
+      writer: kickside.crm.command:writer
+      execution_identity: kickside.execution:execution_identity
+      upload_tokens: kickside.uploads.persist:upload_tokens
+      attachment_ingest: kickside.uploads:attachment_ingest
+
   - name: crm_record_files_surface_test
     kind: function.lua
     meta:
@@ -1259,9 +1270,11 @@ entries:
       comment: record.files and record.file_image through the registered functions, on a real CRM, uploads store and provider declaration.
     source: file://crm_record_files_surface_test.lua
     method: run
-    modules: [funcs, security, time, uuid, channel, sql, json, registry]
+    modules: [contract, funcs, security, time, uuid, channel, sql, json, registry]
     imports:
       actors: app:actors
+      file_assets: kickside.crm.persist:file_assets
+      storage: kickside.crm.persist:repo
       test: wippy.test:test
       traits: app:trait_call_contract
       trusted_reader: kickside.uploads:trusted_reader

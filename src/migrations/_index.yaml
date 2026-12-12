@@ -107,3 +107,16 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 12_file_assets
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [crm, storage, retention]
+      comment: Track component-owned file copies and initialize the attachment upgrade cursor.
+      target_db: app:db
+      timestamp: "2026-12-12T00:00:00Z"
+    source: file://12_file_assets.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate

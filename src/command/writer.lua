@@ -653,9 +653,10 @@ end
 -- M.link/M.unlink, which own the typed object relations; this is the loose
 -- cross-kind plane (record/activity <-> resource) folded into kickside_crm_ref.
 function M.link_ref(crm_id: string, from_ref: string, edge_type: string, to_ref: string,
-    attrs: unknown?, active: boolean?): (boolean?, error?)
+    attrs: unknown?, active: boolean?, attachment_guard: unknown?): (boolean?, error?)
     return M.append(crm_id, { { type = types.EVENTS.REFERENCE_LINKED,
-        body = { from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs, active = active } } })
+        body = { from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs, active = active,
+            attachment_guard = attachment_guard } } })
 end
 
 function M.unlink_ref(crm_id: string, from_ref: string, edge_type: string, to_ref: string): (boolean?, error?)

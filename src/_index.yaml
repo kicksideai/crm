@@ -42,7 +42,7 @@ entries:
     component: kickside/widgets
 
   - name: dep.kickside.uploads
-    version: '>=0.3.9'
+    version: '>=0.3.45'
     kind: ns.dependency
     meta:
       comment: Downloads record attachments into uploads and reads them back for the record's files (attachment_ingest, upload tokens, trusted_reader).
