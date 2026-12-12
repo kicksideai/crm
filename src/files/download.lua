@@ -231,7 +231,23 @@ function M.on_upload_complete(args: any): (Map?, error?)
     local attempt = math.tointeger(tonumber(attrs.attempt) or 1) or 1
     local expected_id, id_err = M.upload_id(crm_id, record_id, trim(attrs.provider), trim(attrs.ref), attempt)
     if id_err then return nil, id_err end
-    if expected_id ~= upload_id then return { success = true, changed = false }, nil end
+    if expected_id ~= upload_id then
+        -- Before deterministic IDs, the token named its random upload
+        -- explicitly and the download wrote the edge before calling Uploads.
+        if params.upload_id ~= upload_id or upload_id:sub(15, 15) ~= "4" then
+            return { success = true, changed = false }, nil
+        end
+        local edges, edge_err = M.deps.files.edges(crm_id, record_id)
+        if edge_err then return nil, edge_err end
+        local active = false
+        for _, edge in ipairs(edges or {}) do
+            if edge.to_ref == "file:" .. upload_id and M.deps.files.edge_key(edge) == trim(attrs.provider) .. "\0" .. trim(attrs.ref) then
+                active = true
+                break
+            end
+        end
+        if not active then return { success = true, changed = false }, nil end
+    end
     local record, read_err = M.deps.reader.internal_get_record(crm_id, record_id)
     if errors.is(read_err, errors.NOT_FOUND) then return { success = true, changed = false }, nil end
     if read_err then return nil, read_err end

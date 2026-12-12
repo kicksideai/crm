@@ -107,7 +107,7 @@ function M.deadline(db: sql.DB): (integer?, error?)
 end
 
 function M.references(db: Executor, key: Key): ({ Row }?, error?)
-    return db:query("SELECT attrs" .. ATTACHMENTS_FOR_FILE, { key.crm_id, key.to_ref })
+    return db:query("SELECT from_ref, attrs" .. ATTACHMENTS_FOR_FILE, { key.crm_id, key.to_ref })
 end
 
 local function live(db: Executor, key: Key): (boolean, error?)

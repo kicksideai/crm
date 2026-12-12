@@ -1250,6 +1250,17 @@ entries:
       download: kickside.crm.files:download
       files: kickside.crm.files:files
 
+  - name: legacy_file_probe
+    kind: function.lua
+    source: file://legacy_file_probe.lua
+    method: run
+    modules: [security, uuid]
+    imports:
+      writer: kickside.crm.command:writer
+      execution_identity: kickside.execution:execution_identity
+      upload_tokens: kickside.uploads.persist:upload_tokens
+      attachment_ingest: kickside.uploads:attachment_ingest
+
   - name: crm_record_files_surface_test
     kind: function.lua
     meta:

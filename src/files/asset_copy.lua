@@ -27,17 +27,23 @@ local function map(value: any): Row
 end
 
 local function proven(db: sql.DB, key: file_assets.Key, source: Row): (boolean, error?)
-    local origin = map(map(source.metadata).crm_files)
+    local metadata = map(source.metadata)
+    local origin = map(metadata.crm_files)
     if origin.crm_id ~= key.crm_id or type(origin.record_id) ~= "string"
         or type(origin.provider) ~= "string" or type(origin.ref) ~= "string" then return false, nil end
-    -- The download UUID is assigned by Uploads from the authenticated CRM
-    -- callback token. User-supplied metadata alone cannot establish custody.
+    -- Uploads binds the current download ID to the authenticated CRM token.
+    -- Older downloads used a random ID and first projected the originating
+    -- record edge. Require that edge and the same provenance CRM reads use.
+    local legacy = source.uuid:sub(15, 15) == "4" and metadata.source == origin.provider
+        and type(metadata.__upload_token) == "string" and metadata.__upload_token ~= ""
+        and metadata.parent_upload_id == nil
     local rows, err = file_assets.references(db, key)
     if err then return false, err end
     for _, row in ipairs(rows or {}) do
         local attrs, decode_err = json.decode(row.attrs)
         if decode_err then return false, decode_err end
         if type(attrs) == "table" and attrs.provider == origin.provider and attrs.ref == origin.ref then
+            if legacy and row.from_ref == "crm:" .. origin.record_id then return true, nil end
             local attempt = math.tointeger(tonumber(attrs.attempt) or 1)
             if attempt then
                 local expected, id_err = M.upload_id(key.crm_id, origin.record_id, origin.provider, origin.ref, attempt)
