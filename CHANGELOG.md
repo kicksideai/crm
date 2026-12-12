@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.21](https://github.com/kicksideai/crm/compare/crm-v0.6.20...crm-v0.6.21) (2026-12-12)
+
+
+### Bug Fixes
+
+* **crm:** declare writer projection contract uses ([#70](https://github.com/kicksideai/crm/issues/70)) ([5d8b02c](https://github.com/kicksideai/crm/commit/5d8b02ca0546d9a13d414ac0c7d8ba0a3679454f))
+
 ## [0.6.20](https://github.com/kicksideai/crm/compare/crm-v0.6.19...crm-v0.6.20) (2026-12-11)
 
 
