@@ -15,12 +15,18 @@ cd "$HERE"
 mkdir -p "$HERE/.wippy"
 SQLITE_PATH="$(mktemp "$HERE/.wippy/crm-test.XXXXXX.sqlite")"
 OUTPUT="$(mktemp "$HERE/.wippy/crm-suite.XXXXXX.log")"
-cleanup_sqlite() {
-  rm -f -- "$SQLITE_PATH" "$SQLITE_PATH-wal" "$SQLITE_PATH-shm" "$OUTPUT"
+TEST_ENV_PATH="$(mktemp "$HERE/.wippy/crm-env.XXXXXX")"
+cleanup() {
+  rm -f -- "$SQLITE_PATH" "$SQLITE_PATH-wal" "$SQLITE_PATH-shm" "$OUTPUT" "$TEST_ENV_PATH"
 }
-trap cleanup_sqlite EXIT
+trap cleanup EXIT
+# Core seals its projection freshness key with the application key. Set the
+# key before boot and keep it stable across every suite and projector worker.
+printf 'ENCRYPTION_KEY=%s\n' "$(printf 'ab%.0s' {1..32})" > "$TEST_ENV_PATH"
 set +e
-wippy test "$@" --set "vars.sqlite_path=$SQLITE_PATH" 2>&1 | tee "$OUTPUT"
+# The key-owner suite verifies that the file value takes precedence over the process value.
+ENCRYPTION_KEY="$(printf '00%.0s' {1..32})" wippy test "$@" \
+  --set "vars.sqlite_path=$SQLITE_PATH" --set "vars.test_env_path=$TEST_ENV_PATH" 2>&1 | tee "$OUTPUT"
 status=${PIPESTATUS[0]}
 set -e
 

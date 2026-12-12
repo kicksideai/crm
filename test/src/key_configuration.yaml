@@ -7,7 +7,7 @@ entries:
   meta: {type: test, suite: key_configuration}
   source: file://key_configuration_test.lua
   method: run
-  modules: [sql, uuid, env]
+  modules: [sql, uuid]
   imports:
     test: wippy.test:test
     normalize: app:key_configuration_normalize

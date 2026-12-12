@@ -204,7 +204,7 @@ local function define()
 end
 local function run(args)
     return isolated.run({ args = args, target = "app:crm_receipt_schema_lifecycle_cases",
-        database = "app:db", isolated = "app:schema_fault_db" })
+        database = "app:db", isolated = "app:schema_fault_db", shared = "app:shared_fixture_db" })
 end
 
 return { run = run, cases = test.run_cases(define) }

@@ -780,6 +780,39 @@ entries:
       test: wippy.test:test
       types: kickside.crm:types
 
+  - name: trait_call_contract
+    kind: library.lua
+    meta: { type: test_helper }
+    source: file://trait_call_contract.lua
+    modules: [funcs, json, registry]
+    imports:
+      test: wippy.test:test
+
+  - name: invoke_crm_trait
+    kind: function.lua
+    meta: { type: test_helper }
+    source: file://trait_call_contract.lua
+    method: invoke
+    modules: [funcs, json, registry]
+    imports:
+      test: wippy.test:test
+
+  - name: crm_trait_call_contract_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: kickside_crm
+      group: CRM
+      comment: Direct calls to the published CRM traits and live Core writer contract.
+    source: file://crm_trait_call_contract_test.lua
+    method: run
+    modules: [funcs, registry, security, uuid]
+    imports:
+      actors: app:actors
+      test: wippy.test:test
+      traits: app:trait_call_contract
+      types: kickside.crm:types
+
   - name: crm_agent_surface_test
     kind: function.lua
     meta:
@@ -960,11 +993,6 @@ entries:
     modules: [sql]
     imports:
       test: wippy.test:test
-
-  - name: shared_fixture_db
-    kind: db.sql.sqlite
-    foreign_keys: true
-    file: "${sqlite_path}"
 
   - name: receipt_schema_db
     kind: db.sql.sqlite
@@ -1190,12 +1218,14 @@ entries:
     meta: { comment: Test provider parse function -- ids separated by ";". }
     source: file://files_fetcher_stub.lua
     method: parse_refs
+    modules: [base64]
 
   - name: test_fetch_attachment
     kind: function.lua
     meta: { comment: Test provider fetch function -- a small text file per ref. }
     source: file://files_fetcher_stub.lua
     method: fetch_attachment
+    modules: [base64]
 
   - name: test_attachment_fetcher
     kind: registry.entry
@@ -1233,6 +1263,7 @@ entries:
     imports:
       actors: app:actors
       test: wippy.test:test
+      traits: app:trait_call_contract
       trusted_reader: kickside.uploads:trusted_reader
 
   - name: schema_load_counter

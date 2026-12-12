@@ -147,10 +147,10 @@ entries:
                 "success": { "type": "boolean", "const": true },
                 "crm_id": { "type": "string" },
                 "title": { "type": "string" },
-                "revision": {},
+                "revision": { "type": "string" },
                 "replayed": { "type": "boolean" }
               },
-              "required": ["success", "crm_id", "title", "replayed"],
+              "required": ["success", "crm_id", "title", "revision", "replayed"],
               "additionalProperties": false
             },
             {
@@ -654,14 +654,21 @@ entries:
                 "changed": {
                   "type": "boolean"
                 },
-                "revision": {},
+                "revision": { "type": "string" },
                 "source_hash": {
                   "type": "string"
+                },
+                "objects": {
+                  "type": "array",
+                  "items": { "type": "object" },
+                  "description": "Compiled objects, returned when a new declaration is applied."
                 }
               },
               "required": [
                 "success",
-                "revision"
+                "changed",
+                "revision",
+                "source_hash"
               ],
               "additionalProperties": false
             },
@@ -757,14 +764,18 @@ entries:
                 "checkpoint": {
                   "type": "object"
                 },
-                "suggestions": {
+                "merge_suggestions": {
                   "type": "array"
                 }
               },
               "required": [
                 "success",
                 "record",
-                "created"
+                "created",
+                "outcomes",
+                "receipt",
+                "checkpoint",
+                "merge_suggestions"
               ],
               "additionalProperties": false
             },
@@ -1261,7 +1272,7 @@ entries:
                 "attr": {
                   "type": "string"
                 },
-                "reference": {}
+                "reference": { "type": "object" }
               },
               "required": [
                 "success",
@@ -1320,7 +1331,7 @@ entries:
                 "attr": {
                   "type": "string"
                 },
-                "reference": {}
+                "reference": { "type": "object" }
               },
               "required": [
                 "success",
@@ -1361,6 +1372,29 @@ entries:
     kind: function.lua
     meta:
       comment: "{ crm_id, record_ref, max_chars? } -> { success, files } -- the record's files with their status, text and original image; READ on the CRM."
+      output_schema: |
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "files": { "type": "array", "items": { "type": "object" } }
+              },
+              "required": ["success", "files"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": false },
+                "error": { "type": "string" }
+              },
+              "required": ["success", "error"],
+              "additionalProperties": false
+            }
+          ]
+        }
     source: file://crm_tool.lua
     method: record_files
     modules: [ctx, security, uuid]
@@ -1370,6 +1404,31 @@ entries:
     kind: function.lua
     meta:
       comment: "{ crm_id, record_ref, upload_id } -> { success, content_base64, content_type, size } -- the original image of one of the record's image files; READ on the CRM."
+      output_schema: |
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "content_base64": { "type": "string" },
+                "content_type": { "type": "string" },
+                "size": { "type": "integer" }
+              },
+              "required": ["success", "content_base64", "content_type", "size"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": false },
+                "error": { "type": "string" }
+              },
+              "required": ["success", "error"],
+              "additionalProperties": false
+            }
+          ]
+        }
     source: file://crm_tool.lua
     method: record_file_image
     modules: [ctx, security, uuid]
@@ -1379,6 +1438,32 @@ entries:
     kind: function.lua
     meta:
       comment: "{ crm_id, record_ref, upload_id } -> { success, url, expires_in, filename, content_type } -- a short-lived link to the original of one of the record's ready files; READ on the CRM, the field must still name the file."
+      output_schema: |
+        {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "url": { "type": "string" },
+                "expires_in": { "type": "integer" },
+                "filename": { "type": "string" },
+                "content_type": { "type": "string" }
+              },
+              "required": ["success", "url", "expires_in", "filename", "content_type"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "success": { "type": "boolean", "const": false },
+                "error": { "type": "string" }
+              },
+              "required": ["success", "error"],
+              "additionalProperties": false
+            }
+          ]
+        }
     source: file://crm_tool.lua
     method: record_file_url
     modules: [ctx, security, uuid]
