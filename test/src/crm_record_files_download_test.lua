@@ -27,8 +27,8 @@ local function define_tests()
                     to_row = function() return { actor_id = "actor", actor_context = {} }, nil end,
                 },
                 tokens = { pack = function(args) token_args = args; return "token", nil end },
-                writer = { link_ref = function(crm_id, from_ref, edge_type, to_ref, attrs)
-                    writes[#writes + 1] = { crm_id = crm_id, from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs }
+                writer = { link_ref = function(crm_id, from_ref, edge_type, to_ref, attrs, _, guard)
+                    writes[#writes + 1] = { crm_id = crm_id, from_ref = from_ref, edge_type = edge_type, to_ref = to_ref, attrs = attrs, guard = guard }
                     return true, nil
                 end },
                 ingest = { ingest = function()
@@ -53,9 +53,28 @@ local function define_tests()
                 test.eq(write.attrs.provider, "test")
                 test.eq(write.attrs.ref, "11")
                 test.eq(write.attrs.attempt, 2)
+                test.eq(write.guard.provenance, "download")
                 test.is_nil(write.attrs.status)
                 test.is_nil(write.attrs.error)
             end
+        end)
+
+        test.it("requires projected legacy provenance for a non-deterministic callback ID", function()
+            local active = { attachment_provenance = "legacy", attrs = { provider = "test", ref = "11" } }
+            download.deps = {
+                reader = { internal_get_record = function() return { values = { file_url = "11" } }, nil end },
+                files = { expected = function() return { { provider = "test", ref = "11", field = "file_url" } }, nil end,
+                    edges = function() return { active }, nil end, edge_key = files.edge_key },
+                writer = { link_ref = function() return true, nil end },
+            }
+            local function complete(upload_id)
+                active.to_ref = "file:" .. upload_id
+                return assert(download.on_upload_complete({ upload_id = upload_id, status = "error",
+                    params = { crm_id = "crm", record_id = "record", upload_id = upload_id, attrs = active.attrs } }))
+            end
+            test.is_true(complete("00000000-0000-7000-8000-000000000001").changed)
+            active.attachment_provenance = nil
+            test.is_false(complete("00000000-0000-4000-8000-000000000001").changed)
         end)
 
         test.it("preserves callback reference append errors", function()
