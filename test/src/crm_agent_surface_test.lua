@@ -85,6 +85,30 @@ local function input_properties(tool: string): Map
 end
 
 local function define_tests()
+    test.describe("CRM tool input schemas", function()
+        test.it("declares a plain object schema for every CRM tool", function()
+            local entries, err = registry.find({ ["meta.type"] = "tool" })
+            test.is_nil(err, tostring(err))
+            local count = 0
+            for _, entry in ipairs(entries or {}) do
+                local id = tostring(entry.id)
+                if id:match("^kickside%.crm[.:]") then
+                    count = count + 1
+                    local input_schema = (entry :: ToolEntry).meta.input_schema
+                    test.eq(type(input_schema), "string", id .. " input_schema")
+                    local decoded, decode_err = json.decode(input_schema)
+                    test.is_nil(decode_err, id .. ": " .. tostring(decode_err))
+                    local schema = map(decoded)
+                    test.eq(schema.type, "object", id .. " input_schema type")
+                    for _, keyword in ipairs({ "anyOf", "oneOf", "allOf", "not", "enum" }) do
+                        test.is_nil(schema[keyword], id .. " input_schema has top-level " .. keyword)
+                    end
+                end
+            end
+            test.is_true(count > 0, "no CRM tools found")
+        end)
+    end)
+
     test.describe("CRM agent surface: locating a CRM", function()
         test.it("works on the caller's only CRM when crm_id is omitted", function()
             local execute, crm_id = fixture()
@@ -290,6 +314,17 @@ local function define_tests()
     end)
 
     test.describe("CRM agent surface: records with links", function()
+        test.it("refuses to update an existing record without set or unset", function()
+            local execute, crm_id = fixture()
+            local created = call(execute, "create_record", { object_type = "company", values = { name = "Acme" } })
+            local updated, err = execute:call(TOOLS .. "update_record", {
+                crm_id = crm_id, object_type = "company", record_id = created.record_id,
+            })
+            test.is_nil(updated)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.contains(tostring(err), "set or unset")
+        end)
+
         test.it("generates record ids prefixed with the object type", function()
             local execute = fixture()
             local created = call(execute, "create_record", { object_type = "company", values = { name = "Acme" } })
