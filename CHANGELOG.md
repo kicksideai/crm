@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.22](https://github.com/kicksideai/crm/compare/crm-v0.6.21...crm-v0.6.22) (2026-12-15)
+
+
+### Bug Fixes
+
+* **crm:** make tool input schemas provider compatible ([#75](https://github.com/kicksideai/crm/issues/75)) ([5abfab9](https://github.com/kicksideai/crm/commit/5abfab9fec2a8a60557f27955be839162f57539c))
+
 ## [0.6.21](https://github.com/kicksideai/crm/compare/crm-v0.6.20...crm-v0.6.21) (2026-12-12)
 
 
