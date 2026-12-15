@@ -941,7 +941,7 @@ entries:
       type: tool
       title: Update CRM Record
       llm_alias: CRMUpdateRecord
-      llm_description: "Update declared fields on one record. set replaces values, including a relation field's whole reference set; unset clears fields."
+      llm_description: "Update declared fields on one record. Provide set, unset, or both. set replaces values, including a relation field's whole reference set. unset clears fields."
       mcp: { required_scopes: [state.read, state.write] }
       input_schema: |
         {
@@ -954,7 +954,6 @@ entries:
             "unset": { "type": "array", "items": { "type": "string" } }
           },
           "required": ["object_type", "record_id"],
-          "anyOf": [{ "required": ["set"] }, { "required": ["unset"] }],
           "additionalProperties": false
         }
       output_schema: |
