@@ -70,7 +70,9 @@ function M.query()
     if kind == "current" then
         local covered, wait_err = writer.catch_up_read_model(crm_id)
         if wait_err or not covered then
-            write(res, http_errors.classify(wait_err), { success = false, error = tostring(wait_err) })
+            local message = errors.is(wait_err, errors.TIMEOUT) and "The CRM is still catching up. Try again in a moment."
+                or tostring(wait_err)
+            write(res, http_errors.classify(wait_err), { success = false, error = message })
             return
         end
         res:write_json({ success = true, kind = kind, data = covered })
