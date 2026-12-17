@@ -54,6 +54,26 @@ entries:
     func: create
     path: /workspace/crm
 
+  - name: delete
+    kind: function.lua
+    meta:
+      comment: "DELETE /workspace/crm/{id} -- removes the CRM and its component through the threads contract."
+    source: file://delete.lua
+    method: delete
+    modules: [http, contract, security]
+    imports:
+      api_access: kickside.crm.api:access
+      types: kickside.crm:types
+      http_errors: kickside.contract:http_errors
+
+  - name: delete.endpoint
+    kind: http.endpoint
+    meta:
+      router: app:api
+    method: DELETE
+    func: delete
+    path: /workspace/crm/{id}
+
   - name: get
     kind: function.lua
     meta:
@@ -205,6 +225,7 @@ entries:
     imports:
       api_access: kickside.crm.api:access
       reader: kickside.crm:crm
+      writer: kickside.crm.command:writer
       http_errors: kickside.contract:http_errors
 
   - name: query.endpoint

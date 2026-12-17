@@ -124,6 +124,11 @@ async function query<T>(crmId: string, body: Record<string, unknown>): Promise<T
   } catch (error) { throw new Error(message(error, 'CRM query failed.')) }
 }
 
+// Resolves once the read model covers every event committed so far, so a read that follows is current.
+export async function readModelCurrent(crmId: string): Promise<void> {
+  await query<unknown>(crmId, { kind: 'current' })
+}
+
 export interface ListOptions { filters?: CrmFilter[]; sort?: CrmSort; search?: string; limit?: number; offset?: number }
 
 export async function listRecords(crmId: string, objectType: string, opts: ListOptions = {}): Promise<RecordPage> {
@@ -198,6 +203,13 @@ export async function applyCommands(crmId: string, commands: CrmCommand[]): Prom
     const { data } = await api.post<Envelope<never>>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}/apply`, { commands })
     if (data?.success !== true) throw new Error(data?.error || 'CRM write failed.')
   } catch (error) { throw new Error(message(error, 'CRM write failed.')) }
+}
+
+export async function deleteCrm(crmId: string): Promise<void> {
+  try {
+    const { data } = await api.delete<{ success?: boolean; error?: string }>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}`)
+    if (data?.success !== true) throw new Error(data?.error || 'The CRM could not be deleted.')
+  } catch (error) { throw new Error(message(error, 'The CRM could not be deleted.')) }
 }
 
 function schemaState(payload: unknown): CrmSchemaState {

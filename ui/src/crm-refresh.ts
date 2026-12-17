@@ -1,10 +1,10 @@
 export interface Coalescer { signal(): void; cancel(): void }
 
-// A read-model advance says only that the projection moved -- it carries no
-// records and no object type -- so a burst of advances is one refresh, not one
-// refresh each. The trailing timer lets a stream that has settled refresh almost
-// at once, while the ceiling keeps a sustained stream (a sync writing hundreds of
-// records) refreshing at a bounded rate instead of never.
+// A thread event says only that a write committed -- it carries no records and no
+// object type -- so a burst of events is one refresh, not one refresh each. The
+// trailing timer lets a stream that has settled refresh almost at once, while the
+// ceiling keeps a sustained stream (a sync writing hundreds of records) refreshing
+// at a bounded rate instead of never.
 export function coalesce(run: () => void, options: { quietMs: number; maxWaitMs: number }): Coalescer {
   let timer: ReturnType<typeof setTimeout> | undefined
   let ceiling = 0

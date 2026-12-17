@@ -36,5 +36,10 @@ function M.query(crm_id, input)
     end
     return { { from_ref = "crm:person:northwind", to_ref = "crm:company:northwind", active = true } }, nil
 end
+function M.catch_up_read_model(crm_id)
+    called = { crm_id = crm_id, waited = true }
+    if read_error then return nil, read_error end
+    return { covered = true, last_seq = 7 }, nil
+end
 function M.result() return response, called end
 return M

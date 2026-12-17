@@ -2,15 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
-import { applySchema, bootstrap, crmErrorMessage, exportConfig, getSchema, importConfig, readSettings, writeSetting } from '../crm-api'
+import { applySchema, bootstrap, crmErrorMessage, deleteCrm, exportConfig, getSchema, importConfig, readSettings, writeSetting } from '../crm-api'
 import type { AttributeConfig, CrmAttribute, CrmBootstrap, CrmObject, CrmSchemaDeclaration, CrmSchemaState, PipelineStage } from '../crm-types'
 import { apiName, objectAttributes, objectPipeline, stages } from '../crm-model'
 import SettingsObjectDialog from './SettingsObjectDialog.vue'
 import SettingsFieldDialog from './SettingsFieldDialog.vue'
 import SettingsPipelineDialog from './SettingsPipelineDialog.vue'
 
-const props = withDefaults(defineProps<{ crmId?: string; initial?: CrmBootstrap; canWrite?: boolean }>(), { canWrite: true })
-const emit = defineEmits<{ changed: [bootstrap: CrmBootstrap] }>()
+const props = withDefaults(defineProps<{ crmId?: string; initial?: CrmBootstrap; canWrite?: boolean; canDelete?: boolean }>(), { canWrite: true, canDelete: false })
+const emit = defineEmits<{ changed: [bootstrap: CrmBootstrap]; deleted: [] }>()
 const data = ref<CrmBootstrap | null>(props.initial || null)
 const selected = ref('')
 const loading = ref(true)
@@ -35,7 +35,7 @@ async function load(prefer = selected.value) {
     if ('provisioned' in workspace) throw new Error('No CRM workspace has been created yet.')
     revision.value = schema.revision
     attachmentProviders.value = schema.attachmentProviders
-    const fresh: CrmBootstrap = { success: true, crm_id: crmId, workspace_label: workspace.workspace_label, can_write: props.canWrite, ...schema.declaration }
+    const fresh: CrmBootstrap = { success: true, crm_id: crmId, workspace_label: workspace.workspace_label, can_write: props.canWrite, can_delete: props.canDelete, ...schema.declaration }
     data.value = fresh; retention.value = Number(stored.thread_event_retention_days || 365)
     selected.value = fresh.objects.some((object) => object.type === prefer) ? prefer : fresh.objects[0]?.type || ''
     emit('changed', fresh)
@@ -135,6 +135,16 @@ async function saveRetention() {
   try { await writeSetting('thread_event_retention_days', retention.value); host.toast({ severity: 'success', summary: 'Retention saved', detail: `${retention.value} days` }) }
   catch (cause) { host.toast({ severity: 'error', summary: 'Could not save retention', detail: crmErrorMessage(cause, 'Setting write failed.') }) }
 }
+async function removeCrm() {
+  if (!data.value) return
+  const accepted = await host.confirm({ header: 'Delete this CRM', message: `Delete ${data.value.workspace_label} with all of its objects, fields, and records? This cannot be undone.`, icon: 'tabler:trash', acceptLabel: 'Delete CRM', rejectLabel: 'Cancel', acceptClass: 'p-button-danger' })
+  if (!accepted) return
+  try {
+    await deleteCrm(data.value.crm_id)
+    host.toast({ severity: 'success', summary: 'CRM deleted', detail: data.value.workspace_label })
+    emit('deleted')
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete CRM', detail: crmErrorMessage(cause, 'The CRM could not be deleted.') }) }
+}
 async function pickImport(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -169,7 +179,7 @@ onMounted(() => load())
   <div v-if="loading" class="crm-state"><Icon icon="tabler:loader-2" class="spin" /> Loading CRM settings…</div>
   <div v-else-if="error" class="crm-state error" role="alert"><Icon icon="tabler:alert-circle" /><div><strong>Settings could not load</strong><span>{{ error }}</span></div><button class="crm-button" @click="load()">Try again</button></div>
   <section v-else-if="data" class="crm-settings">
-    <header class="crm-page-head"><div><span class="crm-eyebrow">CRM control</span><h1>Data model</h1><p>Objects, fields, relationships, and pipelines.</p></div><div class="crm-page-actions"><span v-if="!canWrite" class="crm-pill"><Icon icon="tabler:eye" />Read-only</span><button class="crm-button" :disabled="busy" @click="exportConfigFile"><Icon icon="tabler:download" />Export JSON</button><label v-if="canWrite" class="crm-button"><Icon icon="tabler:upload" />Import JSON<input class="crm-file-input" type="file" accept="application/json,.json" @change="pickImport" /></label><button v-if="canWrite" class="crm-button primary" @click="openObject()"><Icon icon="tabler:plus" />New object</button></div></header>
+    <header class="crm-page-head"><div><span class="crm-eyebrow">CRM control</span><h1>Data model</h1><p>Objects, fields, relationships, and pipelines.</p></div><div class="crm-page-actions"><span v-if="!canWrite" class="crm-pill"><Icon icon="tabler:eye" />Read-only</span><button class="crm-button" :disabled="busy" @click="exportConfigFile"><Icon icon="tabler:download" />Export JSON</button><label v-if="canWrite" class="crm-button"><Icon icon="tabler:upload" />Import JSON<input class="crm-file-input" type="file" accept="application/json,.json" @change="pickImport" /></label><button v-if="canWrite" class="crm-button primary" @click="openObject()"><Icon icon="tabler:plus" />New object</button><button v-if="canDelete" class="crm-button danger-text" @click="removeCrm"><Icon icon="tabler:trash" />Delete CRM</button></div></header>
     <div class="crm-settings-layout">
       <aside class="crm-settings-objects"><button v-for="object in data.objects" :key="object.type" :class="{ active: selected === object.type }" @click="selected = object.type"><span class="crm-object-icon"><Icon :icon="object.icon || 'tabler:category'" /></span><span><strong>{{ object.label }}</strong><small>{{ objectAttributes(data.attributes, object.type).length }} fields</small></span><Icon icon="tabler:chevron-right" /></button></aside>
       <main v-if="currentObject" class="crm-settings-main">

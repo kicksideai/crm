@@ -902,6 +902,7 @@ entries:
       http: app:query_http
       api_access: app:query_access
       reader: app:query_reader
+      writer: app:query_writer
       http_errors: kickside.contract:http_errors
 
   - name: crm_query_api_test
@@ -933,6 +934,12 @@ entries:
       fixture: app:query_fixture
 
   - name: query_reader
+    kind: library.lua
+    source: return require("fixture")
+    imports:
+      fixture: app:query_fixture
+
+  - name: query_writer
     kind: library.lua
     source: return require("fixture")
     imports:
