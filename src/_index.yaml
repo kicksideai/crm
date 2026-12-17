@@ -70,6 +70,7 @@ entries:
       - { entry: kickside.crm.api:bootstrap.endpoint, path: .meta.router }
       - { entry: kickside.crm.api:create.endpoint, path: .meta.router }
       - { entry: kickside.crm.api:get.endpoint, path: .meta.router }
+      - { entry: kickside.crm.api:delete.endpoint, path: .meta.router }
       - { entry: kickside.crm.api:panels.endpoint, path: .meta.router }
       - { entry: kickside.crm.api:apply.endpoint, path: .meta.router }
       - { entry: kickside.crm.api:schema.get.endpoint, path: .meta.router }

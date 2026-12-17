@@ -23,6 +23,7 @@ type Bootstrap = {
     crm_id: string,
     workspace_label: string,
     can_write: boolean,
+    can_delete: boolean,
     objects: { unknown },
     attributes: { unknown },
     pipelines: { unknown },
@@ -51,6 +52,7 @@ local function bootstrap(value: unknown): Bootstrap
         crm_id = tostring(result.crm_id),
         workspace_label = tostring(result.workspace_label),
         can_write = result.can_write == true,
+        can_delete = result.can_delete == true,
         objects = type(result.objects) == "table" and (result.objects :: { unknown }) or {},
         attributes = type(result.attributes) == "table" and (result.attributes :: { unknown }) or {},
         pipelines = type(result.pipelines) == "table" and (result.pipelines :: { unknown }) or {},
@@ -147,6 +149,8 @@ local function define_tests()
             test.eq(payload.crm_id, first.component_id)
             test.eq(payload.workspace_label, "Sales CRM")
             test.eq(payload.can_write, true)
+            -- The creator holds DELETE and the harness scope passes the schema administration gate.
+            test.eq(payload.can_delete, true)
             test.is_table(payload.objects)
             test.is_table(payload.attributes)
             test.is_table(payload.pipelines)

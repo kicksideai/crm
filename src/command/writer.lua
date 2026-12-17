@@ -154,7 +154,7 @@ local function passed(deadline: string): boolean
 end
 
 local function not_covered(min_seq: number?, why: string?): error
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+    return errors.new({ kind = errors.TIMEOUT, retryable = true,
         message = "projection did not catch up before the deadline (required "
             .. tostring(min_seq or "head") .. ")" .. (why and (": " .. why) or "") })
 end

@@ -169,6 +169,25 @@ local function define_tests()
         end)
     end)
 
+    test.describe("CRM portable import of a changed file", function()
+        test.it("refuses a file edited after export with a reason that names the way forward", function()
+            local crm_id = tostring(uuid.v7())
+            local provisioned, perr = mutation.provision(crm_id, declaration("v1", "text"))
+            test.is_nil(perr)
+            test.not_nil(provisioned)
+            local artifact = artifact_for("v2", "text", nil)
+            local spec = artifact.spec :: UnknownMap
+            local attributes = spec.attributes :: { UnknownMap }
+            attributes[1].label = "Edited by hand"
+
+            local refused, rerr = mutation.import_config(crm_id, artifact, nil)
+            test.is_nil(refused)
+            test.is_true(errors.is(rerr, errors.INVALID))
+            test.eq((rerr :: any):details().code, "crm_config_changed_after_export")
+            test.contains(tostring(rerr), "Export the data model again")
+        end)
+    end)
+
     test.describe("CRM portable artifact removals", function()
         test.it("a type change ships as spec.remove plus the replacement declaration", function()
             local crm_id = tostring(uuid.v7())
