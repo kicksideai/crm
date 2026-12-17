@@ -139,7 +139,11 @@ local function validate_artifact(value: unknown): (Artifact?, error?)
         end
     end
     local expected = "sha256:" .. tostring(hash.sha256(stable(artifact_without_hash(artifact))))
-    if trim(artifact.metadata.sourceHash) ~= expected then return nil, errors.new({ kind = errors.INVALID, message = "CRM config sourceHash does not match artifact" }) end
+    if trim(artifact.metadata.sourceHash) ~= expected then
+        return nil, errors.new({ kind = errors.INVALID,
+            message = "This file was changed after it was exported, so it cannot be imported. Export the data model again and import that file.",
+            details = { code = "crm_config_changed_after_export" } })
+    end
     return artifact :: Artifact, nil
 end
 
