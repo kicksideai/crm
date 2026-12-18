@@ -120,3 +120,18 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 13_attachment_provenance
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [crm, storage]
+      comment: Persist attachment download provenance on existing and future edges.
+      target_db: app:db
+      timestamp: "2026-12-13T00:00:00Z"
+    source: file://13_attachment_provenance.lua
+    method: migrate
+    modules: [json, uuid]
+    imports:
+      migration: wippy.migration:migration
+      attachment_identity: kickside.crm.files:attachment_identity

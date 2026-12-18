@@ -777,6 +777,12 @@ local function define_tests()
     end)
 
     test.describe("CRM record file copy retention", function()
+        test.it("limits the worker database grant to the configured CRM database", function()
+            local policy = assert(registry.get("kickside.crm.files:asset_db_access"))
+            local resources = map(map(policy.data).policy).resources
+            test.eq(resources, "app:db")
+        end)
+
         test.it("keeps a selected copy that regains a reference before collection claims it", function()
             local execute, crm_id, record_id = fixture()
             local upload_id = ready_upload(execute, crm_id, record_id)

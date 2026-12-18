@@ -42,10 +42,10 @@ entries:
     component: kickside/widgets
 
   - name: dep.kickside.uploads
-    version: '>=0.3.45'
+    version: '>=0.3.54'
     kind: ns.dependency
     meta:
-      comment: Downloads record attachments into uploads and reads them back for the record's files (attachment_ingest, upload tokens, trusted_reader).
+      comment: Downloads, reads and copies record attachments through Uploads.
     component: kickside/uploads
 
   - name: dep.kickside.execution
@@ -98,6 +98,8 @@ entries:
     targets:
       - { entry: kickside.crm.migrations:01_storage_catalog, path: .meta.target_db }
       - { entry: kickside.crm.migrations:09_write_origin_retention, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:13_attachment_provenance, path: .meta.target_db }
+      - { entry: kickside.crm.files:asset_db_access, path: .policy.resources }
       - { entry: kickside.crm.persist:config, path: .meta.db_id }
 
   - name: thread_event_retention_days

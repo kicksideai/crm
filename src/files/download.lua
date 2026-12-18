@@ -4,7 +4,7 @@ local security = require("security")
 local time = require("time")
 local funcs = require("funcs")
 local json = require("json")
-local asset_copy = require("asset_copy")
+local attachment_identity = require("attachment_identity")
 local writer = require("writer")
 local files = require("files")
 local component = require("component")
@@ -97,7 +97,7 @@ end
 
 M.unsupported_type = files.unsupported_type
 
-M.upload_id = asset_copy.upload_id
+M.upload_id = attachment_identity.upload_id
 
 function M.fetch(crm_id: string, record_id: string, item: Item, component_id: string, attempt: integer, guard: Map): (string?, error?)
     local actor = security.actor()
@@ -109,6 +109,7 @@ function M.fetch(crm_id: string, record_id: string, item: Item, component_id: st
 
     local upload_id, id_err = M.upload_id(crm_id, record_id, item.provider, item.ref, attempt)
     if not upload_id then return nil, id_err end
+    guard.provenance = "download"
     local attrs: Map = { provider = item.provider, ref = item.ref, attempt = attempt }
     local token, token_err = M.deps.tokens.pack({
         upload_id = upload_id,
@@ -231,17 +232,19 @@ function M.on_upload_complete(args: any): (Map?, error?)
     local attempt = math.tointeger(tonumber(attrs.attempt) or 1) or 1
     local expected_id, id_err = M.upload_id(crm_id, record_id, trim(attrs.provider), trim(attrs.ref), attempt)
     if id_err then return nil, id_err end
-    if expected_id ~= upload_id then
+    local legacy = expected_id ~= upload_id
+    if legacy then
         -- Before deterministic IDs, the token named its random upload
         -- explicitly and the download wrote the edge before calling Uploads.
-        if params.upload_id ~= upload_id or upload_id:sub(15, 15) ~= "4" then
+        if params.upload_id ~= upload_id then
             return { success = true, changed = false }, nil
         end
         local edges, edge_err = M.deps.files.edges(crm_id, record_id)
         if edge_err then return nil, edge_err end
         local active = false
         for _, edge in ipairs(edges or {}) do
-            if edge.to_ref == "file:" .. upload_id and M.deps.files.edge_key(edge) == trim(attrs.provider) .. "\0" .. trim(attrs.ref) then
+            if edge.attachment_provenance == "legacy" and edge.to_ref == "file:" .. upload_id
+                and M.deps.files.edge_key(edge) == trim(attrs.provider) .. "\0" .. trim(attrs.ref) then
                 active = true
                 break
             end
@@ -259,6 +262,7 @@ function M.on_upload_complete(args: any): (Map?, error?)
         if item.provider == attrs.provider and item.ref == attrs.ref then
             local guard, guard_err = field_guard(record :: Map, item)
             if not guard then return nil, guard_err end
+            guard.provenance = legacy and "legacy" or "download"
             local linked, err = link(crm_id, record_id, upload_id,
                 { provider = attrs.provider, ref = attrs.ref, attempt = attempt }, guard)
             if not linked then return nil, err end
