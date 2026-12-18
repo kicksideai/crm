@@ -15,6 +15,7 @@ const attributes: CrmAttribute[] = [
   { object_type: 'deal', attr: 'name', data_type: 'text', label: 'Name', sort_order: 10, config: { ui: { role: 'title' } } },
   { object_type: 'deal', attr: 'stage', data_type: 'select', label: 'Stage', sort_order: 20, config: { choices: ['demo', 'won'] } },
   { object_type: 'deal', attr: 'about', data_type: 'text', label: 'About', sort_order: 30 },
+  { object_type: 'deal', attr: 'tools', data_type: 'multi_select', label: 'Tools', sort_order: 40, config: { choices: ['Go', 'React'] } },
 ]
 const rows = [
   { record_id: 'deal:1', object_type: 'deal', values: { name: 'Acme rollout', stage: 'demo', about: 'Intelligent routing' }, matched_in: ['about'], created_at: '2020-01-01T00:00:00Z' },
@@ -39,6 +40,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   profile = null
   get.mockImplementation(async () => ({ data: { success: true, value: profile } }))
+  put.mockReset()
   put.mockResolvedValue({ data: { success: true } })
   post.mockReset()
   post.mockImplementation(async (_path: string, body: { kind: string }) => ({ data: { success: true, data: body.kind === 'records' ? { rows, total: 2, limit: 50, offset: 0 } : body.kind === 'count' ? 9 : [] } }))
@@ -63,6 +65,27 @@ describe('deal list', () => {
     expect(reads()[0].last_activity).toBeUndefined()
     profile = null
     expect(heads(await view([{ view_id: 'v', object_type: 'deal', name: 'Main', layout: 'table', spec: { columns: ['name', '$age'] } }] as never))).toEqual(['Name', 'Age'])
+  })
+})
+
+describe('deal order', () => {
+  it('sorts by last activity when its column is clicked, and remembers it', async () => {
+    const wrapper = await view()
+    const head = () => wrapper.findAll('thead th')[3]
+    expect(head().text()).toBe('Last activity')
+    await head().get('button').trigger('click')
+    await flushPromises()
+    expect(reads().at(-1)).toMatchObject({ sort: { attr: '$last_activity', dir: 'asc' }, last_activity: true })
+    expect(head().attributes('aria-sort')).toBe('ascending')
+    expect(wrapper.get('[data-test=sort-label]').text()).toBe('Sorted by last activity asc')
+    await head().get('button').trigger('click')
+    await flushPromises()
+    expect(reads().at(-1).sort).toEqual({ attr: '$last_activity', dir: 'desc' })
+    expect(JSON.stringify(put.mock.calls.at(-1))).toContain('"sort":{"attr":"$last_activity","dir":"desc"}')
+  })
+  it('opens in the last activity order a view declares', async () => {
+    await view([{ view_id: 'v', object_type: 'deal', name: 'Main', layout: 'table', spec: { columns: ['name', '$last_activity'], sort: { attr: '$last_activity', dir: 'desc' } } }] as never)
+    expect(reads()[0].sort).toEqual({ attr: '$last_activity', dir: 'desc' })
   })
 })
 
@@ -91,5 +114,13 @@ describe('deal search', () => {
     expect(wrapper.find('[data-test=match-note]').exists()).toBe(false)
     await type(wrapper, 'intel')
     expect(wrapper.get('[data-test=match-note]').text()).toBe('Found in About: Intelligent routing')
+  })
+  it('names the option a match was found in', async () => {
+    post.mockImplementation(async (_path: string, body: { kind: string }) => ({ data: { success: true, data: body.kind === 'records'
+      ? { rows: [{ record_id: 'deal:3', object_type: 'deal', values: { name: 'Larch upgrade', tools: ['Go', 'React'] }, matched_in: ['tools'] }], total: 1, limit: 50, offset: 0 } : body.kind === 'count' ? 9 : [] } }))
+    const wrapper = await view()
+    await type(wrapper, 'react')
+    expect(reads().at(-1)).toMatchObject({ search: 'react', filters: [] })
+    expect(wrapper.get('[data-test=match-note]').text()).toBe('Found in Tools: React')
   })
 })

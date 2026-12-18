@@ -6,7 +6,7 @@ import { host } from '@wippy-fe/proxy'
 import { applyCommands, countRecords, getBoard, getTimeline, listRecords, readListViews, recordsByIds, writeListViews, type ListViewsState } from '../crm-api'
 import { createRecordCommands } from '../crm-commands'
 import { CRM_EVENTS, type CrmActivity, type CrmAttribute, type CrmObject, type CrmPipeline, type CrmRecord, type CrmValue, type CrmView, type PipelineStage } from '../crm-types'
-import { apiName, displayValue, formatTimestamp, indexRecordNames, initials, matchExcerpt, objectAttributes, objectName, objectPipeline, recordId, recordLabel, relationEntries, relationValues, stages, subtitleFields, titleField, type NameIndex } from '../crm-model'
+import { apiName, displayValue, formatTimestamp, indexRecordNames, initials, matchedChoices, matchExcerpt, objectAttributes, objectName, objectPipeline, recordId, recordLabel, relationEntries, relationValues, stages, subtitleFields, titleField, type NameIndex } from '../crm-model'
 import { AGE_COLUMN, agoWords, ageWords, columnLabel, createdAt, defaultColumns, isStale, LAST_ACTIVITY_COLUMN, roleField, staleDays, SYSTEM_COLUMNS, usesActivity } from '../crm-columns'
 import { deserializeFilters, parseScopeTokens, serializeConditions, type FilterCondition } from '../crm-filter'
 import type { CrmFilter } from '../crm-types'
@@ -19,7 +19,7 @@ const PAGE = 50
 const LANE_PAGE = 30
 // The columns every record carries whatever the schema declares, which a view may
 // therefore sort on without declaring them as fields.
-const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id']
+const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id', LAST_ACTIVITY_COLUMN]
 const SYSTEM_SORT_LABELS: Record<string, string> = {
   updated_at: 'Updated',
   created_at: 'Created',
@@ -130,7 +130,7 @@ function toggleColumn(attr: string) {
 function columnsFocusOut(event: FocusEvent) { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) columnsOpen.value = false }
 // The attribute a column is ordered by, or nothing where the query has no order for it.
 function sortAttr(column: string): string {
-  if (column === LAST_ACTIVITY_COLUMN) return ''
+  if (column === LAST_ACTIVITY_COLUMN) return column
   if (column === AGE_COLUMN) return createdField.value?.attr || 'created_at'
   return fieldMap.value[column]?.data_type === 'relation' ? '' : column
 }
@@ -140,7 +140,9 @@ function started(record: CrmRecord): string { return createdAt(record, createdFi
 function matchNote(record: CrmRecord): { field: string; text: string } | null {
   const attr = record.matched_in?.[0]
   if (!attr || !searching.value) return null
-  return { field: columnLabel(attr, fields.value), text: matchExcerpt(record.values[attr], search.value) }
+  const value = record.values[attr]
+  const text = Array.isArray(value) ? matchedChoices(value, search.value, fieldMap.value[attr]).join(', ') : matchExcerpt(value, search.value)
+  return { field: columnLabel(attr, fields.value), text }
 }
 function subtitle(record?: CrmRecord): string {
   if (!record) return ''

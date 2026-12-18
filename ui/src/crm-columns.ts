@@ -7,7 +7,8 @@ import { apiName, fieldSection, fieldUi, humanize, stages, titleField } from './
 // on what that decision needs; any other object opens on its first declared fields.
 
 // Columns every record carries whatever its schema declares. The `$` keeps them
-// apart from attribute names, which start with a letter.
+// apart from attribute names, which start with a letter. The query orders by
+// LAST_ACTIVITY_COLUMN under the same key.
 export const AGE_COLUMN = '$age'
 export const LAST_ACTIVITY_COLUMN = '$last_activity'
 export const SYSTEM_COLUMNS = [
