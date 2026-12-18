@@ -1,7 +1,7 @@
 -- POST /workspace/crm/{id}/query -- read the projections generically. Body:
 --   { kind: "records", object_type, filters?, sort?, search?, last_activity? }
 --     search without a sort answers best match first; last_activity: true adds
---     last_activity_at to each row
+--     last_activity_at to each row; sort.attr "$last_activity" orders by it
 --   { kind: "record",  record_id }
 --   { kind: "board",   collection_id }
 --   { kind: "timeline", record_id?, limit?, cursor? } -- response carries next_cursor

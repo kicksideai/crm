@@ -136,10 +136,16 @@ projection tables are replaceable read state.
 
 A search with no sort answers best match first: the exact name, the first words of the
 name, names that start with what was typed, then words inside the name, then records
-that match only in another searchable field. Spaces and punctuation in a name are
+that match only in another searchable field. A typed word also finds the records that
+carry a `multi_select` option whose value or label has a word starting with it; set
+`config.searchable: false` on the field to leave its options out. Spaces and punctuation in a name are
 ignored, so `acmerobotics` finds `Acme Robotics` and `Acme-Robotics`. A record found
 only through another field carries `matched_in`, the attributes that matched. A search
 that names a sort is answered in that sort.
+
+Besides a declared scalar field, a records query sorts by `created_at`, `updated_at`,
+`record_id` or `$last_activity`, the newest past activity on the record, linked to it, or
+on a record one relation away. Records without any come last in both directions.
 
 ## Composition
 
