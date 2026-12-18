@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it } from 'vitest'
 import { deserializeFilters, parseScopeTokens, toQueryFilters } from './crm-filter'
-import { matchExcerpt } from './crm-model'
+import { matchedChoices, matchExcerpt } from './crm-model'
 import type { CrmAttribute } from './crm-types'
 
 const fields: CrmAttribute[] = [
@@ -43,6 +43,13 @@ describe('query filters', () => {
 describe('match excerpt', () => {
   it('shows the words around a match found at the start of a word', () => {
     expect(matchExcerpt('Northwind runs warehouses across three states with intelligent automation for the cold chain and more', 'intel')).toBe('…warehouses across three states with intelligent automation for the cold chain…'.replace('warehouses ', ''))
+  })
+  it('picks the options a search names, by value or label', () => {
+    const attribute = { object_type: 'deal', attr: 'stack', data_type: 'multi_select', label: 'Tech stack', config: { choices: [{ value: 'rjs', label: 'React' }, { value: 'go', label: 'Go' }] as never } }
+    expect(matchedChoices(['go', 'rjs'], 'react', attribute)).toEqual(['React'])
+    expect(matchedChoices(['go', 'rjs'], 'RJS', attribute)).toEqual(['React'])
+    expect(matchedChoices(['Django', 'Go'], 'go')).toEqual(['Go'])
+    expect(matchedChoices(null, 'go')).toEqual([])
   })
   it('does not cut a short value', () => { expect(matchExcerpt('An intelligence firm', 'intel')).toBe('An intelligence firm') })
 })

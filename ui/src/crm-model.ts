@@ -437,6 +437,20 @@ export function recordId(objectType: string): string {
   return `${objectType}:${crypto.randomUUID()}`
 }
 
+// The options of a multi-choice value that a search names, in the words the schema gives
+// them. An option is matched on its value or its label, where a word begins.
+export function matchedChoices(value: unknown, search: string, attribute?: CrmAttribute): string[] {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+  const named = (text: string) => words.some((word) => {
+    for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) if (at === 0 || !/[\p{L}\p{N}]/u.test(text[at - 1])) return true
+    return false
+  })
+  const labels = new Map((attribute?.config?.choices as unknown[] || []).filter(isPlainObject).map((choice) => [String(choice.value ?? ''), String(choice.label ?? '')]))
+  return (Array.isArray(value) ? value : []).map(String)
+    .filter((item) => named(item.toLowerCase()) || named((labels.get(item) || '').toLowerCase()))
+    .map((item) => labels.get(item) || choiceLabel(item))
+}
+
 // The words around a search match, for a record whose name does not show why it is in
 // the answer. The match is found where a word begins, as the search finds it.
 export function matchExcerpt(value: unknown, search: string, around = 36): string {
