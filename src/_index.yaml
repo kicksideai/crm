@@ -104,6 +104,7 @@ entries:
       - { entry: kickside.crm.migrations:11_merge_suggestion_record_index, path: .meta.target_db }
       - { entry: kickside.crm.migrations:12_file_assets, path: .meta.target_db }
       - { entry: kickside.crm.migrations:13_attachment_provenance, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:14_name_search_index, path: .meta.target_db }
       - { entry: kickside.crm.files:asset_db_access, path: .policy.resources }
       - { entry: kickside.crm.persist:config, path: .meta.db_id }
 

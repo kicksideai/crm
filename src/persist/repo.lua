@@ -13,6 +13,7 @@ type UnknownMap = { [string]: unknown }
 type Executor = sql.DB | sql.Transaction
 type FieldConfig = {
     unique: boolean?,
+    ui: { role: unknown? }?,
 }
 type ScalarField = {
     attr: string,
@@ -828,6 +829,28 @@ end
 
 local FILTER_OPERATORS = { eq = true, neq = true, lt = true, lte = true, gt = true, gte = true, contains = true, in_list = true, is_null = true }
 
+-- A multi_select value is the list of the choices a record carries. One choice, or
+-- any of several, is asked of the list's members rather than of the list as text.
+local function choice_sql(schema: Schema, field: ScalarField, filter: Filter, params: SqlParams): string
+    local wanted: { unknown } = filter.op == "in_list" and type(filter.value) == "table"
+        and filter.value :: { unknown } or { filter.value }
+    if filter.op == "in_list" and type(filter.value) ~= "table" then fail(errors.INVALID, "in_list requires an array value") end
+    if filter.value == nil then fail(errors.INVALID, filter.op .. " requires a non-null value") end
+    if #wanted == 0 then return "1 = 0" end
+    local members = {}
+    for _, choice in ipairs(wanted) do
+        if type(choice) ~= "string" then fail(errors.INVALID, "a multi_select filter names choices as text") end
+        if schema.dialect == "postgres" then
+            params[#params + 1] = encode_value(field, { choice })
+            members[#members + 1] = field.column_name .. " @> " .. cast_placeholder(schema, field, #params)
+        else
+            params[#params + 1] = choice
+            members[#members + 1] = "EXISTS (SELECT 1 FROM json_each(" .. field.column_name .. ") AS choice WHERE choice.value = $" .. tostring(#params) .. ")"
+        end
+    end
+    return "(" .. table.concat(members, " OR ") .. ")"
+end
+
 local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filter }?, params: SqlParams): { string }
     local clauses: { string } = {}
     for _, filter in ipairs(type(filters) == "table" and filters or {}) do
@@ -835,7 +858,10 @@ local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filte
         local field = object.fields[filter.attr]
         if not field then fail(errors.INVALID, "unknown or non-scalar CRM filter field: " .. tostring(filter.attr)) end
         local column, op = field.column_name, filter.op
-        if op == "is_null" then
+        local several = field.data_type == "multi_select"
+        if several and (op == "contains" or op == "in_list" or (op == "eq" and type(filter.value) ~= "table")) then
+            clauses[#clauses + 1] = choice_sql(schema, field, filter, params)
+        elseif op == "is_null" then
             clauses[#clauses + 1] = column .. (filter.value == false and " IS NOT NULL" or " IS NULL")
         elseif op == "in_list" then
             if type(filter.value) ~= "table" then fail(errors.INVALID, "in_list requires an array value") end
@@ -872,6 +898,106 @@ local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filte
     return clauses
 end
 
+-- The field the schema declares as a record's name.
+local function title_of(object: ObjectSchema): ScalarField?
+    for _, attr in ipairs(object.field_order) do
+        local field = object.fields[attr]
+        local ui = field.config.ui
+        if field.data_type == "text" and type(ui) == "table" and ui.role == "title" then return field end
+    end
+    return nil
+end
+
+-- The typed search as one line and as its separate words.
+local function search_terms(search: string): (string, { string })
+    local words = {}
+    for word in search:gmatch("%S+") do
+        if word:find("[^%p]") then words[#words + 1] = word end
+    end
+    return table.concat(words, " "), words
+end
+
+-- Sorts after every character, so [key, key .. LAST_CHARACTER) is the key's prefix range.
+local LAST_CHARACTER = "\u{10FFFF}"
+
+-- name_prefix_sql(...) -> the clause matching names that begin with the search once
+-- case, spaces and punctuation are out of the way. It reads the index the compiler
+-- keeps over the same expression.
+local function name_prefix_sql(schema: Schema, title: ScalarField, phrase: string, params: SqlParams): string
+    local name = compiler.name_index_key(schema.dialect, title.column_name)
+    params[#params + 1] = phrase
+    local key = compiler.name_key("CAST($" .. tostring(#params) .. " AS TEXT)")
+    params[#params + 1] = LAST_CHARACTER
+    return "(" .. name .. " >= " .. key .. " AND " .. name .. " < " .. key .. " || CAST($" .. tostring(#params) .. " AS TEXT))"
+end
+
+-- How near a match is to what was typed, best first. The name decides; a record
+-- found only through another field follows every record found by its name.
+--
+-- SQLite numbers $n by first appearance, so the expression belongs after the WHERE
+-- clause whose parameters precede it.
+local function search_rank_sql(schema: Schema, title: ScalarField, phrase: string, words: { string }, params: SqlParams): string
+    local position = schema.dialect == "postgres" and "STRPOS" or "INSTR"
+    local function bound_text(value: string): string
+        params[#params + 1] = value
+        return "CAST($" .. tostring(#params) .. " AS TEXT)"
+    end
+    local slot = bound_text(phrase)
+    local name_key, name_words = compiler.name_key(title.column_name), compiler.name_words(title.column_name)
+    local key, typed = compiler.name_key(slot), compiler.name_words(slot)
+    local every_word = {}
+    for _, word in ipairs(words) do
+        every_word[#every_word + 1] = position .. "(' ' || " .. name_words .. ", ' ' || " .. compiler.name_words(bound_text(word)) .. ") > 0"
+    end
+    return "CASE"
+        -- the whole name
+        .. " WHEN " .. name_key .. " = " .. key .. " THEN 0"
+        -- the name's first words
+        .. " WHEN SUBSTR(" .. name_words .. " || ' ', 1, LENGTH(" .. typed .. ") + 1) = " .. typed .. " || ' ' THEN 1"
+        -- the beginning of the name
+        .. " WHEN SUBSTR(" .. name_key .. ", 1, LENGTH(" .. key .. ")) = " .. key .. " THEN 2"
+        -- the beginning of a later word
+        .. " WHEN " .. position .. "(' ' || " .. name_words .. ", ' ' || " .. typed .. ") > 0 THEN 3"
+        -- anywhere in the name
+        .. " WHEN " .. position .. "(" .. name_key .. ", " .. key .. ") > 0 THEN 4"
+        -- every typed word, in another order
+        .. " WHEN " .. table.concat(every_word, " AND ") .. " THEN 5"
+        .. " ELSE 6 END"
+end
+
+local function starts_a_word(text: string, word: string): boolean
+    local from = 1
+    while true do
+        local at = text:find(word, from, true)
+        if not at then return false end
+        if at == 1 or not text:sub(at - 1, at - 1):find("%w") then return true end
+        from = at + 1
+    end
+end
+
+-- The fields other than the name that carry the typed words, so a reader is told
+-- why a record whose name does not match is in the answer.
+local function matched_fields(object: ObjectSchema, title: ScalarField, values: UnknownMap, words: { string }): { string }
+    local name = tostring(values[title.attr] or ""):lower()
+    local out: { string }, seen: { [string]: boolean } = {}, {}
+    local key = table.concat(words):lower():gsub("%p", "")
+    if name:gsub("[%p%s]", ""):find(key, 1, true) then return out end
+    for _, word in ipairs(words) do
+        local wanted = word:lower()
+        if not starts_a_word(name, wanted) then
+            for _, attr in ipairs(object.field_order) do
+                local value = values[attr]
+                if attr ~= title.attr and object.fields[attr].searchable and type(value) == "string"
+                    and starts_a_word((value :: string):lower(), wanted) then
+                    if not seen[attr] then seen[attr] = true; out[#out + 1] = attr end
+                    break
+                end
+            end
+        end
+    end
+    return out
+end
+
 function M.list(db: Executor, schema: Schema, object_type: string, options: unknown)
     return protected(function()
         local crm_id = bound(schema)
@@ -880,7 +1006,11 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
         local params = { crm_id }
         local clauses = { "crm_id = $1" }
         for _, clause in ipairs(filter_sql(schema, object, list_options.filters, params)) do clauses[#clauses + 1] = clause end
+        local title = title_of(object)
+        local phrase, words = "", {} :: { string }
         if type(list_options.search) == "string" and list_options.search ~= "" then
+            phrase, words = search_terms(list_options.search)
+            local document: string
             if schema.dialect == "postgres" then
                 local searchable = false
                 for _, field in pairs(object.fields) do if field.searchable then searchable = true; break end end
@@ -898,10 +1028,10 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
                     if clean ~= "" then terms[#terms + 1] = clean .. ":*" end
                 end
                 if #terms == 0 then
-                    clauses[#clauses + 1] = "FALSE"
+                    document = "FALSE"
                 else
                     params[#params + 1] = table.concat(terms, " & ")
-                    clauses[#clauses + 1] = "search_document @@ to_tsquery('simple', $" .. tostring(#params) .. ")"
+                    document = "search_document @@ to_tsquery('simple', $" .. tostring(#params) .. ")"
                 end
             elseif object.fts_table then
                 local terms = {}
@@ -911,9 +1041,15 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
                 params[#params + 1] = table.concat(terms, " AND ")
                 local search_slot = "$" .. tostring(#params)
                 params[#params + 1] = crm_id
-                clauses[#clauses + 1] = "record_id IN (SELECT record_id FROM " .. object.fts_table .. " WHERE "
+                document = "record_id IN (SELECT record_id FROM " .. object.fts_table .. " WHERE "
                     .. object.fts_table .. " MATCH " .. search_slot .. " AND crm_id = $" .. tostring(#params) .. ")"
             else fail(errors.INVALID, "search is not configured for CRM object: " .. object_type) end
+            -- The document index holds a name's words one by one, so "Acme Widgets"
+            -- typed as one word is matched by the name itself.
+            if title and phrase ~= "" then
+                document = "(" .. document .. " OR " .. name_prefix_sql(schema, title, phrase, params) .. ")"
+            end
+            clauses[#clauses + 1] = document
         end
         local sort: Sort = type(list_options.sort) == "table" and list_options.sort or {}
         local sort_column = "updated_at"
@@ -930,14 +1066,26 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
         local offset = math.max(0, tonumber(list_options.offset) or 0)
         local page_params = {}
         for index, value in ipairs(params) do page_params[index] = value end
+        -- A search with no sort of its own answers best match first. A caller that
+        -- names a sort gets that sort.
+        local order = "(" .. sort_column .. " IS NULL) ASC, " .. sort_column .. " " .. direction:upper()
+        if title and phrase ~= "" and not sort.attr then
+            order = search_rank_sql(schema, title, phrase, words, page_params) .. " ASC, " .. title.column_name .. " ASC"
+        end
         page_params[#page_params + 1] = limit
         page_params[#page_params + 1] = offset
         local rows = query(db, "SELECT * FROM " .. object.table_name .. " WHERE " .. where .. " ORDER BY "
-            .. "(" .. sort_column .. " IS NULL) ASC, " .. sort_column .. " " .. direction:upper()
-            .. ", record_id ASC LIMIT $" .. tostring(#page_params - 1)
+            .. order .. ", record_id ASC LIMIT $" .. tostring(#page_params - 1)
             .. " OFFSET $" .. tostring(#page_params), page_params)
         local records = {}
-        for _, row in ipairs(rows) do records[#records + 1] = hydrate(object, row) end
+        for _, row in ipairs(rows) do
+            local record = hydrate(object, row) :: UnknownMap
+            if title and phrase ~= "" then
+                local matched = matched_fields(object, title, record.values :: UnknownMap, words)
+                if #matched > 0 then record.matched_in = matched end
+            end
+            records[#records + 1] = record
+        end
         return { rows = records, total = tonumber(total_row and total_row.total) or 0, limit = limit, offset = offset }
     end)
 end
