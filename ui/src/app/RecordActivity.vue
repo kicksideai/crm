@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { api, host } from '@wippy-fe/proxy'
 import {
+  activityBody,
   activityDetails,
   activityFacts,
   activityHref,
   activityIcon,
-  activityLabel,
+  activityKinds,
+  activityLinks,
   activityTitle,
   anchorRecordId,
+  bodyExcerpt,
   chunk,
   isMeeting,
   meetingIdByReference,
@@ -17,9 +20,10 @@ import {
   participants,
   sourceLabel,
   type ActivityFact,
+  type ActivityLink,
   type Participant,
 } from '../crm-activity'
-import { friendly, relativeTime, type NameIndex, type StructuredLine } from '../crm-model'
+import { formatTimestamp, friendly, relativeTime, type NameIndex, type StructuredLine } from '../crm-model'
 import type { CrmActivity } from '../crm-types'
 import { recordRoute } from '../crm-route'
 
@@ -56,11 +60,16 @@ interface Row {
   icon: string
   occurredAt: string
   when: string
+  ago: string
   facts: ActivityFact[]
   people: Participant[]
   hidden: number
   href: string
   source: string
+  body: string
+  excerpt: string
+  more: boolean
+  links: ActivityLink[]
   details: StructuredLine[]
   anchorName: string
   anchorRoute: string
@@ -76,7 +85,30 @@ function anchor(activity: CrmActivity): { name: string; route: string } {
   return { name: entry?.name || friendly(id), route: entry?.type ? recordRoute(entry.type, id) : '' }
 }
 
-const rows = computed<Row[]>(() => props.activities.map((activity) => {
+// One kind at a time, when the history holds more than one: the calls of a deal are
+// found without reading past its emails.
+const kind = ref('')
+const kinds = computed(() => activityKinds(props.activities))
+const shown = computed(() => {
+  const only = kinds.value.some((item) => item.key === kind.value) ? kind.value : ''
+  return only ? props.activities.filter((activity) => (activity.activity_type || '').trim().toLowerCase() === only) : props.activities
+})
+watch(() => props.recordId, () => { kind.value = ''; opened.value = new Set() })
+
+// The rows whose whole text the reader asked for.
+const opened = ref(new Set<string>())
+const bodyId = useId()
+function toggleBody(id: string) {
+  const next = new Set(opened.value)
+  if (!next.delete(id)) next.add(id)
+  opened.value = next
+}
+
+const rows = computed<Row[]>(() => shown.value.map((activity) => {
+  const body = activityBody(activity)
+  const excerpt = bodyExcerpt(body)
+  const at = formatTimestamp(activity.occurred_at)
+  const ago = relativeTime(activity.occurred_at)
   const people = participants(activity, props.selfEmail)
   const belongsTo = anchor(activity)
   return {
@@ -84,28 +116,26 @@ const rows = computed<Row[]>(() => props.activities.map((activity) => {
     title: activityTitle(activity),
     icon: activityIcon(activity.activity_type),
     occurredAt: activity.occurred_at || '',
-    when: relativeTime(activity.occurred_at) || 'Date unavailable',
+    when: at || 'Date unavailable',
+    ago: /ago|now/.test(ago) ? ago : '',
     facts: activityFacts(activity),
     people: people.slice(0, PEOPLE_SHOWN),
     hidden: Math.max(0, people.length - PEOPLE_SHOWN),
     href: activityHref(activity, links.value),
     source: sourceLabel(activity),
+    body,
+    excerpt: excerpt.text,
+    more: excerpt.more,
+    links: activityLinks(activity),
     details: activityDetails(activity),
     anchorName: belongsTo.name,
     anchorRoute: belongsTo.route,
   }
 }))
 
-// What this record's history amounts to, in one line. One kind of thing says so;
-// a mixture counts itself. Nothing to count is left to the body to say, once.
-const summary = computed(() => {
-  const count = props.activities.length
-  if (!count) return ''
-  const kinds = new Set(props.activities.map((activity) => activity.activity_type))
-  const noun = kinds.size === 1 ? activityLabel([...kinds][0]).toLowerCase() : 'activity'
-  if (noun === 'activity') return `${count} ${count === 1 ? 'entry' : 'entries'}`
-  return `${count} ${noun}${count === 1 ? '' : 's'}`
-})
+// What this record's history amounts to, in one line.
+const plural = (count: number, label: string) => `${count} ${label.toLowerCase()}${count === 1 ? '' : label.toLowerCase() === 'activity' ? ' entries' : 's'}`
+const summary = computed(() => kinds.value.map((item) => plural(item.count, item.label)).join(', '))
 
 async function resolveLinks(activities: CrmActivity[]) {
   const run = ++resolveRun
@@ -156,6 +186,10 @@ function open(href: string, event: MouseEvent) {
     <p v-if="linkError" class="crm-inline-error" role="status" data-test="link-error">
       {{ linkError }} The history below is the CRM's own record, without the links that open each call.
     </p>
+    <div v-if="kinds.length > 1" class="crm-kinds" role="group" aria-label="Show activity">
+      <button type="button" class="crm-kind" :aria-pressed="shown.length === activities.length" @click="kind = ''">All</button>
+      <button v-for="item in kinds" :key="item.key" type="button" class="crm-kind" :aria-pressed="kind === item.key" @click="kind = kind === item.key ? '' : item.key">{{ item.label }} <span>{{ item.count }}</span></button>
+    </div>
     <ol v-if="rows.length" class="crm-timeline">
       <li v-for="row in rows" :key="row.id">
         <component
@@ -169,8 +203,9 @@ function open(href: string, event: MouseEvent) {
           <span class="crm-timeline-body">
             <span class="crm-timeline-head">
               <strong>{{ row.title }}</strong>
-              <time :datetime="row.occurredAt">{{ row.when }}</time>
+              <span v-if="row.ago" class="crm-timeline-ago">{{ row.ago }}</span>
             </span>
+            <time class="crm-timeline-when" :datetime="row.occurredAt">{{ row.when }}</time>
             <span class="crm-timeline-facts">
               <span v-for="fact in row.facts" :key="fact.key" class="crm-fact">
                 <Icon v-if="fact.icon" :icon="fact.icon" aria-hidden="true" />{{ fact.label }}
@@ -179,13 +214,22 @@ function open(href: string, event: MouseEvent) {
                 <Icon icon="tabler:plug-connected" aria-hidden="true" />{{ row.source }}
               </span>
             </span>
-            <span v-if="row.people.length" class="crm-timeline-people">
+            <span v-if="row.people.length" class="crm-timeline-people" data-test="activity-people">
+              <span class="crm-timeline-with">With</span>
               <span v-for="person in row.people" :key="person.email" :title="person.email">{{ person.name }}</span>
               <span v-if="row.hidden" class="crm-muted">+{{ row.hidden }} more</span>
             </span>
           </span>
           <Icon v-if="row.href" icon="tabler:arrow-up-right" class="crm-timeline-go" aria-hidden="true" />
         </component>
+        <div v-if="row.body" class="crm-timeline-said" data-test="activity-body">
+          <p :id="`${bodyId}-${row.id}`" :class="{ full: opened.has(row.id) }">{{ opened.has(row.id) ? row.body : row.excerpt }}</p>
+          <button v-if="row.more" type="button" class="crm-text-button" :aria-expanded="opened.has(row.id)" :aria-controls="`${bodyId}-${row.id}`" @click="toggleBody(row.id)">{{ opened.has(row.id) ? 'Show less' : 'Show all' }}</button>
+        </div>
+        <p v-if="row.href || row.links.length" class="crm-timeline-links" data-test="activity-links">
+          <a v-if="row.href" :href="row.href" @click="open(row.href, $event)"><Icon icon="tabler:calendar-event" aria-hidden="true" />Open meeting</a>
+          <a v-for="link in row.links" :key="link.key" :href="link.href" target="_blank" rel="noopener noreferrer"><Icon :icon="link.icon" aria-hidden="true" />{{ link.label }}</a>
+        </p>
         <p v-if="row.anchorName" class="crm-timeline-anchor" data-test="activity-anchor">
           <Icon icon="tabler:corner-down-right" aria-hidden="true" />
           <button v-if="row.anchorRoute" type="button" @click="emit('navigate', row.anchorRoute)">{{ row.anchorName }}</button>

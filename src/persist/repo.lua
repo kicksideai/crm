@@ -4,6 +4,7 @@ local compiler = require("compiler")
 local json = require("json")
 local sql = require("sql")
 local file_assets = require("file_assets")
+local types = require("types")
 
 local M = {}
 type SqlParams = { unknown }
@@ -13,6 +14,9 @@ type UnknownMap = { [string]: unknown }
 type Executor = sql.DB | sql.Transaction
 type FieldConfig = {
     unique: boolean?,
+    searchable: boolean?,
+    choices: { unknown }?,
+    ui: { role: unknown? }?,
 }
 type ScalarField = {
     attr: string,
@@ -74,6 +78,9 @@ type ListOptions = {
     limit: number?,
     offset: number?,
 }
+-- The options of one multi_select field that a typed word names.
+type ChoiceHit = { field: ScalarField, values: { string } }
+type ChoiceHits = { [string]: { ChoiceHit } }
 type RelationEdge = {
     attr: string,
     source: TypedRef,
@@ -828,6 +835,30 @@ end
 
 local FILTER_OPERATORS = { eq = true, neq = true, lt = true, lte = true, gt = true, gte = true, contains = true, in_list = true, is_null = true }
 
+-- A multi_select value is the list of the choices a record carries. One choice, or
+-- any of several, is asked of the list's members rather than of the list as text.
+local function choice_sql(schema: Schema, field: ScalarField, filter: Filter, params: SqlParams): string
+    local wanted: { unknown } = filter.op == "in_list" and type(filter.value) == "table"
+        and filter.value :: { unknown } or { filter.value }
+    if filter.op == "in_list" and type(filter.value) ~= "table" then fail(errors.INVALID, "in_list requires an array value") end
+    if filter.value == nil then fail(errors.INVALID, filter.op .. " requires a non-null value") end
+    if #wanted == 0 then return "1 = 0" end
+    local members = {}
+    for _, choice in ipairs(wanted) do
+        if type(choice) ~= "string" then fail(errors.INVALID, "a multi_select filter names choices as text") end
+        if schema.dialect == "postgres" then
+            params[#params + 1] = encode_value(field, { choice })
+            members[#members + 1] = field.column_name .. " @> " .. cast_placeholder(schema, field, #params)
+        else
+            params[#params + 1] = choice
+            members[#members + 1] = "$" .. tostring(#params)
+        end
+    end
+    if schema.dialect == "postgres" then return "(" .. table.concat(members, " OR ") .. ")" end
+    return "EXISTS (SELECT 1 FROM json_each(" .. field.column_name .. ") AS choice WHERE choice.value IN ("
+        .. table.concat(members, ", ") .. "))"
+end
+
 local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filter }?, params: SqlParams): { string }
     local clauses: { string } = {}
     for _, filter in ipairs(type(filters) == "table" and filters or {}) do
@@ -835,7 +866,10 @@ local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filte
         local field = object.fields[filter.attr]
         if not field then fail(errors.INVALID, "unknown or non-scalar CRM filter field: " .. tostring(filter.attr)) end
         local column, op = field.column_name, filter.op
-        if op == "is_null" then
+        local several = field.data_type == "multi_select"
+        if several and (op == "contains" or op == "in_list" or (op == "eq" and type(filter.value) ~= "table")) then
+            clauses[#clauses + 1] = choice_sql(schema, field, filter, params)
+        elseif op == "is_null" then
             clauses[#clauses + 1] = column .. (filter.value == false and " IS NOT NULL" or " IS NULL")
         elseif op == "in_list" then
             if type(filter.value) ~= "table" then fail(errors.INVALID, "in_list requires an array value") end
@@ -872,6 +906,276 @@ local function filter_sql(schema: Schema, object: ObjectSchema, filters: { Filte
     return clauses
 end
 
+-- The field the schema declares as a record's name.
+local function title_of(object: ObjectSchema): ScalarField?
+    for _, attr in ipairs(object.field_order) do
+        local field = object.fields[attr]
+        local ui = field.config.ui
+        if field.data_type == "text" and type(ui) == "table" and ui.role == "title" then return field end
+    end
+    return nil
+end
+
+-- The typed search as one line and as its separate words.
+local function search_terms(search: string): (string, { string })
+    local words = {}
+    for word in search:gmatch("%S+") do
+        if word:find("[^%p]") then words[#words + 1] = word end
+    end
+    return table.concat(words, " "), words
+end
+
+-- Sorts after every character, so [key, key .. LAST_CHARACTER) is the key's prefix range.
+local LAST_CHARACTER = "\u{10FFFF}"
+
+-- name_prefix_sql(...) -> the clause matching names that begin with the search once
+-- case, spaces and punctuation are out of the way. It reads the index the compiler
+-- keeps over the same expression.
+local function name_prefix_sql(schema: Schema, title: ScalarField, phrase: string, params: SqlParams): string
+    local name = compiler.name_index_key(schema.dialect, title.column_name)
+    params[#params + 1] = phrase
+    local key = compiler.name_key("CAST($" .. tostring(#params) .. " AS TEXT)")
+    params[#params + 1] = LAST_CHARACTER
+    return "(" .. name .. " >= " .. key .. " AND " .. name .. " < " .. key .. " || CAST($" .. tostring(#params) .. " AS TEXT))"
+end
+
+-- How near a match is to what was typed, best first. The name decides; a record
+-- found only through another field follows every record found by its name.
+--
+-- SQLite numbers $n by first appearance, so the expression belongs after the WHERE
+-- clause whose parameters precede it.
+local function search_rank_sql(schema: Schema, title: ScalarField, phrase: string, words: { string }, params: SqlParams): string
+    local position = schema.dialect == "postgres" and "STRPOS" or "INSTR"
+    local function bound_text(value: string): string
+        params[#params + 1] = value
+        return "CAST($" .. tostring(#params) .. " AS TEXT)"
+    end
+    local slot = bound_text(phrase)
+    local name_key, name_words = compiler.name_key(title.column_name), compiler.name_words(title.column_name)
+    local key, typed = compiler.name_key(slot), compiler.name_words(slot)
+    local every_word = {}
+    for _, word in ipairs(words) do
+        every_word[#every_word + 1] = position .. "(' ' || " .. name_words .. ", ' ' || " .. compiler.name_words(bound_text(word)) .. ") > 0"
+    end
+    return "CASE"
+        -- the whole name
+        .. " WHEN " .. name_key .. " = " .. key .. " THEN 0"
+        -- the name's first words
+        .. " WHEN SUBSTR(" .. name_words .. " || ' ', 1, LENGTH(" .. typed .. ") + 1) = " .. typed .. " || ' ' THEN 1"
+        -- the beginning of the name
+        .. " WHEN SUBSTR(" .. name_key .. ", 1, LENGTH(" .. key .. ")) = " .. key .. " THEN 2"
+        -- the beginning of a later word
+        .. " WHEN " .. position .. "(' ' || " .. name_words .. ", ' ' || " .. typed .. ") > 0 THEN 3"
+        -- anywhere in the name
+        .. " WHEN " .. position .. "(" .. name_key .. ", " .. key .. ") > 0 THEN 4"
+        -- every typed word, in another order
+        .. " WHEN " .. table.concat(every_word, " AND ") .. " THEN 5"
+        .. " ELSE 6 END"
+end
+
+local function starts_a_word(text: string, word: string): boolean
+    local from = 1
+    while true do
+        local at = text:find(word, from, true)
+        if not at then return false end
+        if at == 1 or not text:sub(at - 1, at - 1):find("%w") then return true end
+        from = at + 1
+    end
+end
+
+-- The options each typed word names, by the option's value or its label. They are
+-- read from the declared vocabulary, so the query asks for whole options and a label
+-- that differs from the stored value is found too.
+local function choice_hits(object: ObjectSchema, words: { string }): ChoiceHits
+    local out: ChoiceHits = {}
+    for _, word in ipairs(words) do
+        local wanted = word:lower()
+        local hits: { ChoiceHit } = {}
+        for _, attr in ipairs(object.field_order) do
+            local field = object.fields[attr]
+            local declared = field.config.choices
+            if field.data_type == "multi_select" and field.config.searchable ~= false and type(declared) == "table" then
+                local values: { string } = {}
+                for _, choice in ipairs(declared) do
+                    local option: UnknownMap = type(choice) == "table" and choice :: UnknownMap or { value = choice }
+                    local value = tostring(option.value or option.id or option.label or "")
+                    if starts_a_word(value:lower(), wanted) or starts_a_word(tostring(option.label or ""):lower(), wanted) then
+                        values[#values + 1] = value
+                    end
+                end
+                if #values > 0 then hits[#hits + 1] = { field = field, values = values } end
+            end
+        end
+        if #hits > 0 then out[word] = hits end
+    end
+    return out
+end
+
+local function carries_choice(hits: { ChoiceHit }?, attr: string, value: unknown): boolean
+    if type(value) ~= "table" then return false end
+    for _, hit in ipairs(hits or {}) do
+        if hit.field.attr == attr then
+            for _, wanted in ipairs(hit.values) do
+                for _, carried in ipairs(value :: { unknown }) do
+                    if carried == wanted then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- The fields other than the name that carry the typed words, so a reader is told
+-- why a record whose name does not match is in the answer.
+local function matched_fields(object: ObjectSchema, title: ScalarField, values: UnknownMap, words: { string }, choices: ChoiceHits): { string }
+    local name = tostring(values[title.attr] or ""):lower()
+    local out: { string }, seen: { [string]: boolean } = {}, {}
+    local key = table.concat(words):lower():gsub("%p", "")
+    if name:gsub("[%p%s]", ""):find(key, 1, true) then return out end
+    for _, word in ipairs(words) do
+        local wanted = word:lower()
+        if not starts_a_word(name, wanted) then
+            for _, attr in ipairs(object.field_order) do
+                local value = values[attr]
+                local written = object.fields[attr].searchable and type(value) == "string"
+                    and starts_a_word((value :: string):lower(), wanted)
+                if attr ~= title.attr and (written or carries_choice(choices[word], attr, value)) then
+                    if not seen[attr] then seen[attr] = true; out[#out + 1] = attr end
+                    break
+                end
+            end
+        end
+    end
+    return out
+end
+
+local function relation_descriptors(schema: Schema): { Relation }
+    local out: { Relation } = {}
+    for _, object in pairs(schema.objects) do
+        for _, attr in ipairs(object.relation_order) do out[#out + 1] = object.relations[attr] end
+    end
+    table.sort(out, function(left, right) return left.relation_table < right.relation_table end)
+    return out
+end
+
+-- document_sql(...) -> the clause matching records whose searchable text carries every
+-- token. Every token matches as a PREFIX ("intelli" finds Intellibuild), never only as
+-- a whole lexeme: a seller types the start of a name, not its dictionary form, and
+-- plainto_tsquery demanded the whole token.
+local function document_sql(schema: Schema, object: ObjectSchema, crm_id: string, tokens: { string }, params: SqlParams): string
+    local terms: { string } = {}
+    if schema.dialect == "postgres" then
+        local searchable = false
+        for _, field in pairs(object.fields) do if field.searchable then searchable = true; break end end
+        if not searchable then fail(errors.INVALID, "search is not configured for CRM object: " .. object.object_type) end
+        -- Tokens are stripped to what a tsquery treats as plain text so nothing a
+        -- caller types can carry operators; a search that leaves no tokens matches
+        -- nothing rather than everything.
+        for _, token in ipairs(tokens) do
+            local clean = token:gsub("[&|!():*'\\<>]", "")
+            if clean ~= "" then terms[#terms + 1] = clean .. ":*" end
+        end
+        if #terms == 0 then return "FALSE" end
+        params[#params + 1] = table.concat(terms, " & ")
+        return "search_document @@ to_tsquery('simple', $" .. tostring(#params) .. ")"
+    end
+    if not object.fts_table then fail(errors.INVALID, "search is not configured for CRM object: " .. object.object_type) end
+    for _, token in ipairs(tokens) do terms[#terms + 1] = '"' .. token:gsub('"', '""') .. '"*' end
+    params[#params + 1] = table.concat(terms, " AND ")
+    local search_slot = "$" .. tostring(#params)
+    params[#params + 1] = crm_id
+    return "record_id IN (SELECT record_id FROM " .. object.fts_table .. " WHERE "
+        .. object.fts_table .. " MATCH " .. search_slot .. " AND crm_id = $" .. tostring(#params) .. ")"
+end
+
+-- search_sql(...) -> the clause matching records that answer a typed search: every
+-- word is in the record's text or names an option it carries, or the name begins with
+-- what was typed. params[1] is the CRM id.
+local function search_sql(schema: Schema, object: ObjectSchema, crm_id: string, search: string, choices: ChoiceHits, params: SqlParams): string
+    local title = title_of(object)
+    local phrase, words = search_terms(search)
+    if next(choices) == nil then
+        local tokens: { string } = {}
+        for token in search:gmatch("%S+") do tokens[#tokens + 1] = token end
+        local document = document_sql(schema, object, crm_id, tokens, params)
+        -- The document index holds a name's words one by one, so "Acme Widgets"
+        -- typed as one word is matched by the name itself.
+        if not title or phrase == "" then return document end
+        return "(" .. document .. " OR " .. name_prefix_sql(schema, title, phrase, params) .. ")"
+    end
+    local every: { string }, plain: { string } = {}, {}
+    for _, word in ipairs(words) do if not choices[word] then plain[#plain + 1] = word end end
+    if #plain > 0 then every[1] = document_sql(schema, object, crm_id, plain, params) end
+    for _, word in ipairs(words) do
+        if choices[word] then
+            local any = { document_sql(schema, object, crm_id, { word }, params) }
+            for _, hit in ipairs(choices[word]) do
+                any[#any + 1] = choice_sql(schema, hit.field, { attr = hit.field.attr, op = "in_list", value = hit.values }, params)
+            end
+            every[#every + 1] = "(" .. table.concat(any, " OR ") .. ")"
+        end
+    end
+    local found = table.concat(every, " AND ")
+    if not title then return found end
+    -- The lists of options carry no index unless the field declares one, so reading
+    -- them may take a pass over the table. The name stays its own branch of a union:
+    -- it keeps its index and its longer expression is not worked out for every row.
+    local from = "SELECT record_id FROM " .. object.table_name .. " WHERE crm_id = $1 AND "
+    return "record_id IN (" .. from .. found .. " UNION " .. from .. name_prefix_sql(schema, title, phrase, params) .. ")"
+end
+
+-- The key that sorts a list by last activity. An attribute name starts with a letter,
+-- so no declared field can be meant by it.
+local LAST_ACTIVITY = "$last_activity"
+
+-- last_activity_sql(...) -> the CTEs that end in latest(owner_id, touched_at), the
+-- newest past activity of every record of one type. It counts what the read model's
+-- last_activity counts for a page: activity on the record, activity linked to it and
+-- activity one relation hop away.
+--
+-- Each record's newest activity is found once, from the activity indexes, and only
+-- then carried over the relations, so the work grows with activity plus relations and
+-- never with their product.
+local function last_activity_sql(object: ObjectSchema, relations: { Relation }, params: SqlParams): string
+    params[#params + 1] = types.now()
+    local present = "$" .. tostring(#params)
+    local past = " AND occurred_at <= " .. present
+    params[#params + 1] = types.record_ref("")
+    local record_prefix = "$" .. tostring(#params)
+    params[#params + 1] = true
+    local active = "$" .. tostring(#params)
+    local record_length, activity_length = #types.REF_PREFIX.record, #types.REF_PREFIX.activity
+    local touched = {
+        "SELECT record_id AS owner_id, touched_at FROM touch",
+        "SELECT SUBSTR(ref.to_ref, " .. tostring(record_length + 1) .. "), activity.occurred_at FROM kickside_crm_ref ref"
+            .. " JOIN kickside_crm_activity activity ON activity.crm_id = $1"
+            .. " AND activity.activity_id = SUBSTR(ref.from_ref, " .. tostring(activity_length + 1) .. ")"
+            .. " AND activity.occurred_at <= " .. present
+            .. " WHERE ref.crm_id = $1 AND SUBSTR(ref.to_ref, 1, " .. tostring(record_length) .. ") = " .. record_prefix
+            .. " AND ref.active = " .. active,
+    }
+    local edges: { string } = {}
+    for _, relation in ipairs(relations) do
+        if relation.target_kind == "record" then
+            if relation.object_type == object.object_type then
+                edges[#edges + 1] = "SELECT source_id AS owner_id, target_id AS other_id FROM " .. relation.relation_table .. " WHERE crm_id = $1"
+            end
+            if relation.target_type == "" or relation.target_type == object.object_type then
+                edges[#edges + 1] = "SELECT target_id AS owner_id, source_id AS other_id FROM " .. relation.relation_table .. " WHERE crm_id = $1"
+            end
+        end
+    end
+    if #edges > 0 then
+        touched[#touched + 1] = "SELECT edge.owner_id, touch.touched_at FROM (" .. table.concat(edges, " UNION ALL ")
+            .. ") AS edge JOIN touch ON touch.record_id = edge.other_id"
+    end
+    return "touch AS (SELECT record_id, MAX(occurred_at) AS touched_at FROM kickside_crm_activity WHERE crm_id = $1" .. past
+        .. " GROUP BY record_id UNION ALL SELECT participant_record_id, MAX(occurred_at) FROM kickside_crm_activity"
+        .. " WHERE crm_id = $1 AND participant_record_id IS NOT NULL" .. past .. " GROUP BY participant_record_id),"
+        .. " latest AS (SELECT owner_id, MAX(touched_at) AS touched_at FROM (" .. table.concat(touched, " UNION ALL ")
+        .. ") AS touched GROUP BY owner_id)"
+end
+
 function M.list(db: Executor, schema: Schema, object_type: string, options: unknown)
     return protected(function()
         local crm_id = bound(schema)
@@ -880,44 +1184,18 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
         local params = { crm_id }
         local clauses = { "crm_id = $1" }
         for _, clause in ipairs(filter_sql(schema, object, list_options.filters, params)) do clauses[#clauses + 1] = clause end
+        local title = title_of(object)
+        local phrase, words, choices = "", {} :: { string }, {} :: ChoiceHits
         if type(list_options.search) == "string" and list_options.search ~= "" then
-            if schema.dialect == "postgres" then
-                local searchable = false
-                for _, field in pairs(object.fields) do if field.searchable then searchable = true; break end end
-                if not searchable then fail(errors.INVALID, "search is not configured for CRM object: " .. object_type) end
-                -- Every token matches as a PREFIX ("intelli" finds Intellibuild),
-                -- never only as a whole lexeme: a seller types the start of a
-                -- name, not its dictionary form, and plainto_tsquery demanded
-                -- the whole token. Tokens are stripped to what a tsquery treats
-                -- as plain text so nothing a caller types can carry operators;
-                -- a search that leaves no tokens matches nothing rather than
-                -- everything.
-                local terms = {}
-                for token in list_options.search:gmatch("%S+") do
-                    local clean = token:gsub("[&|!():*'\\<>]", "")
-                    if clean ~= "" then terms[#terms + 1] = clean .. ":*" end
-                end
-                if #terms == 0 then
-                    clauses[#clauses + 1] = "FALSE"
-                else
-                    params[#params + 1] = table.concat(terms, " & ")
-                    clauses[#clauses + 1] = "search_document @@ to_tsquery('simple', $" .. tostring(#params) .. ")"
-                end
-            elseif object.fts_table then
-                local terms = {}
-                for token in list_options.search:gmatch("%S+") do
-                    terms[#terms + 1] = '"' .. token:gsub('"', '""') .. '"*'
-                end
-                params[#params + 1] = table.concat(terms, " AND ")
-                local search_slot = "$" .. tostring(#params)
-                params[#params + 1] = crm_id
-                clauses[#clauses + 1] = "record_id IN (SELECT record_id FROM " .. object.fts_table .. " WHERE "
-                    .. object.fts_table .. " MATCH " .. search_slot .. " AND crm_id = $" .. tostring(#params) .. ")"
-            else fail(errors.INVALID, "search is not configured for CRM object: " .. object_type) end
+            phrase, words = search_terms(list_options.search)
+            choices = choice_hits(object, words)
+            clauses[#clauses + 1] = search_sql(schema, object, crm_id, list_options.search, choices, params)
         end
         local sort: Sort = type(list_options.sort) == "table" and list_options.sort or {}
         local sort_column = "updated_at"
-        if sort.attr and sort.attr ~= "updated_at" and sort.attr ~= "created_at" and sort.attr ~= "record_id" then
+        local by_activity = sort.attr == LAST_ACTIVITY
+        if by_activity then sort_column = "latest.touched_at"
+        elseif sort.attr and sort.attr ~= "updated_at" and sort.attr ~= "created_at" and sort.attr ~= "record_id" then
             local field = object.fields[sort.attr]
             if not field then fail(errors.INVALID, "unknown or non-scalar CRM sort field: " .. tostring(sort.attr)) end
             sort_column = field.column_name
@@ -930,14 +1208,30 @@ function M.list(db: Executor, schema: Schema, object_type: string, options: unkn
         local offset = math.max(0, tonumber(list_options.offset) or 0)
         local page_params = {}
         for index, value in ipairs(params) do page_params[index] = value end
+        -- A search with no sort of its own answers best match first. A caller that
+        -- names a sort gets that sort.
+        local order = "(" .. sort_column .. " IS NULL) ASC, " .. sort_column .. " " .. direction:upper()
+        if title and phrase ~= "" and not sort.attr then
+            order = search_rank_sql(schema, title, phrase, words, page_params) .. " ASC, " .. title.column_name .. " ASC"
+        end
+        local listed = "SELECT * FROM " .. object.table_name .. " WHERE " .. where
+        if by_activity then
+            listed = "WITH listed AS (" .. listed .. "), " .. last_activity_sql(object, relation_descriptors(schema), page_params)
+                .. " SELECT listed.* FROM listed LEFT JOIN latest ON latest.owner_id = listed.record_id"
+        end
         page_params[#page_params + 1] = limit
         page_params[#page_params + 1] = offset
-        local rows = query(db, "SELECT * FROM " .. object.table_name .. " WHERE " .. where .. " ORDER BY "
-            .. "(" .. sort_column .. " IS NULL) ASC, " .. sort_column .. " " .. direction:upper()
-            .. ", record_id ASC LIMIT $" .. tostring(#page_params - 1)
+        local rows = query(db, listed .. " ORDER BY " .. order .. ", record_id ASC LIMIT $" .. tostring(#page_params - 1)
             .. " OFFSET $" .. tostring(#page_params), page_params)
         local records = {}
-        for _, row in ipairs(rows) do records[#records + 1] = hydrate(object, row) end
+        for _, row in ipairs(rows) do
+            local record = hydrate(object, row) :: UnknownMap
+            if title and phrase ~= "" then
+                local matched = matched_fields(object, title, record.values :: UnknownMap, words, choices)
+                if #matched > 0 then record.matched_in = matched end
+            end
+            records[#records + 1] = record
+        end
         return { rows = records, total = tonumber(total_row and total_row.total) or 0, limit = limit, offset = offset }
     end)
 end
@@ -947,15 +1241,6 @@ local function delete_record(db: Executor, schema: Schema, object: ObjectSchema,
         execute(db, "DELETE FROM " .. object.fts_table .. " WHERE crm_id = $1 AND record_id = $2", { crm_id, record_id })
     end
     execute(db, "DELETE FROM " .. object.table_name .. " WHERE crm_id = $1 AND record_id = $2", { crm_id, record_id })
-end
-
-local function relation_descriptors(schema: Schema): { Relation }
-    local out: { Relation } = {}
-    for _, object in pairs(schema.objects) do
-        for _, attr in ipairs(object.relation_order) do out[#out + 1] = object.relations[attr] end
-    end
-    table.sort(out, function(left, right) return left.relation_table < right.relation_table end)
-    return out
 end
 
 function M.related_many(db: Executor, schema: Schema, record_ids: unknown)

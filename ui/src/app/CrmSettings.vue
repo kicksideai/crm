@@ -125,7 +125,9 @@ async function savePipeline(value: { label: string; collection_id: string; stage
   try {
     const normalized = value.stages.filter((stage) => stage.label.trim()).map((stage, index) => ({ ...stage, stage_id: apiName(stage.stage_id || stage.label), label: stage.label.trim(), order: (index + 1) * 10 }))
     const declaration = currentDeclaration()
-    const pipeline = { collection_id: value.collection_id, object_type: selected.value, label: value.label, stages: normalized }
+    // The dialog edits the name and the stages; whatever else the pipeline declares stays.
+    const stored = declaration.pipelines.find((item) => item.collection_id === value.collection_id)
+    const pipeline = { ...stored, collection_id: value.collection_id, object_type: selected.value, label: value.label, stages: normalized }
     await commitSchema({ ...declaration, pipelines: [...declaration.pipelines.filter((item) => item.collection_id !== value.collection_id), pipeline] })
     host.toast({ severity: 'success', summary: 'Pipeline saved', detail: value.label }); closeDialog()
   } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save pipeline', detail: crmErrorMessage(cause, 'CRM write failed.') }) }

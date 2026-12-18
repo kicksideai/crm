@@ -205,6 +205,7 @@ export function activityFacts(activity: CrmActivity): ActivityFact[] {
   const outcome = outcomeLabel(row.outcome)
   if (outcome) facts.push({ key: 'outcome', label: outcome, icon: 'tabler:flag' })
   if (row.has_transcript === true) facts.push({ key: 'transcript', label: 'Transcript', icon: 'tabler:file-text' })
+  if (isUpcoming(activity)) facts.push({ key: 'upcoming', label: 'Upcoming', icon: 'tabler:calendar-due' })
   if (activity.due_at && activity.done !== true) facts.push({ key: 'due', label: 'Open', icon: 'tabler:hourglass' })
   return facts
 }
@@ -216,6 +217,73 @@ export function sourceLabel(activity: CrmActivity): string {
   const raw = text((activity as unknown as { source?: unknown }).source)
   return raw ? humanize(raw.toLowerCase()) : ''
 }
+
+// Where a producer puts what was said: a summary when it wrote one, else the body of
+// the note or message itself.
+const BODY_KEYS = ['summary', 'body_text', 'body', 'snippet', 'description', 'notes', 'text']
+const SOURCE_LINK_KEY = 'source_url'
+
+function bodyKey(activity: CrmActivity): string {
+  return BODY_KEYS.find((key) => text(activity.payload?.[key]) !== '') || ''
+}
+
+// What happened, as plain text. A body that arrives as markup is read for its words
+// in a document that runs nothing and loads nothing.
+export function activityBody(activity: CrmActivity): string {
+  const key = bodyKey(activity)
+  const raw = key ? text(activity.payload?.[key]) : ''
+  if (!/<\/?[a-z][^>]*>/i.test(raw)) return raw
+  const spaced = raw.replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])>/gi, '$&\n')
+  const doc = new DOMParser().parseFromString(spaced, 'text/html')
+  doc.querySelectorAll('style, script, template').forEach((node) => node.remove())
+  return (doc.body.textContent || '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+// The first lines of a body and whether there is more of it.
+const EXCERPT = 220
+export function bodyExcerpt(body: string): { text: string; more: boolean } {
+  const line = body.replace(/\s+/g, ' ').trim()
+  if (line.length <= EXCERPT) return { text: line, more: body.includes('\n') && body.split('\n').length > 3 }
+  return { text: `${line.slice(0, line.lastIndexOf(' ', EXCERPT) > 0 ? line.lastIndexOf(' ', EXCERPT) : EXCERPT)}…`, more: true }
+}
+
+export interface ActivityLink { key: string; label: string; href: string; icon: string }
+
+function webAddress(value: unknown): string {
+  const raw = text(value)
+  return /^https?:\/\//i.test(raw) ? raw : ''
+}
+
+// The ways out of a row that belong to other systems: the recording, and the item in
+// the system it came from. Only a web address is a way out.
+export function activityLinks(activity: CrmActivity): ActivityLink[] {
+  const links: ActivityLink[] = []
+  const recording = webAddress(activity.recording_url)
+  if (recording) links.push({ key: 'recording', label: 'Play recording', href: recording, icon: 'tabler:player-play' })
+  const source = webAddress(activity.payload?.[SOURCE_LINK_KEY])
+  if (source && source !== recording) links.push({ key: 'source', label: `Open in ${sourceLabel(activity) || 'source'}`, href: source, icon: 'tabler:external-link' })
+  return links
+}
+
+export function isUpcoming(activity: CrmActivity, now = Date.now()): boolean {
+  const at = new Date(activity.occurred_at || '').getTime()
+  return !Number.isNaN(at) && at > now
+}
+
+// The kinds in a chronology with how many of each, most frequent first.
+export interface ActivityKind { key: string; label: string; count: number }
+export function activityKinds(activities: CrmActivity[]): ActivityKind[] {
+  const kinds = new Map<string, ActivityKind>()
+  for (const activity of activities) {
+    const key = code(activity.activity_type) || 'activity'
+    const known = kinds.get(key)
+    if (known) known.count += 1
+    else kinds.set(key, { key, label: activityLabel(key), count: 1 })
+  }
+  return [...kinds.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+}
+
+const OPAQUE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // The keys the row has already read out in its own line, so the detail
 // disclosure repeats none of them.
@@ -229,8 +297,12 @@ export function activityDetails(activity: CrmActivity): StructuredLine[] {
   const payload = activity.payload
   if (!isPlainObject(payload)) return []
   const rest: Record<string, unknown> = {}
+  const body = bodyKey(activity)
+  const linked = webAddress(payload[SOURCE_LINK_KEY]) !== ''
   for (const [key, value] of Object.entries(payload)) {
-    if (STATED_PAYLOAD_KEYS.includes(key)) continue
+    if (STATED_PAYLOAD_KEYS.includes(key) || key === body || (linked && key === SOURCE_LINK_KEY)) continue
+    // A key of the upstream system says nothing to a reader.
+    if (typeof value === 'string' && OPAQUE_ID.test(value.trim())) continue
     if (value === undefined || value === null || value === '') continue
     if (Array.isArray(value) && value.length === 0) continue
     if (isPlainObject(value) && Object.keys(value).length === 0) continue
@@ -249,11 +321,12 @@ export function anchorRecordId(activity: CrmActivity, viewedRecordId: string): s
 }
 
 // When this record was last touched, for the page header. The chronology is
-// ordered newest first, so the answer is the first row that carries a time.
+// ordered newest first, so the answer is the first row that carries a time that
+// has come: a meeting on the calendar has touched nobody yet.
 export function lastTouchedAt(activities: CrmActivity[]): string {
   for (const activity of activities) {
     const at = text(activity.occurred_at)
-    if (at) return at
+    if (at && !isUpcoming(activity)) return at
   }
   return ''
 }

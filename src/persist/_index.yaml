@@ -14,7 +14,7 @@ entries:
     meta:
       comment: Compiles and transactionally applies per-CRM typed physical schemas.
     source: file://compiler.lua
-    modules: [hash, sql]
+    modules: [hash, json, sql]
     imports:
       consts: kickside.crm:consts
 
@@ -27,6 +27,7 @@ entries:
     imports:
       compiler: kickside.crm.persist:compiler
       file_assets: kickside.crm.persist:file_assets
+      types: kickside.crm:types
 
   - name: sink_receipts
     kind: library.lua

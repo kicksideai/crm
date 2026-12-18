@@ -4,7 +4,7 @@
 // mirror the backend filter library; the field's declared data type drives which
 // operators appear and how a value is coerced before it crosses the API.
 import type { CrmAttribute, CrmFilter, CrmValue, Scalar } from './crm-types'
-import { humanize, humanizeKey } from './crm-model'
+import { apiName, humanize, humanizeKey } from './crm-model'
 
 export type FilterOp =
   | 'eq' | 'neq' | 'contains' | 'any_of'
@@ -155,13 +155,35 @@ export function serializeConditions(conditions: FilterCondition[], fields: CrmAt
   return out
 }
 
+// The criteria as the records query reads them. The editor's vocabulary is what a person
+// picks and what a view stores; the query has one operator per comparison.
+export function toQueryFilters(filters: CrmFilter[]): CrmFilter[] {
+  return filters.flatMap(({ attr, op, value }): CrmFilter[] => {
+    if (op === 'any_of') return [{ attr, op: 'in_list', value }]
+    if (op === 'is_empty') return [{ attr, op: 'is_null', value: true }]
+    if (op === 'is_set') return [{ attr, op: 'is_null', value: false }]
+    if (op === 'before') return [{ attr, op: 'lt', value }]
+    if (op === 'after') return [{ attr, op: 'gt', value }]
+    if (op === 'between' && Array.isArray(value)) return [{ attr, op: 'gte', value: value[0] }, { attr, op: 'lte', value: value[1] }]
+    return [{ attr, op, value }]
+  })
+}
+
+// A view may be declared in the query's own words.
+function editorFilter(filter: CrmFilter): CrmFilter {
+  if (filter.op === 'in_list') return { ...filter, op: 'any_of' }
+  if (filter.op === 'is_null') return { ...filter, op: filter.value === false ? 'is_set' : 'is_empty', value: null }
+  return filter
+}
+
 // Load a saved view's canonical criteria back into editable conditions.
 // between/any_of unpack back into value/value2.
 export function deserializeFilters(filters: CrmFilter[] | undefined, fields: CrmAttribute[]): FilterCondition[] {
   if (!Array.isArray(filters)) return []
   const out: FilterCondition[] = []
-  for (const raw of filters) {
-    if (!raw || typeof raw.attr !== 'string' || typeof raw.op !== 'string') throw new Error('Invalid saved-view filter')
+  for (const stored of filters) {
+    if (!stored || typeof stored.attr !== 'string' || typeof stored.op !== 'string') throw new Error('Invalid saved-view filter')
+    const raw = editorFilter(stored)
     const op = raw.op as FilterOp
     if (!OPERATORS[op]) throw new Error('Unknown saved-view filter operator: ' + raw.op)
     const dataType = fieldByAttr(fields, raw.attr)?.data_type || 'text'
@@ -191,8 +213,17 @@ export interface ParsedCommand { filters: CrmFilter[]; text: string }
 function resolveTokenField(key: string, fields: CrmAttribute[]): CrmAttribute | undefined {
   const lower = key.toLowerCase()
   return filterableFields(fields).find(
-    (field) => field.attr.toLowerCase() === lower || (field.label || '').toLowerCase() === lower || humanize(field.attr).toLowerCase() === lower,
+    (field) => field.attr.toLowerCase() === lower || apiName(field.label || '') === lower || (field.label || '').toLowerCase() === lower || humanize(field.attr).toLowerCase() === lower,
   )
+}
+
+// What one typed token asks of a field. Free text is asked whether it contains the
+// words; a choice is named in whatever case it was typed.
+const FREE_TEXT = ['text', 'email', 'phone', 'url']
+function tokenFilter(field: CrmAttribute, typed: string): CrmFilter {
+  if (FREE_TEXT.includes(field.data_type)) return { attr: field.attr, op: 'contains', value: typed }
+  const choice = (field.config?.choices || []).find((item) => typeof item === 'string' && (item.toLowerCase() === typed.toLowerCase() || apiName(item) === apiName(typed)))
+  return { attr: field.attr, op: 'eq', value: choice ?? coerceValue(typed, field.data_type) }
 }
 
 export function parseScopeTokens(raw: string, fields: CrmAttribute[]): ParsedCommand {
@@ -202,7 +233,7 @@ export function parseScopeTokens(raw: string, fields: CrmAttribute[]): ParsedCom
     if (!word) continue
     const match = /^([A-Za-z][\w]*):(.+)$/.exec(word)
     const field = match ? resolveTokenField(match[1], fields) : undefined
-    if (match && field) filters.push({ attr: field.attr, op: 'eq', value: coerceValue(match[2], field.data_type) })
+    if (match && field) filters.push(tokenFilter(field, match[2]))
     else text.push(word)
   }
   return { filters, text: text.join(' ') }

@@ -17,6 +17,7 @@ type Record = {
     record_id: unknown,
     values: UnknownMap?,
     associations: UnknownMap?,
+    last_activity_at: string?,
 }
 type RecordPage = {
     rows: { Record }?,
@@ -117,6 +118,58 @@ local function attach_associations(records: { Record }, groups: UnknownMap)
     end
 end
 
+-- last_activity(db, current, crm_id, record_ids) -> record id to the time of its
+-- newest past activity. It reads what the record's own timeline reads: activity on
+-- the record, activity linked to it, and activity of the records one relation hop
+-- away. A meeting that has not happened yet is not activity.
+local function last_activity(db: sql.DB, current: storage.Schema, crm_id: string, record_ids: { unknown }): ({ [string]: string }?, error?)
+    if #record_ids == 0 then return {}, nil end
+    local tables, tables_err = storage.relation_tables(current)
+    if tables_err then return nil, tables_err end
+    local params: { unknown } = { crm_id }
+    local slots: { string } = {}
+    for _, record_id in ipairs(record_ids) do
+        params[#params + 1] = record_id
+        slots[#slots + 1] = "$" .. tostring(#params)
+    end
+    local ids = "(" .. table.concat(slots, ", ") .. ")"
+    -- SQLite numbers $n by first appearance; these follow the ids in the statement.
+    for _, value in ipairs({ types.record_ref(""), true, #types.REF_PREFIX.activity + 1, types.now() }) do params[#params + 1] = value end
+    local function slot(from_last: number): string return "$" .. tostring(#params - from_last) end
+    local anchors: { string } = {
+        "SELECT record_id AS owner_id, record_id FROM kickside_crm_record_locator WHERE crm_id = $1 AND record_id IN " .. ids,
+    }
+    for _, name in ipairs(type(tables) == "table" and tables :: { string } or {}) do
+        anchors[#anchors + 1] = "SELECT source_id, target_id FROM " .. name
+            .. " WHERE crm_id = $1 AND target_kind = 'record' AND source_id IN " .. ids
+        anchors[#anchors + 1] = "SELECT target_id, source_id FROM " .. name
+            .. " WHERE crm_id = $1 AND target_kind = 'record' AND target_id IN " .. ids
+    end
+    local rows, query_err = db:query("WITH anchor (owner_id, record_id) AS (" .. table.concat(anchors, " UNION ") .. [[)
+        SELECT owner_id, MAX(occurred_at) AS occurred_at FROM (
+            SELECT anchor.owner_id, activity.occurred_at FROM anchor
+                JOIN kickside_crm_activity activity ON activity.crm_id = $1 AND activity.record_id = anchor.record_id
+            UNION ALL
+            SELECT anchor.owner_id, activity.occurred_at FROM anchor
+                JOIN kickside_crm_activity activity ON activity.crm_id = $1 AND activity.participant_record_id = anchor.record_id
+            UNION ALL
+            SELECT locator.record_id, activity.occurred_at FROM kickside_crm_record_locator locator
+                JOIN kickside_crm_ref ref ON ref.crm_id = $1 AND ref.to_ref = CAST(]] .. slot(3) .. [[ AS TEXT) || locator.record_id
+                    AND ref.active = ]] .. slot(2) .. [[
+
+                JOIN kickside_crm_activity activity ON activity.crm_id = $1
+                    AND activity.activity_id = SUBSTR(ref.from_ref, CAST(]] .. slot(1) .. [[ AS INTEGER))
+                WHERE locator.crm_id = $1 AND locator.record_id IN ]] .. ids .. [[
+
+        ) AS touched WHERE occurred_at <= ]] .. slot(0) .. [[ GROUP BY owner_id]], params)
+    if query_err then return nil, query_err end
+    local out: { [string]: string } = {}
+    for _, row in ipairs(type(rows) == "table" and rows :: { UnknownMap } or {}) do
+        out[tostring(row.owner_id)] = tostring(row.occurred_at)
+    end
+    return out, nil
+end
+
 function M.internal_list_records(crm_id: string, object_type: string, opts: unknown): (RecordPage?, error?)
     local db, err = open_db()
     if not db then return nil, err end
@@ -131,6 +184,11 @@ function M.internal_list_records(crm_id: string, object_type: string, opts: unkn
         local groups, related_err = storage.related_many(db, current, ids)
         if related_err then db:release(); return nil, related_err end
         attach_associations(rows, type(groups) == "table" and groups :: UnknownMap or {})
+        if type(opts) == "table" and (opts :: UnknownMap).last_activity == true then
+            local touched, touched_err = last_activity(db, current, crm_id, ids)
+            if not touched then db:release(); return nil, touched_err end
+            for _, record in ipairs(rows) do record.last_activity_at = touched[tostring(record.record_id)] end
+        end
     end
     db:release()
     if result == nil then return nil, list_err end
@@ -582,6 +640,7 @@ function M.internal_query(crm_id: string, raw_req: unknown): (unknown?, error?, 
             search = req.search,
             limit = req.limit,
             offset = req.offset,
+            last_activity = req.last_activity,
         })
     end
     if kind == "count" then return M.internal_count_records(crm_id, trim(req.object_type)) end
