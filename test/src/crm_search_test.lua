@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- A search names a record. The record whose name was typed leads the answer, the
 -- same name written with other spacing is found, and a record found only through
 -- another field comes last and says which field it was.
