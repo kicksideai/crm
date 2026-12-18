@@ -1,6 +1,6 @@
 import { api as u } from "@wippy-fe/proxy";
 const R = "r~";
-function U(t) {
+function O(t) {
   const r = new TextEncoder().encode(t);
   let e = "";
   for (const n of r) e += String.fromCharCode(n);
@@ -16,21 +16,21 @@ function Y(t) {
     return;
   }
 }
-function B(t, r) {
-  return `${t}/${R}${U(r)}`;
+function G(t, r) {
+  return `${t}/${R}${O(r)}`;
 }
-function G(t) {
+function K(t) {
   if (t.length !== 2 || !t[1]?.startsWith(R)) return;
   const r = t[1].slice(R.length), e = Y(r);
-  return e !== void 0 && U(e) === r ? e : void 0;
+  return e !== void 0 && O(e) === r ? e : void 0;
 }
-function St(t) {
+function kt(t) {
   if (t.length < 2) return { kind: "none" };
   if (t.length > 2) return { kind: "unresolvable", segment: t.slice(1).join("/") };
   const r = t[1] ?? "";
   if (r === "") return { kind: "none" };
   if (r.startsWith(R)) {
-    const e = G(t);
+    const e = K(t);
     return e === void 0 ? { kind: "unresolvable", segment: r } : { kind: "record", recordId: e };
   }
   try {
@@ -40,13 +40,13 @@ function St(t) {
     return { kind: "unresolvable", segment: r };
   }
 }
-function M(t) {
+function I(t) {
   return t.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
-function It(t) {
+function Mt(t) {
   return l(t.type);
 }
-function Mt(t, r) {
+function It(t, r) {
   const e = (n) => n.sort_order ?? Number.POSITIVE_INFINITY;
   return t.filter((n) => n.object_type === r).sort((n, o) => e(n) === e(o) ? 0 : e(n) - e(o));
 }
@@ -66,7 +66,7 @@ function vt(t) {
   const r = t.config?.target;
   if (r && ["record", "component", "principal"].includes(r.kind)) return r;
 }
-function K(t) {
+function W(t) {
   return t.find((r) => b(r).role === "title" && N(r) !== "hidden");
 }
 function Ft(t) {
@@ -75,20 +75,20 @@ function Ft(t) {
 function $t(t, r) {
   return t.find((e) => e.object_type === r.type || !!r.collection && e.collection_id === r.collection);
 }
-function Tt(t) {
+function Lt(t) {
   return (t?.stages || []).map((r, e) => typeof r == "string" ? { stage_id: r, label: r, order: (e + 1) * 10 } : { ...r, label: r.label || r.stage_id });
 }
 function p(t) {
   return typeof t == "object" && t !== null && !Array.isArray(t);
 }
-function Ut(t, r) {
+function Ot(t, r) {
   return !(r?.data_type === "relation" || t == null || typeof t != "object" || Array.isArray(t) && t.every((e) => e === null || typeof e != "object"));
 }
 function w(t) {
   if (t == null || t === "") return "—";
   if (typeof t == "boolean") return t ? "Yes" : "No";
   if (Array.isArray(t)) {
-    const r = t.map((e) => p(e) ? W(e).map((n) => n.text).join(" ") : w(e)).filter((e) => e && e !== "—");
+    const r = t.map((e) => p(e) ? Z(e).map((n) => n.text).join(" ") : w(e)).filter((e) => e && e !== "—");
     return r.length ? r.join(", ") : "—";
   }
   if (p(t)) {
@@ -97,7 +97,7 @@ function w(t) {
   }
   return String(t);
 }
-function W(t) {
+function Z(t) {
   const r = [], e = (n, o, s) => {
     if (p(n))
       for (const [i, a] of Object.entries(n)) {
@@ -111,7 +111,7 @@ function W(t) {
   };
   return e(t, "", 0), r;
 }
-function Z(t, r) {
+function Q(t, r) {
   if (t == null || t === "") return "—";
   if (Array.isArray(t)) return t.map((e) => p(e) ? w(e) : String(e)).join(", ");
   if (typeof t == "boolean") return t ? "Yes" : "No";
@@ -135,60 +135,60 @@ function Z(t, r) {
     if (!Number.isNaN(e.getTime()))
       return r.data_type === "date" ? new Intl.DateTimeFormat(void 0, { year: "numeric", month: "short", day: "numeric" }).format(e) : new Intl.DateTimeFormat(void 0, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(e);
   }
-  return typeof t == "object" ? "" : typeof t == "string" && r?.data_type === "select" ? Q(t) : typeof t == "string" && r?.data_type === "text" ? X(t) : String(t);
+  return typeof t == "object" ? "" : typeof t == "string" && r?.data_type === "select" ? x(t) : typeof t == "string" && r?.data_type === "text" ? X(t) : String(t);
 }
-function xt(t) {
+function Tt(t) {
   return String(t || "?").trim().split(/\s+/).slice(0, 2).map((r) => r[0] || "").join("").toUpperCase() || "?";
 }
 function l(t) {
   return t.replace(/[_-]+/g, " ").replace(/\b\w/g, (r) => r.toUpperCase());
 }
-const x = /^[A-Za-z][A-Za-z0-9_]*$/, O = (t) => t === t.toUpperCase() || t === t.toLowerCase();
-function Q(t) {
+const T = /^[A-Za-z][A-Za-z0-9_]*$/, U = (t) => t === t.toUpperCase() || t === t.toLowerCase();
+function x(t) {
   const r = String(t ?? "").trim();
-  return x.test(r) && O(r) ? l(r.toLowerCase()) : r;
+  return T.test(r) && U(r) ? l(r.toLowerCase()) : r;
 }
 const H = 5;
 function X(t) {
-  return x.test(t) ? t.includes("_") ? O(t) ? l(t.toLowerCase()) : t : t.length >= H && t === t.toUpperCase() && !/\d/.test(t) ? l(t.toLowerCase()) : t : t;
+  return T.test(t) ? t.includes("_") ? U(t) ? l(t.toLowerCase()) : t : t.length >= H && t === t.toUpperCase() && !/\d/.test(t) ? l(t.toLowerCase()) : t : t;
 }
 const J = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, tt = /^[0-9A-HJKMNP-TV-Z]{26}$/i, rt = /(^\d+$)|:/;
 function et(t) {
   const r = String(t ?? ""), e = r.indexOf(":");
   return e > 0 ? { type: r.slice(0, e), slug: r.slice(e + 1) } : { type: "", slug: r };
 }
-function k(t) {
+function S(t) {
   const { type: r, slug: e } = et(t);
   return J.test(e) || tt.test(e) || rt.test(e) ? r ? l(r) : e : l(e);
 }
 function nt(t) {
   return typeof t == "string" && /^[a-z][a-z0-9_]*:[^\s]/i.test(t) && !t.includes(" ");
 }
-function Ot(t) {
-  return t == null ? "" : nt(t) ? k(t) : String(t);
+function Ut(t) {
+  return t == null ? "" : nt(t) ? S(t) : String(t);
 }
 function ot(t, r = []) {
-  const e = K(r), n = e ? t.values?.[e.attr] : void 0;
-  return n != null && String(n).trim() !== "" ? Z(n, e) : k(t.record_id);
+  const e = W(r), n = e ? t.values?.[e.attr] : void 0;
+  return n != null && String(n).trim() !== "" ? Q(n, e) : S(t.record_id);
 }
-function Lt(t, r, e = {}, n = []) {
+function xt(t, r, e = {}, n = []) {
   for (const o of t) e[o.record_id] = { name: ot(o, n.filter((s) => s.object_type === (o.object_type || r))), type: o.object_type || r };
   return e;
 }
 function it(t) {
   return p(t) ? ["record", "component", "principal"].includes(String(t.kind)) && typeof t.type == "string" && typeof t.id == "string" && t.id.trim() !== "" : !1;
 }
-function L(t) {
+function P(t) {
   return t == null || t === "" ? [] : (Array.isArray(t) ? t : [t]).filter(it);
 }
 function Pt(t) {
-  return L(t).map((r) => r.id);
+  return P(t).map((r) => r.id);
 }
 function Dt(t, r, e) {
-  return L(t).map((n) => {
-    const o = n.kind === "record" ? r?.[n.id] : void 0, s = n.label || o?.name || k(n.id);
+  return P(t).map((n) => {
+    const o = n.kind === "record" ? r?.[n.id] : void 0, s = n.label || o?.name || S(n.id);
     let i, a;
-    if (n.kind === "record") i = B(n.type, n.id);
+    if (n.kind === "record") i = G(n.type, n.id);
     else if (e?.route) {
       const c = e.route.split("{id}").join(encodeURIComponent(n.id)).split("{type}").join(encodeURIComponent(n.type));
       /^https?:\/\//i.test(c) ? a = c : i = c.replace(/^\/+/, "");
@@ -196,7 +196,7 @@ function Dt(t, r, e) {
     return { ...n, label: s, route: i, href: a };
   });
 }
-function g(t) {
+function h(t) {
   return t == null || t === "" ? !1 : Array.isArray(t) ? t.length > 0 : p(t) ? Object.keys(t).length > 0 : !0;
 }
 const st = {
@@ -230,27 +230,27 @@ function j(t) {
 function qt(t, r, e = []) {
   const n = /* @__PURE__ */ new Map();
   for (const o of t) {
-    if (j(o) || e.includes(o.attr) || !g(r[o.attr])) continue;
+    if (j(o) || e.includes(o.attr) || !h(r[o.attr])) continue;
     const s = ct(o), i = n.get(s);
     i ? i.push(o) : n.set(s, [o]);
   }
   return [...n].map(([o, s]) => ({ key: o, label: ut(o), fields: s }));
 }
 function Vt(t, r, e) {
-  const n = [...r, ...t.filter((o) => !g(e[o.attr]))].filter((o) => !j(o));
+  const n = [...r, ...t.filter((o) => !h(e[o.attr]))].filter((o) => !j(o));
   return [
-    ...n.filter((o) => g(e[o.attr])),
-    ...n.filter((o) => !g(e[o.attr]))
+    ...n.filter((o) => h(e[o.attr])),
+    ...n.filter((o) => !h(e[o.attr]))
   ];
 }
 function zt(t, r) {
-  const e = t.filter((n) => N(n) !== "hidden" && g(r[n.attr]));
+  const e = t.filter((n) => N(n) !== "hidden" && h(r[n.attr]));
   return {
     relation: e.find(j),
     status: e.find((n) => n.data_type === "select")
   };
 }
-function Yt(t) {
+function Bt(t) {
   const r = [], e = [], n = [];
   for (const o of t) {
     const s = N(o);
@@ -258,7 +258,7 @@ function Yt(t) {
   }
   return { reading: r, system: e, hidden: n };
 }
-function Bt(t) {
+function Yt(t) {
   if (!t) return "";
   const r = new Date(t);
   if (Number.isNaN(r.getTime())) return t;
@@ -279,7 +279,14 @@ function ft(t) {
 function Gt(t) {
   return `${t}:${crypto.randomUUID()}`;
 }
-function Kt(t, r, e = 36) {
+function Kt(t, r, e) {
+  const n = r.toLowerCase().split(/\s+/).filter(Boolean), o = (i) => n.some((a) => {
+    for (let c = i.indexOf(a); c >= 0; c = i.indexOf(a, c + 1)) if (c === 0 || !/[\p{L}\p{N}]/u.test(i[c - 1])) return !0;
+    return !1;
+  }), s = new Map((e?.config?.choices || []).filter(p).map((i) => [String(i.value ?? ""), String(i.label ?? "")]));
+  return (Array.isArray(t) ? t : []).map(String).filter((i) => o(i.toLowerCase()) || o((s.get(i) || "").toLowerCase())).map((i) => s.get(i) || x(i));
+}
+function Wt(t, r, e = 36) {
   const n = String(t ?? "").replace(/\s+/g, " ").trim(), o = n.toLowerCase();
   for (const s of r.toLowerCase().split(/\s+/))
     if (s)
@@ -290,7 +297,7 @@ function Kt(t, r, e = 36) {
       }
   return n.length > e * 2 ? `${n.slice(0, e * 2)}…` : n;
 }
-const h = {
+const g = {
   eq: { label: "is", arity: "one" },
   neq: { label: "is not", arity: "one" },
   contains: { label: "contains", arity: "one" },
@@ -334,30 +341,30 @@ function pt(t) {
 function yt(t) {
   return pt(t)[0];
 }
-function P(t, r) {
+function D(t, r) {
   return t.find((e) => e.attr === r);
 }
 let $ = 0;
-function D() {
+function q() {
   return $ += 1, `fc_${$}_${Math.random().toString(36).slice(2, 8)}`;
 }
 function v(t, r) {
-  return h[r].arity === "list" ? [] : t === "boolean" ? !0 : "";
+  return g[r].arity === "list" ? [] : t === "boolean" ? !0 : "";
 }
-function Wt(t) {
+function Zt(t) {
   const r = yt(t.data_type);
-  return { id: D(), attr: t.attr, op: r, value: v(t.data_type, r) };
+  return { id: q(), attr: t.attr, op: r, value: v(t.data_type, r) };
 }
-function Zt(t, r, e) {
+function Qt(t, r, e) {
   const n = e?.data_type || "text";
   return { ...t, op: r, value: v(n, r), value2: void 0 };
 }
-function S(t) {
+function k(t) {
   return t == null ? !1 : typeof t == "string" ? t.trim() !== "" : Array.isArray(t) ? t.length > 0 : !0;
 }
 function mt(t) {
-  const r = h[t.op]?.arity;
-  return !t.attr || !r ? !1 : r === "none" ? !0 : r === "list" ? Array.isArray(t.value) && t.value.length > 0 : r === "two" ? S(t.value) && S(t.value2) : S(t.value);
+  const r = g[t.op]?.arity;
+  return !t.attr || !r ? !1 : r === "none" ? !0 : r === "list" ? Array.isArray(t.value) && t.value.length > 0 : r === "two" ? k(t.value) && k(t.value2) : k(t.value);
 }
 function d(t, r) {
   if (t == null) return "";
@@ -370,11 +377,11 @@ function d(t, r) {
 function wt(t) {
   return t === null || ["string", "number", "boolean"].includes(typeof t);
 }
-function Qt(t, r) {
+function Ht(t, r) {
   const e = [];
   for (const n of t) {
     if (!mt(n)) continue;
-    const o = P(r, n.attr)?.data_type || "text", s = h[n.op].arity;
+    const o = D(r, n.attr)?.data_type || "text", s = g[n.op].arity;
     if (s === "none") {
       e.push({ attr: n.attr, op: n.op, value: null });
       continue;
@@ -392,20 +399,20 @@ function Qt(t, r) {
   }
   return e;
 }
-function ht(t) {
+function gt(t) {
   return t.flatMap(({ attr: r, op: e, value: n }) => e === "any_of" ? [{ attr: r, op: "in_list", value: n }] : e === "is_empty" ? [{ attr: r, op: "is_null", value: !0 }] : e === "is_set" ? [{ attr: r, op: "is_null", value: !1 }] : e === "before" ? [{ attr: r, op: "lt", value: n }] : e === "after" ? [{ attr: r, op: "gt", value: n }] : e === "between" && Array.isArray(n) ? [{ attr: r, op: "gte", value: n[0] }, { attr: r, op: "lte", value: n[1] }] : [{ attr: r, op: e, value: n }]);
 }
-function gt(t) {
+function ht(t) {
   return t.op === "in_list" ? { ...t, op: "any_of" } : t.op === "is_null" ? { ...t, op: t.value === !1 ? "is_set" : "is_empty", value: null } : t;
 }
-function Ht(t, r) {
+function Xt(t, r) {
   if (!Array.isArray(t)) return [];
   const e = [];
   for (const n of t) {
     if (!n || typeof n.attr != "string" || typeof n.op != "string") throw new Error("Invalid saved-view filter");
-    const o = gt(n), s = o.op;
-    if (!h[s]) throw new Error("Unknown saved-view filter operator: " + o.op);
-    const i = P(r, o.attr)?.data_type || "text", a = h[s].arity, c = { id: D(), attr: o.attr, op: s, value: v(i, s) };
+    const o = ht(n), s = o.op;
+    if (!g[s]) throw new Error("Unknown saved-view filter operator: " + o.op);
+    const i = D(r, o.attr)?.data_type || "text", a = g[s].arity, c = { id: q(), attr: o.attr, op: s, value: v(i, s) };
     if (a === "two" && Array.isArray(o.value))
       c.value = d(o.value[0], i), c.value2 = d(o.value[1], i);
     else if (a === "list") {
@@ -420,16 +427,16 @@ function Ht(t, r) {
 function bt(t, r) {
   const e = t.toLowerCase();
   return dt(r).find(
-    (n) => n.attr.toLowerCase() === e || M(n.label || "") === e || (n.label || "").toLowerCase() === e || l(n.attr).toLowerCase() === e
+    (n) => n.attr.toLowerCase() === e || I(n.label || "") === e || (n.label || "").toLowerCase() === e || l(n.attr).toLowerCase() === e
   );
 }
 const _t = ["text", "email", "phone", "url"];
 function Ct(t, r) {
   if (_t.includes(t.data_type)) return { attr: t.attr, op: "contains", value: r };
-  const e = (t.config?.choices || []).find((n) => typeof n == "string" && (n.toLowerCase() === r.toLowerCase() || M(n) === M(r)));
+  const e = (t.config?.choices || []).find((n) => typeof n == "string" && (n.toLowerCase() === r.toLowerCase() || I(n) === I(r)));
   return { attr: t.attr, op: "eq", value: e ?? d(r, t.data_type) };
 }
-function Xt(t, r) {
+function Jt(t, r) {
   const e = [], n = [];
   for (const o of String(t || "").split(/\s+/)) {
     if (!o) continue;
@@ -439,10 +446,10 @@ function Xt(t, r) {
   return { filters: e, text: n.join(" ") };
 }
 function A(t, r) {
-  return t == null || t === "" ? "" : typeof t == "boolean" ? t ? "Yes" : "No" : r?.data_type === "relation" ? k(String(t)) : String(t);
+  return t == null || t === "" ? "" : typeof t == "boolean" ? t ? "Yes" : "No" : r?.data_type === "relation" ? S(String(t)) : String(t);
 }
-function Jt(t, r) {
-  const e = h[t.op], n = r?.label || l(t.attr);
+function tr(t, r) {
+  const e = g[t.op], n = r?.label || l(t.attr);
   return e ? e.arity === "none" ? { field: n, op: e.label, value: "" } : e.arity === "two" ? { field: n, op: e.label, value: `${A(t.value, r)} – ${A(t.value2, r)}` } : e.arity === "list" ? { field: n, op: e.label, value: (Array.isArray(t.value) ? t.value : []).map((o) => A(o, r)).join(", ") } : { field: n, op: e.label, value: A(t.value, r) } : { field: n, op: t.op, value: "" };
 }
 function f(t, r) {
@@ -453,13 +460,13 @@ function f(t, r) {
   }
   return r;
 }
-class I extends Error {
+class M extends Error {
   candidates;
   constructor(r) {
     super("Multiple CRM workspaces are available."), this.name = "CrmWorkspaceChoice", this.candidates = r;
   }
 }
-function T(t) {
+function L(t) {
   const r = t;
   if (r?.code !== "multiple_crm_components" || !Array.isArray(r.candidates)) return null;
   const e = [];
@@ -495,10 +502,10 @@ function E(t) {
 function Nt(t) {
   return E(t) && t.success === !0 && typeof t.crm_id == "string" && typeof t.workspace_label == "string" && !!t.workspace_label.trim() && typeof t.can_write == "boolean" && Array.isArray(t.objects) && Array.isArray(t.attributes) && Array.isArray(t.pipelines) && Array.isArray(t.views);
 }
-function tr(t) {
+function rr(t) {
   return "provisioned" in t && t.provisioned === !1;
 }
-async function rr(t = "") {
+async function er(t = "") {
   try {
     const r = t ? `/api/v1/workspace/crm/${encodeURIComponent(t)}` : "/api/v1/workspace/crm", { data: e } = await u.get(r);
     if (!E(e)) throw new Error("CRM returned an invalid bootstrap response.");
@@ -507,15 +514,15 @@ async function rr(t = "") {
       return { success: !0, provisioned: !1, can_create: e.can_create };
     }
     if (e.success === !1) {
-      const n = T(e);
-      throw n ? new I(n) : new Error(typeof e.error == "string" ? e.error : "CRM could not be opened.");
+      const n = L(e);
+      throw n ? new M(n) : new Error(typeof e.error == "string" ? e.error : "CRM could not be opened.");
     }
     if (!Nt(e)) throw new Error("CRM returned an invalid bootstrap response.");
     return e;
   } catch (r) {
-    if (r instanceof I) throw r;
-    const e = E(r) && E(r.response) ? r.response.data : void 0, n = T(e);
-    throw n ? new I(n) : new Error(f(r, "CRM could not be opened."));
+    if (r instanceof M) throw r;
+    const e = E(r) && E(r.response) ? r.response.data : void 0, n = L(e);
+    throw n ? new M(n) : new Error(f(r, "CRM could not be opened."));
   }
 }
 async function y(t, r) {
@@ -526,28 +533,28 @@ async function y(t, r) {
     throw new Error(f(e, "CRM query failed."));
   }
 }
-async function er(t) {
+async function nr(t) {
   await y(t, { kind: "current" });
 }
-async function nr(t, r, e = {}) {
-  const n = { kind: "records", object_type: r, filters: ht(e.filters ?? []) };
+async function or(t, r, e = {}) {
+  const n = { kind: "records", object_type: r, filters: gt(e.filters ?? []) };
   return e.sort && (n.sort = e.sort), e.search && e.search.trim() && (n.search = e.search.trim()), e.lastActivity && (n.last_activity = !0), typeof e.limit == "number" && (n.limit = e.limit), typeof e.offset == "number" && (n.offset = e.offset), Et(await y(t, n));
 }
-async function or(t, r) {
+async function ir(t, r) {
   const e = await y(t, { kind: "count", object_type: r }), n = typeof e == "number" ? e : Number(e);
   return Number.isFinite(n) ? n : 0;
 }
-async function ir(t, r) {
+async function sr(t, r) {
   if (!r.length) return [];
   const e = await y(t, { kind: "records_by_ids", ids: r });
   if (!Array.isArray(e)) throw new Error("CRM returned an invalid record collection.");
   return e.map(F);
 }
-async function sr(t, r) {
+async function ar(t, r) {
   const e = await y(t, { kind: "record", record_id: r });
   return e === null ? null : F(e);
 }
-async function ar(t, r) {
+async function cr(t, r) {
   try {
     const { data: e } = await u.get(`/api/v1/workspace/crm/${encodeURIComponent(t)}/panels/${encodeURIComponent(r)}`), n = e;
     if (n?.success !== !0 || !Array.isArray(n.panels)) throw new Error(typeof n?.error == "string" ? n.error : "CRM record panels could not load.");
@@ -563,20 +570,20 @@ async function ar(t, r) {
     throw new Error(f(e, "CRM record panels could not load."));
   }
 }
-async function cr(t, r, e = {}) {
+async function ur(t, r, e = {}) {
   const n = { kind: "board", collection_id: r };
   typeof e.limit == "number" && (n.limit = e.limit), typeof e.offset == "number" && (n.offset = e.offset);
   const o = await y(t, n);
   if (typeof o != "object" || o === null || Array.isArray(o)) throw new Error("CRM returned an invalid board.");
   return o;
 }
-function ur(t, r, e = 100) {
+function fr(t, r, e = 100) {
   return y(t, { kind: "timeline", ...r ? { record_id: r } : {}, limit: e });
 }
-async function fr(t, r = {}) {
+async function lr(t, r = {}) {
   return Rt(await y(t, { kind: "merge_reviews", ...r }));
 }
-async function lr(t, r) {
+async function dr(t, r) {
   try {
     const { data: e } = await u.post(`/api/v1/workspace/crm/${encodeURIComponent(t)}/apply`, { commands: r });
     if (e?.success !== !0) throw new Error(e?.error || "CRM write failed.");
@@ -584,7 +591,7 @@ async function lr(t, r) {
     throw new Error(f(e, "CRM write failed."));
   }
 }
-async function dr(t) {
+async function pr(t) {
   try {
     const { data: r } = await u.delete(`/api/v1/workspace/crm/${encodeURIComponent(t)}`);
     if (r?.success !== !0) throw new Error(r?.error || "The CRM could not be deleted.");
@@ -592,7 +599,7 @@ async function dr(t) {
     throw new Error(f(r, "The CRM could not be deleted."));
   }
 }
-function q(t) {
+function V(t) {
   const r = t, e = r?.declaration;
   if (r?.success !== !0) throw new Error(r?.error || "CRM schema request failed.");
   if (typeof r.revision != "string" && typeof r.revision != "number" || !e || !Array.isArray(e.objects) || !Array.isArray(e.attributes) || !Array.isArray(e.pipelines) || !Array.isArray(e.views))
@@ -600,26 +607,26 @@ function q(t) {
   const n = Array.isArray(r.attachment_providers) ? r.attachment_providers.filter((o) => typeof o == "string") : [];
   return { revision: String(r.revision), declaration: e, attachmentProviders: n };
 }
-async function pr(t) {
+async function yr(t) {
   try {
     const { data: r } = await u.get(`/api/v1/workspace/crm/${encodeURIComponent(t)}/schema`);
-    return q(r);
+    return V(r);
   } catch (r) {
     throw new Error(f(r, "CRM schema could not load."));
   }
 }
-async function yr(t, r, e) {
+async function mr(t, r, e) {
   try {
     const { data: n } = await u.post(`/api/v1/workspace/crm/${encodeURIComponent(t)}/schema`, { expected_revision: r, declaration: e });
-    return q(n);
+    return V(n);
   } catch (n) {
     throw new Error(f(n, "CRM schema could not be saved."));
   }
 }
-const V = "crm", z = "list_views";
-async function mr() {
+const z = "crm", B = "list_views";
+async function wr() {
   try {
-    const { data: t } = await u.get(`/api/v1/profile?namespace=${V}&key=${z}`);
+    const { data: t } = await u.get(`/api/v1/profile?namespace=${z}&key=${B}`);
     if (t?.success !== !0) throw new Error("CRM list-view preferences could not load.");
     if (t.value === null) return {};
     if (typeof t.value != "object" || Array.isArray(t.value)) throw new Error("CRM returned invalid list-view preferences.");
@@ -628,9 +635,9 @@ async function mr() {
     throw new Error(f(t, "CRM list-view preferences could not load."));
   }
 }
-async function wr(t) {
+async function gr(t) {
   try {
-    const { data: r } = await u.put("/api/v1/profile", { namespace: V, key: z, value: t });
+    const { data: r } = await u.put("/api/v1/profile", { namespace: z, key: B, value: t });
     if (r?.success !== !0) throw new Error(r?.error || "CRM list-view preferences could not save.");
   } catch (r) {
     throw new Error(f(r, "CRM list-view preferences could not save."));
@@ -646,7 +653,7 @@ async function hr(t, r, e) {
     throw new Error(f(n, "Configuration import failed."));
   }
 }
-async function gr(t) {
+async function br(t) {
   try {
     const { data: r } = await u.get(`/api/v1/workspace/crm/${encodeURIComponent(t)}/config/export`);
     if (r?.success !== !0) throw new Error(r?.error || "Configuration export failed.");
@@ -656,7 +663,7 @@ async function gr(t) {
     throw new Error(f(r, "Configuration export failed."));
   }
 }
-async function br() {
+async function _r() {
   try {
     const { data: t } = await u.get("/api/v1/settings?namespace=kickside.crm");
     if (t?.success !== !0 || !Array.isArray(t.settings)) throw new Error("CRM returned invalid settings.");
@@ -666,7 +673,7 @@ async function br() {
     throw new Error(f(t, "CRM settings could not load."));
   }
 }
-async function _r(t, r) {
+async function Cr(t, r) {
   try {
     const { data: e } = await u.put("/api/v1/settings", { namespace: "kickside.crm", key: t, value: r });
     if (e?.success !== !0) throw new Error(e?.error || "Setting could not be saved.");
@@ -675,74 +682,75 @@ async function _r(t, r) {
   }
 }
 export {
-  Ot as $,
+  Yt as $,
   jt as A,
   Ft as B,
-  Qt as C,
+  Ht as C,
   $t as D,
-  It as E,
-  B as F,
-  xt as G,
+  Mt as E,
+  G as F,
+  Tt as G,
   ft as H,
   Kt as I,
-  nr as J,
-  ur as K,
-  cr as L,
-  ir as M,
-  Gt as N,
-  h as O,
-  lr as P,
-  Ht as Q,
-  mr as R,
-  Lt as S,
-  Pt as T,
-  wr as U,
-  Xt as V,
-  p as W,
-  Yt as X,
-  qt as Y,
-  Vt as Z,
-  Bt as _,
-  fr as a,
-  zt as a0,
-  g as a1,
-  sr as a2,
+  Wt as J,
+  or as K,
+  fr as L,
+  ur as M,
+  sr as N,
+  g as O,
+  Gt as P,
+  dr as Q,
+  Xt as R,
+  wr as S,
+  xt as T,
+  Pt as U,
+  gr as V,
+  Jt as W,
+  p as X,
+  Bt as Y,
+  qt as Z,
+  Vt as _,
+  lr as a,
+  Ut as a0,
+  zt as a1,
+  h as a2,
   ar as a3,
-  St as a4,
-  tr as a5,
-  I as a6,
-  er as a7,
-  pr as a8,
-  br as a9,
+  cr as a4,
+  kt as a5,
+  rr as a6,
+  M as a7,
+  nr as a8,
+  yr as a9,
   _r as aa,
-  dr as ab,
-  hr as ac,
-  gr as ad,
-  yr as ae,
-  rr as b,
-  or as c,
+  Cr as ab,
+  pr as ac,
+  hr as ad,
+  br as ae,
+  mr as af,
+  er as b,
+  ir as c,
   N as d,
-  M as e,
+  I as e,
   b as f,
   ot as g,
   l as h,
   dt as i,
   mt as j,
   vt as k,
-  P as l,
+  D as l,
   f as m,
   pt as n,
-  Mt as o,
-  Jt as p,
-  Wt as q,
-  L as r,
-  Tt as s,
-  K as t,
+  It as o,
+  tr as p,
+  Zt as q,
+  P as r,
+  Lt as s,
+  W as t,
   Dt as u,
-  Z as v,
-  Zt as w,
-  Ut as x,
-  W as y,
-  Q as z
+  Q as v,
+  Qt as w,
+  Ot as x,
+  Z as y,
+  x as z
 };
-//# sourceMappingURL=crm-api-C0KE2rw8.js.map
+//# sourceMappingURL=crm-api-B9AQTeRo.js.map

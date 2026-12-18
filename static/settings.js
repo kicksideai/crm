@@ -8,7 +8,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...n(() => import("./settings-mount-B7kq1FMk.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM settings. Reload the page to try again.", timeout: 3e4 })
+      ...n(() => import("./settings-mount-DxHapfAC.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM settings. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

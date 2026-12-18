@@ -1,6 +1,6 @@
-import { defineComponent as K, ref as m, computed as O, watch as N, onBeforeUnmount as P, openBlock as u, createElementBlock as n, createElementVNode as y, normalizeClass as x, toDisplayString as h, unref as p, createBlock as H, createVNode as V, createCommentVNode as S, createTextVNode as j, Fragment as Q, renderList as W, withModifiers as X } from "vue";
+import { defineComponent as O, ref as m, computed as P, watch as N, onBeforeUnmount as H, openBlock as u, createElementBlock as n, createElementVNode as y, normalizeClass as x, toDisplayString as h, unref as p, createBlock as J, createVNode as V, createCommentVNode as S, createTextVNode as j, Fragment as Q, renderList as W, withModifiers as X } from "vue";
 import { Icon as k } from "@iconify/vue";
-import { o as Y, G as D, g as Z, B as ee, v as ae, a2 as te, m as E, J as le, b as oe } from "./crm-api-C0KE2rw8.js";
+import { o as Y, G as D, g as Z, B as ee, v as ae, a3 as te, m as E, K as le, b as oe } from "./crm-api-B9AQTeRo.js";
 const re = {
   key: 0,
   class: "crm-avatar small"
@@ -13,7 +13,7 @@ const re = {
 }, ie = ["id", "aria-selected", "onMouseenter", "onMousedown"], ce = { class: "crm-avatar small" }, de = { key: 0 }, ve = {
   key: 3,
   class: "crm-picker-state"
-}, be = /* @__PURE__ */ K({
+}, be = /* @__PURE__ */ O({
   __name: "RecordPickerControl",
   props: {
     crmId: {},
@@ -27,7 +27,7 @@ const re = {
   setup(g, { emit: F }) {
     const l = g, w = F, s = m(""), i = m([]), c = m(null), o = m(-1), r = m(!1), d = m(!1), v = m("");
     let f, _ = 0;
-    const I = `crm-picker-${Math.random().toString(36).slice(2)}`, M = m(l.attributes || []), C = O(() => Y(M.value, l.objectType));
+    const I = `crm-picker-${Math.random().toString(36).slice(2)}`, M = m(l.attributes || []), C = P(() => Y(M.value, l.objectType));
     async function A() {
       if (M.value.length || !l.crmId) return;
       const e = await oe(l.crmId);
@@ -75,33 +75,33 @@ const re = {
         d.value = !1;
       }
     }
-    function L(e) {
+    function K(e) {
       s.value = e, c.value = null, f && clearTimeout(f), f = setTimeout(() => R(e), 180);
     }
     function B(e) {
       c.value = e, s.value = b(e), r.value = !1, w("update:modelValue", e.record_id), w("select", e);
     }
-    function U() {
+    function L() {
       c.value = null, s.value = "", i.value = [], r.value = !1, w("update:modelValue", void 0), w("select", null);
     }
-    function z(e) {
+    function U(e) {
       e.key === "ArrowDown" ? (e.preventDefault(), o.value = Math.min(o.value + 1, i.value.length - 1), r.value = !0) : e.key === "ArrowUp" ? (e.preventDefault(), o.value = Math.max(o.value - 1, 0)) : e.key === "Enter" && o.value >= 0 ? (e.preventDefault(), B(i.value[o.value])) : e.key === "Escape" && (r.value = !1);
     }
-    function G(e) {
+    function z(e) {
       e.currentTarget.contains(e.relatedTarget) || (r.value = !1);
     }
     return N(() => l.attributes, (e) => {
       e?.length && (M.value = e);
-    }, { immediate: !0 }), N(() => [l.crmId, l.modelValue], ([, e]) => q(String(e || "")), { immediate: !0 }), P(() => {
+    }, { immediate: !0 }), N(() => [l.crmId, l.modelValue], ([, e]) => q(String(e || "")), { immediate: !0 }), H(() => {
       f && clearTimeout(f);
     }), (e, t) => (u(), n("div", {
       class: "crm-picker",
-      onFocusout: G
+      onFocusout: z
     }, [
       y("div", {
         class: x(["crm-picker-input", { open: r.value }])
       }, [
-        c.value ? (u(), n("span", re, h(p(D)(b(c.value))), 1)) : (u(), H(p(k), {
+        c.value ? (u(), n("span", re, h(p(D)(b(c.value))), 1)) : (u(), J(p(k), {
           key: 1,
           icon: d.value ? "tabler:loader-2" : "tabler:search",
           class: x({ spin: d.value })
@@ -117,14 +117,14 @@ const re = {
           "aria-activedescendant": o.value >= 0 ? `${I}-option-${o.value}` : void 0,
           "aria-autocomplete": "list",
           onFocus: t[0] || (t[0] = (a) => R(s.value)),
-          onInput: t[1] || (t[1] = (a) => L(a.target.value)),
-          onKeydown: z
+          onInput: t[1] || (t[1] = (a) => K(a.target.value)),
+          onKeydown: U
         }, null, 40, ue),
         s.value && !g.disabled ? (u(), n("button", {
           key: 2,
           type: "button",
           "aria-label": "Clear selection",
-          onClick: U
+          onClick: L
         }, [
           V(p(k), { icon: "tabler:x" })
         ])) : S("", !0)
@@ -151,8 +151,8 @@ const re = {
           class: x({ active: T === o.value }),
           role: "option",
           "aria-selected": T === o.value,
-          onMouseenter: (J) => o.value = T,
-          onMousedown: X((J) => B(a), ["prevent"])
+          onMouseenter: (G) => o.value = T,
+          onMousedown: X((G) => B(a), ["prevent"])
         }, [
           y("span", ce, h(p(D)(b(a))), 1),
           y("span", null, [
@@ -169,4 +169,4 @@ const re = {
 export {
   be as _
 };
-//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-DAG88Yg9.js.map
+//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-gclVfqUf.js.map
