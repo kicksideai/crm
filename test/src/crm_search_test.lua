@@ -41,6 +41,10 @@ local function declaration(role: string?): UnknownMap
             { id = "company-score", object_type = "company", attr = "score", data_type = "number", config = {} },
             { id = "company-tools", object_type = "company", attr = "tools", data_type = "multi_select",
                 config = { choices = { "Go", "Golang tools", "React", "It's 100%" } } },
+            { id = "company-platforms", object_type = "company", attr = "platforms", data_type = "multi_select",
+                config = { choices = { { value = "fs_1", label = "Field Service" }, { value = "crm_2", label = "CRM" } } } },
+            { id = "company-private", object_type = "company", attr = "private", data_type = "multi_select",
+                config = { searchable = false, choices = { "Hidden" } } },
             title("deal-name", "deal", role),
             { id = "deal-company", object_type = "deal", attr = "company", data_type = "relation",
                 config = { cardinality = "one", target = { kind = "record", object_type = "company" } } },
@@ -256,6 +260,73 @@ local function define_tests()
         end)
     end)
 
+    test.describe("CRM search over choices", function()
+        local function stacked(): string
+            local crm_id = apply("title")
+            seed(crm_id, "company", {
+                { name = "Zinnia Works", tools = { "Go", "React" } },
+                { name = "Alder Studio", tools = { "React" }, platforms = { "fs_1" } },
+                { name = "Reactor Parts", tools = { "Go" } },
+                { name = "Birch Foods", about = "A reactive kitchen" },
+                { name = "Cedar Mills", tools = { "Golang tools" }, private = { "Hidden" } },
+                { name = "Dune Optics", tools = { "It's 100%" }, platforms = { "fs_1", "crm_2" } },
+            })
+            return crm_id
+        end
+        local function matched(page: Page, index: number): string
+            return table.concat(page.rows[index].matched_in or {}, ",")
+        end
+
+        test.it("finds a record by a word of an option, after the names, and says where", function()
+            local crm_id = stacked()
+            for _, typed in ipairs({ "React", "react", "REACT" }) do
+                local page = list(crm_id, "company", { search = typed })
+                test.eq(names(page), "Reactor Parts | Alder Studio | Birch Foods | Zinnia Works")
+                test.eq(page.total, 4)
+                test.is_nil(page.rows[1].matched_in)
+                test.eq(matched(page, 2), "tools")
+                test.eq(matched(page, 3), "about")
+                test.eq(matched(page, 4), "tools")
+            end
+        end)
+
+        test.it("finds an option by its label and by its stored value", function()
+            local crm_id = stacked()
+            for _, typed in ipairs({ "field service", "Service", "fs_1" }) do
+                local page = list(crm_id, "company", { search = typed })
+                test.eq(names(page), "Alder Studio | Dune Optics")
+                test.eq(matched(page, 1), "platforms")
+            end
+        end)
+
+        test.it("joins an option with the other typed words", function()
+            local crm_id = stacked()
+            test.eq(names(list(crm_id, "company", { search = "alder react" })), "Alder Studio")
+            test.eq(names(list(crm_id, "company", { search = "react alder -" })), "Alder Studio")
+            test.eq(names(list(crm_id, "company", { search = "go react" })), "Reactor Parts | Zinnia Works")
+            test.eq(list(crm_id, "company", { search = "birch service" }).total, 0)
+        end)
+
+        test.it("keeps filters, a named sort and pages", function()
+            local crm_id = stacked()
+            test.eq(names(list(crm_id, "company", { search = "react", sort = { attr = "name", dir = "desc" } })),
+                "Zinnia Works | Reactor Parts | Birch Foods | Alder Studio")
+            test.eq(names(list(crm_id, "company", { search = "react", filters = { { attr = "tools", op = "in_list", value = { "Go" } } } })),
+                "Reactor Parts | Zinnia Works")
+            local page = list(crm_id, "company", { search = "react", limit = 2, offset = 2 })
+            test.eq(names(page), "Birch Foods | Zinnia Works")
+            test.eq(page.total, 4)
+        end)
+
+        test.it("matches whole words from their start and leaves unsearchable options out", function()
+            local crm_id = stacked()
+            test.eq(names(list(crm_id, "company", { search = "100%" })), "Dune Optics")
+            for _, typed in ipairs({ "eact", "hidden", "%" }) do
+                test.eq(list(crm_id, "company", { search = typed }).total, 0)
+            end
+        end)
+    end)
+
     test.describe("CRM last activity", function()
         test.it("is the newest past activity the record's timeline reads", function()
             local crm_id = apply("title")
@@ -277,6 +348,44 @@ local function define_tests()
             test.eq(page.rows[3].last_activity_at, "2026-04-01T10:00:00Z")
             test.eq(page.rows[4].last_activity_at, "2026-03-01T10:00:00Z")
             test.is_nil(list(crm_id, "deal", { sort = { attr = "record_id", dir = "asc" } }).rows[2].last_activity_at)
+        end)
+
+        test.it("orders a list, with the records that have none last", function()
+            local crm_id = apply("title")
+            seed(crm_id, "company", { { name = "Alder Studio" } })
+            seed(crm_id, "deal", { { name = "Quiet" }, { name = "Direct" }, { name = "Through company" }, { name = "Linked" },
+                { name = "Guest" }, { name = "Planned" } })
+            project(crm_id, {
+                { type = types.EVENTS.RELATION_LINKED, body = { record_id = "deal:3", object_type = "deal", attr = "company",
+                    occurred_at = "2026-01-01T00:00:00Z", reference = { kind = "record", type = "company", id = "company:1" } } },
+                activity("b1", "deal:2", "2026-03-01T10:00:00Z"),
+                activity("b2", "company:1", "2026-04-01T10:00:00Z", "deal:5"),
+                activity("b3", "company:1", "2026-06-01T10:00:00Z"),
+                activity("b4", "deal:2", "2026-02-01T10:00:00Z"),
+                activity("b5", "deal:6", "2999-01-01T10:00:00Z"),
+                { type = types.EVENTS.REFERENCE_LINKED, body = { from_ref = types.activity_ref("b4"), edge_type = "deal_context",
+                    to_ref = types.record_ref("deal:4"), occurred_at = "2026-03-01T10:00:00Z" } },
+            })
+            local function ordered(options: UnknownMap, dir: string): Page
+                options.sort, options.last_activity = { attr = "$last_activity", dir = dir }, true
+                return list(crm_id, "deal", options)
+            end
+            local newest = ordered({}, "desc")
+            test.eq(names(newest), "Through company | Guest | Direct | Linked | Quiet | Planned")
+            test.eq(newest.total, 6)
+            -- The order is the order of the times the rows themselves show.
+            for index = 2, 4 do
+                test.is_true((newest.rows[index - 1].last_activity_at or "") > (newest.rows[index].last_activity_at or ""))
+            end
+            test.is_nil(newest.rows[5].last_activity_at)
+            test.is_nil(newest.rows[6].last_activity_at)
+            test.eq(names(ordered({}, "asc")), "Linked | Direct | Guest | Through company | Quiet | Planned")
+            test.eq(names(ordered({ limit = 2, offset = 2 }, "desc")), "Direct | Linked")
+            test.eq(names(ordered({ filters = { { attr = "name", op = "neq", value = "Guest" } } }, "desc")),
+                "Through company | Direct | Linked | Quiet | Planned")
+            test.eq(names(ordered({ search = "direct" }, "desc")), "Direct")
+            local companies = list(crm_id, "company", { sort = { attr = "$last_activity", dir = "desc" } })
+            test.eq(names(companies), "Alder Studio")
         end)
     end)
 end
