@@ -6,7 +6,11 @@ export function apiName(value: string): string {
 }
 export function objectName(object: CrmObject): string { return humanize(object.type) }
 export function objectAttributes(attributes: CrmAttribute[], objectType: string): CrmAttribute[] {
-  return attributes.filter((item) => item.object_type === objectType).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+  // A field that declares no position follows the fields that declare one: the schema
+  // stores fields alphabetically, so reading an absent position as 0 would put every
+  // unplaced field, in that order, ahead of the ones the author arranged.
+  const position = (item: CrmAttribute) => item.sort_order ?? Number.POSITIVE_INFINITY
+  return attributes.filter((item) => item.object_type === objectType).sort((a, b) => (position(a) === position(b) ? 0 : position(a) - position(b)))
 }
 
 export function fieldUi(field: CrmAttribute): CrmFieldUi {
@@ -407,21 +411,13 @@ export function partitionFields(fields: CrmAttribute[]): { reading: CrmAttribute
   return { reading, system, hidden }
 }
 
-// The calm default column set for an object without a saved view: the record label
-// plus declared main fields, capped. Collapsed and hidden fields stay behind the
-// record detail disclosure or column picker.
-export function defaultColumns(fields: CrmAttribute[]): string[] {
-  const visible = fields.filter((field) => fieldSection(field) === 'main' && fieldUi(field).list !== false)
-  const title = titleField(visible)
-  const out = title ? [title.attr] : []
-  for (const field of visible) if (!out.includes(field.attr) && out.length < 6) out.push(field.attr)
-  return out
-}
 export function relativeTime(value?: string): string {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000)
+  // What has not happened yet is named by its date, never as "just now".
+  if (seconds < -60) return formatTimestamp(value)
   if (seconds < 60) return 'just now'
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`
@@ -439,4 +435,23 @@ export function formatTimestamp(value?: string): string {
 }
 export function recordId(objectType: string): string {
   return `${objectType}:${crypto.randomUUID()}`
+}
+
+// The words around a search match, for a record whose name does not show why it is in
+// the answer. The match is found where a word begins, as the search finds it.
+export function matchExcerpt(value: unknown, search: string, around = 36): string {
+  const line = String(value ?? '').replace(/\s+/g, ' ').trim()
+  const lower = line.toLowerCase()
+  for (const word of search.toLowerCase().split(/\s+/)) {
+    if (!word) continue
+    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
+      if (at > 0 && /[\p{L}\p{N}]/u.test(lower[at - 1])) continue
+      const from = at > around ? line.indexOf(' ', at - around) + 1 || at : 0
+      const start = from > at ? at : from
+      const end = at + word.length + around
+      const stop = end < line.length ? Math.max(line.lastIndexOf(' ', end), at + word.length) : line.length
+      return `${start > 0 ? '…' : ''}${line.slice(start, stop)}${stop < line.length ? '…' : ''}`
+    }
+  }
+  return line.length > around * 2 ? `${line.slice(0, around * 2)}…` : line
 }

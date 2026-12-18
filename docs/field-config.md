@@ -47,6 +47,31 @@ Supported scalar types are `text`, `email`, `phone`, `url`, `number`,
 `min_length`, `max_length`, `pattern`, `min`, `max`, `precision`, and
 `choices`. `config.ui` is presentation metadata and is returned unchanged.
 
+A field with no `sort_order` follows every field that declares one.
+
+### Field roles
+
+`config.ui.role` says what a field means to a record list, whatever the field is
+called: `title`, `subtitle`, `stage`, `amount`, `owner`, `created`, `next_step`, or
+`tech_stack`. A declared role always wins. Where none is declared the list reads the
+first currency field as the amount, a select whose choices are the pipeline's stages as
+the stage, a relation to a principal as the owner, and otherwise a field with the
+role's everyday name.
+
+The columns of a list are, in order of authority: the columns the person chose, the
+columns of a declared `table` view, and the default. The default for an object with a
+pipeline is the title, stage, amount, owner, age, last activity, next step, and tech
+stack, leaving out any role no field plays. The default for any other object is its
+title and its first fields in `section: main`.
+
+`$age` and `$last_activity` are columns every record has. A view may name them in
+`spec.columns`. Age is measured from the `created` field, or from the record's own
+creation where there is none.
+
+A pipeline may declare `stale_after_days` (30 when absent). A record in an open stage
+with no activity for that long is marked stale. Stages marked `terminal` or `won`, or
+named as won, lost, or closed where a pipeline marks none, are not open.
+
 ## Select vocabularies
 
 For `select` and `multi_select`, `config.choices` is a non-empty array of
@@ -106,6 +131,15 @@ SQLite and PostgreSQL implement the same logical contract. Full-text search is
 database-native, while the API first pages matching record identifiers and only
 then hydrates the selected records. The component thread remains authoritative;
 projection tables are replaceable read state.
+
+## Search order
+
+A search with no sort answers best match first: the exact name, the first words of the
+name, names that start with what was typed, then words inside the name, then records
+that match only in another searchable field. Spaces and punctuation in a name are
+ignored, so `acmerobotics` finds `Acme Robotics` and `Acme-Robotics`. A record found
+only through another field carries `matched_in`, the attributes that matched. A search
+that names a sort is answered in that sort.
 
 ## Composition
 

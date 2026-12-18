@@ -7,7 +7,7 @@ import { computed, reactive } from 'vue'
 import { Icon } from '@iconify/vue'
 import Dialog from 'primevue/dialog'
 import { apiName } from '../crm-model'
-import type { AttributeConfig, CrmAttribute, CrmObject, CrmReferenceTarget } from '../crm-types'
+import type { AttributeConfig, CrmAttribute, CrmFieldRole, CrmObject, CrmReferenceTarget } from '../crm-types'
 
 const props = defineProps<{ field?: CrmAttribute | null; objects: CrmObject[]; selected: string; attachmentProviders: string[]; busy?: boolean }>()
 const emit = defineEmits<{ close: []; save: [value: { label: string; attr: string; data_type: string; config: AttributeConfig; sort_order: number }] }>()
@@ -38,7 +38,7 @@ const initial = {
   ui_section: String(ui.section || 'main') as 'main' | 'collapsed' | 'hidden',
   ui_form: ui.form !== false,
   ui_list: ui.list !== false,
-  ui_role: String(ui.role || '') as '' | 'title' | 'subtitle',
+  ui_role: String(ui.role || '') as '' | CrmFieldRole,
   ui_span: Number(ui.span || 2) as 1 | 2 | 3 | 4,
 }
 const form = reactive({ ...initial })
@@ -147,7 +147,7 @@ function submit() {
         <div class="crm-form-section full"><strong>Presentation</strong><span>Declarative placement used by every CRM surface.</span></div>
         <label class="crm-field"><span class="crm-field-label">Detail section</span><select v-model="form.ui_section" class="crm-input"><option value="main">Main details</option><option value="collapsed">Collapsed details</option><option value="hidden">Hidden</option></select></label>
         <label class="crm-field"><span class="crm-field-label">Width</span><select v-model.number="form.ui_span" class="crm-input"><option :value="1">Quarter</option><option :value="2">Half</option><option :value="3">Three quarters</option><option :value="4">Full</option></select></label>
-        <label class="crm-field"><span class="crm-field-label">Semantic role</span><select v-model="form.ui_role" class="crm-input"><option value="">Standard field</option><option value="title">Record title</option><option value="subtitle">Record subtitle</option></select></label>
+        <label class="crm-field"><span class="crm-field-label">Semantic role</span><select v-model="form.ui_role" class="crm-input"><option value="">Standard field</option><option value="title">Record title</option><option value="subtitle">Record subtitle</option><option value="stage">Stage</option><option value="amount">Amount</option><option value="owner">Owner</option><option value="created">Created date</option><option value="next_step">Next step</option><option value="tech_stack">Tech stack</option></select></label>
         <label class="crm-field"><span class="crm-field-label">Position</span><input v-model.number="form.sort_order" class="crm-input" type="number" min="0" step="10" /></label>
         <label class="crm-check"><input v-model="form.ui_form" type="checkbox" /><span><strong>Show in forms</strong><small>Available while creating or editing a record.</small></span></label>
         <label class="crm-check"><input v-model="form.ui_list" type="checkbox" /><span><strong>Show in default lists</strong><small>Eligible for the default table columns.</small></span></label>
