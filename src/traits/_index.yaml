@@ -175,7 +175,7 @@ entries:
       type: tool
       title: List CRM Records
       llm_alias: CRMListRecords
-      llm_description: "Page and search compact record summaries (id, type, dates and name/title/status/owner values). Pass fields to select other record values; CRMGetRecord returns all values and associations. Continue with offset + limit until total is reached."
+      llm_description: "Page and search compact record summaries (id, type, dates and name/title/status/owner values). A search with no sort returns the best name match first. Pass fields to select other record values; CRMGetRecord returns all values and associations. Continue with offset + limit until total is reached."
       mcp: { required_scopes: [state.read] }
       input_schema: |
         {

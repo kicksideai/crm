@@ -14,7 +14,7 @@ entries:
     meta:
       comment: Compiles and transactionally applies per-CRM typed physical schemas.
     source: file://compiler.lua
-    modules: [hash, sql]
+    modules: [hash, json, sql]
     imports:
       consts: kickside.crm:consts
 
