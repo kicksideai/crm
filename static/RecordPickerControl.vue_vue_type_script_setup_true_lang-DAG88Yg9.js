@@ -1,6 +1,6 @@
-import { defineComponent as P, ref as m, computed as G, watch as j, onBeforeUnmount as H, openBlock as u, createElementBlock as n, createElementVNode as y, normalizeClass as S, toDisplayString as h, unref as p, createBlock as J, createVNode as V, createCommentVNode as x, createTextVNode as B, Fragment as Q, renderList as W, withModifiers as X } from "vue";
+import { defineComponent as K, ref as m, computed as O, watch as N, onBeforeUnmount as P, openBlock as u, createElementBlock as n, createElementVNode as y, normalizeClass as x, toDisplayString as h, unref as p, createBlock as H, createVNode as V, createCommentVNode as S, createTextVNode as j, Fragment as Q, renderList as W, withModifiers as X } from "vue";
 import { Icon as k } from "@iconify/vue";
-import { o as Y, x as D, e as Z, p as ee, i as ae, T as te, m as E, A as le, b as oe } from "./crm-model-B87g2fTf.js";
+import { o as Y, G as D, g as Z, B as ee, v as ae, a2 as te, m as E, J as le, b as oe } from "./crm-api-C0KE2rw8.js";
 const re = {
   key: 0,
   class: "crm-avatar small"
@@ -13,7 +13,7 @@ const re = {
 }, ie = ["id", "aria-selected", "onMouseenter", "onMousedown"], ce = { class: "crm-avatar small" }, de = { key: 0 }, ve = {
   key: 3,
   class: "crm-picker-state"
-}, be = /* @__PURE__ */ P({
+}, be = /* @__PURE__ */ K({
   __name: "RecordPickerControl",
   props: {
     crmId: {},
@@ -24,15 +24,15 @@ const re = {
     disabled: { type: Boolean }
   },
   emits: ["update:modelValue", "select"],
-  setup(g, { emit: A }) {
-    const l = g, w = A, s = m(""), i = m([]), c = m(null), o = m(-1), r = m(!1), d = m(!1), v = m("");
+  setup(g, { emit: F }) {
+    const l = g, w = F, s = m(""), i = m([]), c = m(null), o = m(-1), r = m(!1), d = m(!1), v = m("");
     let f, _ = 0;
-    const T = `crm-picker-${Math.random().toString(36).slice(2)}`, I = m(l.attributes || []), C = G(() => Y(I.value, l.objectType));
-    async function F() {
-      if (I.value.length || !l.crmId) return;
+    const I = `crm-picker-${Math.random().toString(36).slice(2)}`, M = m(l.attributes || []), C = O(() => Y(M.value, l.objectType));
+    async function A() {
+      if (M.value.length || !l.crmId) return;
       const e = await oe(l.crmId);
       if ("provisioned" in e) throw new Error("No CRM workspace has been created yet.");
-      I.value = e.attributes;
+      M.value = e.attributes;
     }
     function b(e) {
       return Z(e, C.value);
@@ -68,7 +68,7 @@ const re = {
       }
       d.value = !0, v.value = "";
       try {
-        await F(), i.value = (await le(l.crmId, l.objectType, { search: e.trim(), limit: 20 })).rows, o.value = i.value.length ? 0 : -1, r.value = !0;
+        await A(), i.value = (await le(l.crmId, l.objectType, { search: e.trim(), limit: 20 })).rows, o.value = i.value.length ? 0 : -1, r.value = !0;
       } catch (t) {
         i.value = [], v.value = E(t, "Records could not load."), r.value = !0;
       } finally {
@@ -78,33 +78,33 @@ const re = {
     function L(e) {
       s.value = e, c.value = null, f && clearTimeout(f), f = setTimeout(() => R(e), 180);
     }
-    function N(e) {
+    function B(e) {
       c.value = e, s.value = b(e), r.value = !1, w("update:modelValue", e.record_id), w("select", e);
     }
     function U() {
       c.value = null, s.value = "", i.value = [], r.value = !1, w("update:modelValue", void 0), w("select", null);
     }
     function z(e) {
-      e.key === "ArrowDown" ? (e.preventDefault(), o.value = Math.min(o.value + 1, i.value.length - 1), r.value = !0) : e.key === "ArrowUp" ? (e.preventDefault(), o.value = Math.max(o.value - 1, 0)) : e.key === "Enter" && o.value >= 0 ? (e.preventDefault(), N(i.value[o.value])) : e.key === "Escape" && (r.value = !1);
+      e.key === "ArrowDown" ? (e.preventDefault(), o.value = Math.min(o.value + 1, i.value.length - 1), r.value = !0) : e.key === "ArrowUp" ? (e.preventDefault(), o.value = Math.max(o.value - 1, 0)) : e.key === "Enter" && o.value >= 0 ? (e.preventDefault(), B(i.value[o.value])) : e.key === "Escape" && (r.value = !1);
     }
-    function K(e) {
+    function G(e) {
       e.currentTarget.contains(e.relatedTarget) || (r.value = !1);
     }
-    return j(() => l.attributes, (e) => {
-      e?.length && (I.value = e);
-    }, { immediate: !0 }), j(() => [l.crmId, l.modelValue], ([, e]) => q(String(e || "")), { immediate: !0 }), H(() => {
+    return N(() => l.attributes, (e) => {
+      e?.length && (M.value = e);
+    }, { immediate: !0 }), N(() => [l.crmId, l.modelValue], ([, e]) => q(String(e || "")), { immediate: !0 }), P(() => {
       f && clearTimeout(f);
     }), (e, t) => (u(), n("div", {
       class: "crm-picker",
-      onFocusout: K
+      onFocusout: G
     }, [
       y("div", {
-        class: S(["crm-picker-input", { open: r.value }])
+        class: x(["crm-picker-input", { open: r.value }])
       }, [
-        c.value ? (u(), n("span", re, h(p(D)(b(c.value))), 1)) : (u(), J(p(k), {
+        c.value ? (u(), n("span", re, h(p(D)(b(c.value))), 1)) : (u(), H(p(k), {
           key: 1,
           icon: d.value ? "tabler:loader-2" : "tabler:search",
-          class: S({ spin: d.value })
+          class: x({ spin: d.value })
         }, null, 8, ["icon", "class"])),
         y("input", {
           value: s.value,
@@ -113,8 +113,8 @@ const re = {
           disabled: g.disabled,
           role: "combobox",
           "aria-expanded": r.value,
-          "aria-controls": T,
-          "aria-activedescendant": o.value >= 0 ? `${T}-option-${o.value}` : void 0,
+          "aria-controls": I,
+          "aria-activedescendant": o.value >= 0 ? `${I}-option-${o.value}` : void 0,
           "aria-autocomplete": "list",
           onFocus: t[0] || (t[0] = (a) => R(s.value)),
           onInput: t[1] || (t[1] = (a) => L(a.target.value)),
@@ -127,11 +127,11 @@ const re = {
           onClick: U
         }, [
           V(p(k), { icon: "tabler:x" })
-        ])) : x("", !0)
+        ])) : S("", !0)
       ], 2),
       r.value ? (u(), n("div", {
         key: 0,
-        id: T,
+        id: I,
         class: "crm-picker-menu",
         role: "listbox"
       }, [
@@ -140,33 +140,33 @@ const re = {
             icon: "tabler:loader-2",
             class: "spin"
           }),
-          t[2] || (t[2] = B("Searching…", -1))
+          t[2] || (t[2] = j("Searching…", -1))
         ])) : v.value ? (u(), n("div", se, [
           V(p(k), { icon: "tabler:alert-circle" }),
-          B(h(v.value), 1)
-        ])) : (u(!0), n(Q, { key: 2 }, W(i.value, (a, M) => (u(), n("button", {
-          id: `${T}-option-${M}`,
+          j(h(v.value), 1)
+        ])) : (u(!0), n(Q, { key: 2 }, W(i.value, (a, T) => (u(), n("button", {
+          id: `${I}-option-${T}`,
           key: a.record_id,
           type: "button",
-          class: S({ active: M === o.value }),
+          class: x({ active: T === o.value }),
           role: "option",
-          "aria-selected": M === o.value,
-          onMouseenter: (O) => o.value = M,
-          onMousedown: X((O) => N(a), ["prevent"])
+          "aria-selected": T === o.value,
+          onMouseenter: (J) => o.value = T,
+          onMousedown: X((J) => B(a), ["prevent"])
         }, [
           y("span", ce, h(p(D)(b(a))), 1),
           y("span", null, [
             y("strong", null, h(b(a)), 1),
-            $(a) ? (u(), n("small", de, h($(a)), 1)) : x("", !0)
+            $(a) ? (u(), n("small", de, h($(a)), 1)) : S("", !0)
           ]),
           V(p(k), { icon: "tabler:chevron-right" })
         ], 42, ie))), 128)),
-        !d.value && !v.value && !i.value.length ? (u(), n("div", ve, "No matching records.")) : x("", !0)
-      ])) : x("", !0)
+        !d.value && !v.value && !i.value.length ? (u(), n("div", ve, "No matching records.")) : S("", !0)
+      ])) : S("", !0)
     ], 32));
   }
 });
 export {
   be as _
 };
-//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-DL-2926j.js.map
+//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-DAG88Yg9.js.map

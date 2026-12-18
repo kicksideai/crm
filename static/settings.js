@@ -1,5 +1,5 @@
 import { W as o, l as n } from "./wc-runtime-Be-ICKk2.js";
-import { c as i } from "./crmStyles-bezepf8D.js";
+import { c as i } from "./crmStyles-Bta6OfZz.js";
 import { define as r } from "@wippy-fe/proxy";
 const s = { type: "object", properties: { "component-id": { type: "string", default: "", description: "CRM component id." } } };
 class e extends o {
@@ -8,7 +8,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...n(() => import("./settings-mount-Bl1stzSA.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM settings. Reload the page to try again.", timeout: 3e4 })
+      ...n(() => import("./settings-mount-B7kq1FMk.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM settings. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }
