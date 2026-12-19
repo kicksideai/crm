@@ -1,4 +1,5 @@
 import { api } from '@wippy-fe/proxy'
+import { toQueryFilters } from './crm-filter'
 import { type CrmActivity, type CrmBootstrap, type CrmCommand, type CrmFilter, type CrmRecord, type CrmRecordPanel, type CrmSchemaDeclaration, type CrmSchemaState, type CrmSort } from './crm-types'
 
 interface Envelope<T> { success: boolean; data: T; error?: string; message?: string }
@@ -129,12 +130,13 @@ export async function readModelCurrent(crmId: string): Promise<void> {
   await query<unknown>(crmId, { kind: 'current' })
 }
 
-export interface ListOptions { filters?: CrmFilter[]; sort?: CrmSort; search?: string; limit?: number; offset?: number }
+export interface ListOptions { filters?: CrmFilter[]; sort?: CrmSort; search?: string; limit?: number; offset?: number; lastActivity?: boolean }
 
 export async function listRecords(crmId: string, objectType: string, opts: ListOptions = {}): Promise<RecordPage> {
-  const body: Record<string, unknown> = { kind: 'records', object_type: objectType, filters: opts.filters ?? [] }
+  const body: Record<string, unknown> = { kind: 'records', object_type: objectType, filters: toQueryFilters(opts.filters ?? []) }
   if (opts.sort) body.sort = opts.sort
   if (opts.search && opts.search.trim()) body.search = opts.search.trim()
+  if (opts.lastActivity) body.last_activity = true
   if (typeof opts.limit === 'number') body.limit = opts.limit
   if (typeof opts.offset === 'number') body.offset = opts.offset
   return toRecordPage(await query<unknown>(crmId, body))

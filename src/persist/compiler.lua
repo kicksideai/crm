@@ -1,5 +1,6 @@
 -- Compiles declared CRM schemas into engine-specific SQL plans.
 local hash = require("hash")
+local json = require("json")
 local sql = require("sql")
 local consts = require("consts")
 
@@ -781,7 +782,61 @@ local function update_object_catalog(db: Executor, plan: Plan, object: CompiledO
         params
     )
 end
+-- The characters a name is written with but not searched by. Both dialects carry
+-- REPLACE and LOWER, so one expression serves the stored name, the typed search
+-- and the index over the name.
+local NAME_SEPARATORS = { ".", ",", "-", "_", "/", "&", "(", ")", ":", "''", "\u{2019}" }
+-- A btree entry is bounded; a name longer than this is found by its beginning.
+local NAME_INDEX_LENGTH = 200
+
+-- name_words(expression) -> the lower-cased text with every separator a space.
+function M.name_words(expression: string): string
+    local out = "LOWER(" .. expression .. ")"
+    for _, separator in ipairs(NAME_SEPARATORS) do
+        out = "REPLACE(" .. out .. ", '" .. separator .. "', ' ')"
+    end
+    return out
+end
+
+-- name_key(expression) -> the text with case, spaces and separators taken out,
+-- so "Acme-Widgets", "Acme Widgets" and "acmewidgets" are one name.
+function M.name_key(expression: string): string
+    return "REPLACE(" .. M.name_words(expression) .. ", ' ', '')"
+end
+
+-- name_index_key(dialect, column) -> the indexed form of name_key. The byte-order
+-- collation is what lets a prefix read the index as a range.
+function M.name_index_key(dialect: string, column: string): string
+    return M.name_key("SUBSTR(" .. column .. ", 1, " .. tostring(NAME_INDEX_LENGTH) .. ")")
+        .. (dialect == "postgres" and ' COLLATE "C"' or "")
+end
+
+local function name_index(object: CompiledObject): string
+    return identifier("idx_crm_", object.table_name .. "_name")
+end
+
+local function is_title(field: CompiledField): boolean
+    local config: unknown = field.config
+    if type(config) == "string" then config = json.decode(config) end
+    local ui = type(config) == "table" and (config :: { ui: unknown? }).ui or nil
+    return field.data_type == "text" and type(ui) == "table" and (ui :: { role: unknown? }).role == "title"
+end
+
+-- Index the declared title so a search for a name written without its spaces
+-- reads a range of the index instead of every record.
+local function rebuild_name_index(db: Executor, d: string, object: CompiledObject, fields: { CompiledField })
+    exec(db, "DROP INDEX IF EXISTS " .. name_index(object))
+    for _, field in ipairs(fields) do
+        if is_title(field) then
+            exec(db, "CREATE INDEX " .. name_index(object) .. " ON " .. object.table_name
+                .. " ((" .. M.name_index_key(d, ident(field.column_name)) .. "))")
+            return
+        end
+    end
+end
+
 local function rebuild_search(db: Executor, d: string, object: CompiledObject, fields: { CompiledField })
+    rebuild_name_index(db, d, object, fields)
     local searchable = {}
     for _, field in ipairs(fields) do
         if field.searchable then
@@ -1347,6 +1402,20 @@ function M.apply(db: sql.DB, dialect: string, crm_id: string, declaration: unkno
         source_hash = plan.source_hash,
         objects = plan.objects,
     }
+end
+
+-- Indexes the declared title of every object applied before names were indexed.
+function M.index_names(db: Executor, dialect: string): boolean
+    for _, row in ipairs(rows(db, "SELECT crm_id, object_id, table_name FROM kickside_crm_schema_object")) do
+        local object = row :: CompiledObject
+        object.table_name = ident(object.table_name)
+        local fields: { CompiledField } = {}
+        for _, field in pairs(current_fields(db, tostring(object.crm_id), tostring(object.object_id))) do
+            if field.column_name then fields[#fields + 1] = field end
+        end
+        rebuild_name_index(db, dialect, object, fields)
+    end
+    return true
 end
 
 -- Drops the dynamic per-component tables the runtime materialized (object, relation,

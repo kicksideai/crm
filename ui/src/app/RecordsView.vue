@@ -5,7 +5,8 @@ import { host } from '@wippy-fe/proxy'
 import { applyCommands, countRecords, crmErrorMessage, getBoard, getTimeline, listRecords, readListViews, recordsByIds, writeListViews, type ListViewsState } from '../crm-api'
 import { createRecordCommands } from '../crm-commands'
 import { CRM_EVENTS, type CrmActivity, type CrmAttribute, type CrmObject, type CrmPipeline, type CrmRecord, type CrmValue, type CrmView, type PipelineStage } from '../crm-types'
-import { apiName, defaultColumns, displayValue, formatTimestamp, indexRecordNames, initials, objectAttributes, objectName, objectPipeline, recordId, recordLabel, relationEntries, relationValues, stages, subtitleFields, titleField, type NameIndex } from '../crm-model'
+import { apiName, displayValue, formatTimestamp, indexRecordNames, initials, matchedChoices, matchExcerpt, objectAttributes, objectName, objectPipeline, recordId, recordLabel, relationEntries, relationValues, stages, subtitleFields, titleField, type NameIndex } from '../crm-model'
+import { AGE_COLUMN, agoWords, ageWords, columnLabel, createdAt, defaultColumns, isStale, LAST_ACTIVITY_COLUMN, roleField, staleDays, SYSTEM_COLUMNS, usesActivity } from '../crm-columns'
 import { deserializeFilters, parseScopeTokens, serializeConditions, type FilterCondition } from '../crm-filter'
 import type { CrmFilter } from '../crm-types'
 import { recordRoute } from '../crm-route'
@@ -17,7 +18,7 @@ const PAGE = 50
 const LANE_PAGE = 30
 // The columns every record carries whatever the schema declares, which a view may
 // therefore sort on without declaring them as fields.
-const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id']
+const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id', LAST_ACTIVITY_COLUMN]
 
 const props = withDefaults(defineProps<{ crmId: string; object: CrmObject; objects: CrmObject[]; attributes: CrmAttribute[]; pipelines: CrmPipeline[]; views: CrmView[]; canWrite?: boolean; revision?: number }>(), { canWrite: true, revision: 0 })
 const emit = defineEmits<{ navigate: [route: string]; changed: [] }>()
@@ -56,17 +57,32 @@ const objectViews = computed(() => [...props.views.filter((view) => view.object_
 const activeFilters = computed(() => [...serializeConditions(conditions.value, fields.value), ...tokenFilters.value])
 const pipeline = computed(() => objectPipeline(props.pipelines, props.object))
 const fieldMap = computed(() => Object.fromEntries(fields.value.map((field) => [field.attr, field])))
+const validColumns = computed(() => new Set([...fields.value.map((field) => field.attr), ...SYSTEM_COLUMNS.map((column) => column.key)]))
 const validAttrs = computed(() => new Set(fields.value.map((field) => field.attr)))
 const defaultView = computed(() => props.views.find((view) => view.object_type === props.object.type && (view.layout === 'table' || !view.layout) && Array.isArray(view.spec?.columns) && (view.spec?.columns?.length || 0) > 0))
 const baseColumns = computed(() => {
-  const declared = defaultView.value?.spec?.columns?.filter((column) => validAttrs.value.has(column))
-  return declared && declared.length ? declared : defaultColumns(fields.value)
+  const declared = defaultView.value?.spec?.columns?.filter((column) => validColumns.value.has(column))
+  return declared && declared.length ? declared : defaultColumns(fields.value, pipeline.value)
 })
 const chosen = ref<string[] | null>(null)
 const columns = computed(() => {
-  const picked = chosen.value ? chosen.value.filter((column) => validAttrs.value.has(column)) : []
+  const picked = chosen.value ? chosen.value.filter((column) => validColumns.value.has(column)) : []
   return picked.length ? picked : baseColumns.value
 })
+const columnOptions = computed(() => [...fields.value.map((field) => ({ key: field.attr, label: field.label || field.attr })), ...SYSTEM_COLUMNS])
+const stageField = computed(() => roleField('stage', fields.value, pipeline.value))
+const createdField = computed(() => roleField('created', fields.value, pipeline.value))
+const needsActivity = computed(() => usesActivity(columns.value))
+// While a search is on, the answer leads with the best match. A column the reader
+// clicks during that search orders it instead; the list's own order is left alone and
+// comes back when the search is cleared.
+const searchSort = ref<{ attr: string; dir: 'asc' | 'desc' } | null>(null)
+const searching = computed(() => search.value.trim() !== '')
+const activeSort = computed(() => (searching.value ? searchSort.value : sort.value.attr ? sort.value : null))
+const sortLabel = computed(() => (activeSort.value ? `${sortName(activeSort.value.attr)} ${activeSort.value.dir}` : searching.value ? 'best match' : 'last updated'))
+const staleIds = computed(() => new Set(records.value.filter((record) => isStale(record, pipeline.value, stageField.value, createdField.value)).map((record) => record.record_id)))
+const staleNote = computed(() => `No activity for ${staleDays(pipeline.value)} days or more while the stage is open`)
+const staleColumn = computed(() => (columns.value.includes(LAST_ACTIVITY_COLUMN) ? LAST_ACTIVITY_COLUMN : AGE_COLUMN))
 const recordMap = computed(() => Object.fromEntries(records.value.map((record) => [record.record_id, record])))
 const isNarrowed = computed(() => activeFilters.value.length > 0 || search.value.trim() !== '')
 const shown = computed(() => records.value.length)
@@ -105,6 +121,22 @@ function toggleColumn(attr: string) {
   void persistStateWithNotice({ columns: current })
 }
 function columnsFocusOut(event: FocusEvent) { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) columnsOpen.value = false }
+// The attribute a column is ordered by, or nothing where the query has no order for it.
+function sortAttr(column: string): string {
+  if (column === LAST_ACTIVITY_COLUMN) return column
+  if (column === AGE_COLUMN) return createdField.value?.attr || 'created_at'
+  return fieldMap.value[column]?.data_type === 'relation' ? '' : column
+}
+function sortName(attr: string): string { return attr === sortAttr(AGE_COLUMN) ? 'created' : columnLabel(attr, fields.value).toLowerCase() }
+function started(record: CrmRecord): string { return createdAt(record, createdField.value) }
+// Why a record is in a search's answer when its name does not say so.
+function matchNote(record: CrmRecord): { field: string; text: string } | null {
+  const attr = record.matched_in?.[0]
+  if (!attr || !searching.value) return null
+  const value = record.values[attr]
+  const text = Array.isArray(value) ? matchedChoices(value, search.value, fieldMap.value[attr]).join(', ') : matchExcerpt(value, search.value)
+  return { field: columnLabel(attr, fields.value), text }
+}
 function subtitle(record?: CrmRecord): string {
   if (!record) return ''
   for (const field of subtitles.value) {
@@ -135,7 +167,7 @@ async function load(options: { background?: boolean } = {}) {
   if (!options.background) { loading.value = true; error.value = ''; offset.value = 0 }
   try {
     const [page, count, activity] = await Promise.all([
-      listRecords(props.crmId, props.object.type, { filters: activeFilters.value, sort: sort.value.attr ? sort.value : undefined, search: search.value, limit: depth, offset: 0 }),
+      listRecords(props.crmId, props.object.type, { filters: activeFilters.value, sort: activeSort.value ?? undefined, search: search.value, limit: depth, offset: 0, lastActivity: needsActivity.value }),
       countRecords(props.crmId, props.object.type),
       getTimeline(props.crmId, undefined, 100),
     ])
@@ -157,7 +189,7 @@ async function loadMore() {
   loadingMore.value = true
   try {
     offset.value += PAGE
-    const page = await listRecords(props.crmId, props.object.type, { filters: activeFilters.value, sort: sort.value.attr ? sort.value : undefined, search: search.value, limit: PAGE, offset: offset.value })
+    const page = await listRecords(props.crmId, props.object.type, { filters: activeFilters.value, sort: activeSort.value ?? undefined, search: search.value, limit: PAGE, offset: offset.value, lastActivity: needsActivity.value })
     records.value = [...records.value, ...page.rows]; total.value = page.total
     const index = { ...names.value }
     await hydrateNames(page.rows, index)
@@ -194,10 +226,13 @@ async function loadMoreInLane(stage: PipelineStage) {
   names.value = index
 }
 function changeSort(attr: string) {
-  sort.value = { attr, dir: sort.value.attr === attr && sort.value.dir === 'asc' ? 'desc' : 'asc' }
+  const next = { attr, dir: activeSort.value?.attr === attr && activeSort.value.dir === 'asc' ? 'desc' as const : 'asc' as const }
+  if (searching.value) { searchSort.value = next; void load(); return }
+  sort.value = next
   void persistStateWithNotice({ sort: sort.value })
   void load()
 }
+function sortByMatch() { searchSort.value = null; void load() }
 async function create(values: Record<string, CrmValue>) {
   saving.value = true
   const id = recordId(props.object.type)
@@ -222,9 +257,9 @@ function activityName(activity: CrmActivity) { return String(activity.payload?.t
 
 function applyView(view: CrmView) {
   activeViewId.value = view.view_id
-  command.value = ''; tokenFilters.value = []; search.value = ''
+  command.value = ''; tokenFilters.value = []; search.value = ''; searchSort.value = null
   conditions.value = view.layout === 'board' ? [] : deserializeFilters(view.spec?.filters, fields.value)
-  const cols = Array.isArray(view.spec?.columns) ? view.spec.columns.filter((column) => validAttrs.value.has(column)) : []
+  const cols = Array.isArray(view.spec?.columns) ? view.spec.columns.filter((column) => validColumns.value.has(column)) : []
   if (cols.length) { chosen.value = cols.slice(); void persistState({ columns: cols }) }
   if (view.spec?.sort?.attr) sort.value = { attr: view.spec.sort.attr, dir: view.spec.sort.dir === 'desc' ? 'desc' : 'asc' }
   if (view.layout === 'board' && pipeline.value) layout.value = 'board'
@@ -234,7 +269,7 @@ function applyView(view: CrmView) {
 }
 // The default "All" tab: clear every scope back to the unfiltered object.
 function resetView() {
-  activeViewId.value = ''; conditions.value = []; command.value = ''; tokenFilters.value = []; search.value = ''
+  activeViewId.value = ''; conditions.value = []; command.value = ''; tokenFilters.value = []; search.value = ''; searchSort.value = null
   void load()
 }
 function confirmSaveView() {
@@ -285,16 +320,19 @@ async function loadProfile() {
 function parseCommand() {
   const { filters, text } = parseScopeTokens(command.value, fields.value)
   tokenFilters.value = filters
+  if (!text.trim()) searchSort.value = null
   search.value = text
 }
 function applyCommand() { parseCommand(); void load() }
 
 watch(() => layout.value, (next) => { if (next === 'board') void loadBoard() })
 watch(() => props.object.type, async () => {
-  layout.value = 'table'; command.value = ''; search.value = ''; tokenFilters.value = []; columnsOpen.value = false; conditions.value = []; chosen.value = null; activeViewId.value = ''
+  layout.value = 'table'; command.value = ''; search.value = ''; searchSort.value = null; tokenFilters.value = []; columnsOpen.value = false; conditions.value = []; chosen.value = null; activeViewId.value = ''
   await loadProfile(); await load()
 })
 watch(() => JSON.stringify(activeFilters.value), () => load())
+// Last activity is read only for a list that shows it.
+watch(needsActivity, (needed) => { if (needed && !loading.value) void load({ background: true }) })
 // The surface has already coalesced a burst of read-model advances into one
 // revision bump, so this refetches exactly this object's current query, once.
 watch(() => props.revision, () => { void load({ background: true }) })
@@ -319,7 +357,7 @@ onMounted(async () => { await loadProfile(); await load() })
           <button class="crm-icon-button" :class="{ active: columnsOpen }" title="Columns" aria-label="Columns" :aria-expanded="columnsOpen" :aria-controls="columnsMenuId" @click="columnsOpen = !columnsOpen"><Icon icon="tabler:columns-3" /></button>
           <div v-if="columnsOpen" :id="columnsMenuId" class="crm-colmenu" role="group" aria-label="Visible columns">
             <span class="crm-colmenu-label">Columns</span>
-            <label v-for="field in fields" :key="field.attr" class="crm-colopt"><input type="checkbox" :checked="columns.includes(field.attr)" :disabled="field.attr === title?.attr" @change="toggleColumn(field.attr)" /><span>{{ field.label || field.attr }}</span></label>
+            <label v-for="option in columnOptions" :key="option.key" class="crm-colopt"><input type="checkbox" :checked="columns.includes(option.key)" :disabled="option.key === title?.attr" @change="toggleColumn(option.key)" /><span>{{ option.label }}</span></label>
           </div>
         </div>
         <div class="crm-segment" aria-label="View layout">
@@ -346,8 +384,30 @@ onMounted(async () => { await loadProfile(); await load() })
     <div v-else-if="error" class="crm-state error" role="alert"><Icon icon="tabler:alert-circle" /><div><strong>{{ object.label }} could not load</strong><span>{{ error }}</span></div><button class="crm-button" @click="load()">Try again</button></div>
     <template v-else-if="layout === 'table'">
       <div class="crm-table-wrap">
-        <table class="crm-table"><thead><tr><th v-for="column in columns" :key="column"><button @click="changeSort(column)">{{ fieldMap[column]?.label || column }}<Icon v-if="sort.attr === column" :icon="sort.dir === 'asc' ? 'tabler:chevron-up' : 'tabler:chevron-down'" /></button></th><th aria-label="Open" /></tr></thead>
-          <tbody><tr v-for="record in records" :key="record.record_id"><td v-for="column in columns" :key="column"><button v-if="column === title?.attr" type="button" class="crm-name-cell crm-row-link" @click="emit('navigate', recordRoute(object.type, record.record_id))"><span class="crm-avatar">{{ initials(rowName(record)) }}</span><strong>{{ rowName(record) }}</strong></button><span v-else class="crm-cell"><ValueDisplay :value="record.values[column]" :attribute="fieldMap[column]" :names="names" compact @navigate="emit('navigate', $event)" /></span></td><td><button type="button" class="crm-row-open" :aria-label="`Open ${rowName(record)}`" @click="emit('navigate', recordRoute(object.type, record.record_id))"><Icon icon="tabler:chevron-right" class="crm-row-arrow" /></button></td></tr></tbody>
+        <table class="crm-table">
+          <thead><tr>
+            <th v-for="column in columns" :key="column" :aria-sort="activeSort && sortAttr(column) === activeSort.attr ? (activeSort.dir === 'asc' ? 'ascending' : 'descending') : undefined">
+              <button v-if="sortAttr(column)" @click="changeSort(sortAttr(column))">{{ columnLabel(column, fields) }}<Icon v-if="activeSort?.attr === sortAttr(column)" :icon="activeSort.dir === 'asc' ? 'tabler:chevron-up' : 'tabler:chevron-down'" /></button>
+              <template v-else>{{ columnLabel(column, fields) }}</template>
+            </th>
+            <th aria-label="Open" />
+          </tr></thead>
+          <tbody><tr v-for="record in records" :key="record.record_id">
+            <td v-for="column in columns" :key="column">
+              <button v-if="column === title?.attr" type="button" class="crm-name-cell crm-row-link" @click="emit('navigate', recordRoute(object.type, record.record_id))">
+                <span class="crm-avatar">{{ initials(rowName(record)) }}</span>
+                <span class="crm-name-text"><strong>{{ rowName(record) }}</strong><small v-if="matchNote(record)" class="crm-match" data-test="match-note">Found in {{ matchNote(record)!.field }}: {{ matchNote(record)!.text }}</small></span>
+              </button>
+              <span v-else-if="column === AGE_COLUMN || column === LAST_ACTIVITY_COLUMN" class="crm-cell crm-when">
+                <time v-if="column === AGE_COLUMN" :datetime="started(record)" :title="formatTimestamp(started(record))">{{ ageWords(started(record)) || '—' }}</time>
+                <time v-else-if="record.last_activity_at" :datetime="record.last_activity_at" :title="formatTimestamp(record.last_activity_at)">{{ agoWords(record.last_activity_at) }}</time>
+                <span v-else class="crm-muted">None yet</span>
+                <span v-if="column === staleColumn && staleIds.has(record.record_id)" class="crm-pill tone-medium" :title="staleNote" data-test="stale">Stale</span>
+              </span>
+              <span v-else class="crm-cell"><ValueDisplay :value="record.values[column]" :attribute="fieldMap[column]" :names="names" compact @navigate="emit('navigate', $event)" /></span>
+            </td>
+            <td><button type="button" class="crm-row-open" :aria-label="`Open ${rowName(record)}`" @click="emit('navigate', recordRoute(object.type, record.record_id))"><Icon icon="tabler:chevron-right" class="crm-row-arrow" /></button></td>
+          </tr></tbody>
         </table>
         <div v-if="!records.length" class="crm-empty"><span class="crm-empty-icon"><Icon icon="tabler:address-book-off" /></span><h2>{{ isNarrowed ? 'No matching records' : `No ${object.label.toLowerCase()} yet` }}</h2><p>{{ isNarrowed ? 'Try a different search or clear the filters.' : `Create the first ${objectName(object).toLowerCase()} to get started.` }}</p><button v-if="!isNarrowed && canWrite" class="crm-button primary" @click="createOpen = true"><Icon icon="tabler:plus" />New {{ objectName(object) }}</button></div>
       </div>
@@ -355,7 +415,9 @@ onMounted(async () => { await loadProfile(); await load() })
         <span class="crm-mono">{{ rangeLabel }}</span>
         <button v-if="hasMore" class="crm-button" :disabled="loadingMore" @click="loadMore"><Icon v-if="loadingMore" icon="tabler:loader-2" class="spin" />Load {{ Math.min(PAGE, total - shown) }} more</button>
         <span class="crm-grow" />
-        <span class="crm-foot-meta">sorted by <span class="crm-mono">{{ sort.attr }} {{ sort.dir }}</span></span>
+        <span v-if="staleIds.size" class="crm-foot-meta" data-test="stale-note"><b>Stale</b>: {{ staleNote.toLowerCase() }}</span>
+        <button v-if="searching && searchSort" class="crm-button" @click="sortByMatch">Sort by best match</button>
+        <span class="crm-foot-meta" data-test="sort-label">Sorted by {{ sortLabel }}</span>
       </footer>
     </template>
     <div v-else-if="layout === 'board' && pipeline" class="crm-board">

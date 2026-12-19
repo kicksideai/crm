@@ -510,6 +510,24 @@ entries:
       materializer: kickside.crm.persist:materializer
       read_model: kickside.crm.persist:read_model
 
+  - name: crm_search_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: kickside_crm
+      group: CRM
+      comment: Search ranking, the reason for a match, choice filters, and the last activity of a listed record.
+    source: file://crm_search_test.lua
+    method: run
+    modules: [sql, uuid]
+    imports:
+      test: wippy.test:test
+      types: kickside.crm:types
+      storage: kickside.crm.persist:repo
+      compiler: kickside.crm.persist:compiler
+      materializer: kickside.crm.persist:materializer
+      read_model: kickside.crm.persist:read_model
+
   - name: crm_resolution_contract_test
     kind: function.lua
     meta:

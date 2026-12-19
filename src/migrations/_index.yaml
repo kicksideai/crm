@@ -120,3 +120,17 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 13_name_search_index
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [crm, storage, search]
+      comment: Index the declared title of every applied object so a name typed without its spaces is found without a scan.
+      target_db: app:db
+      timestamp: "2026-12-18T00:00:00Z"
+    source: file://13_name_search_index.lua
+    imports:
+      migration: wippy.migration:migration
+      compiler: kickside.crm.persist:compiler
+    method: migrate

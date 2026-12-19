@@ -1,5 +1,5 @@
 import { W as o, l as i } from "./wc-runtime-Be-ICKk2.js";
-import { c as r } from "./crmStyles-bezepf8D.js";
+import { c as r } from "./crmStyles-Bta6OfZz.js";
 import { define as n } from "@wippy-fe/proxy";
 const p = {
   type: "object",
@@ -15,7 +15,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...i(() => import("./surface-mount-DdEotIFe.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM. Reload the page to try again.", timeout: 3e4 })
+      ...i(() => import("./surface-mount-BiPVaC42.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the CRM. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }
