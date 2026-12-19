@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.23](https://github.com/kicksideai/crm/compare/crm-v0.6.22...crm-v0.6.23) (2026-12-19)
+
+
+### Bug Fixes
+
+* **crm:** delete a CRM on its own and keep sidebar counts current ([#77](https://github.com/kicksideai/crm/issues/77)) ([0bfd1de](https://github.com/kicksideai/crm/commit/0bfd1defd4ec269546928c78e235262f8e62cd3a))
+* **crm:** pickers name the stored CRM thread class ([#80](https://github.com/kicksideai/crm/issues/80)) ([6246a45](https://github.com/kicksideai/crm/commit/6246a45ba19d706748df97528252a4a3e8624761))
+
 ## [0.6.22](https://github.com/kicksideai/crm/compare/crm-v0.6.21...crm-v0.6.22) (2026-12-15)
 
 
