@@ -1292,6 +1292,7 @@ entries:
       actors: app:actors
       file_assets: kickside.crm.persist:file_assets
       storage: kickside.crm.persist:repo
+      types: kickside.crm:types
       test: wippy.test:test
       traits: app:trait_call_contract
       trusted_reader: kickside.uploads:trusted_reader
