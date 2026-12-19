@@ -13,6 +13,16 @@ entries:
     imports:
       test: wippy.test:test
 
+  - name: crm_picker_class_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_crm }
+    source: file://crm_picker_class_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      types: kickside.crm:types
+
   - name: crm_schema_error_test
     kind: function.lua
     meta: { type: test, suite: kickside_crm }

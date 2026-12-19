@@ -207,7 +207,7 @@ entries:
       crm_id:
         type: string
         picker: wc-component-picker
-        class: crm
+        class: workspace.crm
         required: true
         title: CRM
         description: Workspace CRM component/thread id to write.
