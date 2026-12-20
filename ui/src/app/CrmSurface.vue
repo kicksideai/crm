@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { on } from '@wippy-fe/proxy'
 import { useEvents, useProps } from '@wippy-fe/webcomponent-vue'
-import { bootstrap, isNotProvisioned, CrmWorkspaceChoice, crmErrorMessage, readModelCurrent, type WorkspaceCandidate } from '../crm-api'
+import { bootstrap, isNotProvisioned, CrmWorkspaceChoice, readModelCurrent, type WorkspaceCandidate } from '../crm-api'
 import { coalesce } from '../crm-refresh'
 import type { CrmBootstrap, CrmObject } from '../crm-types'
 import { recordFromRoute } from '../crm-route'
@@ -166,7 +167,7 @@ async function load() {
   } catch (cause) {
     if (run !== loadRun) return
     if (cause instanceof CrmWorkspaceChoice) { candidates.value = cause.candidates; data.value = null }
-    else error.value = crmErrorMessage(cause, 'CRM could not be opened.')
+    else error.value = errMsg(cause, 'CRM could not be opened.')
   } finally {
     if (run === loadRun) loading.value = false
   }
@@ -231,8 +232,8 @@ onBeforeUnmount(() => { loadRun++; unsubscribe?.(); dataRefresh.cancel(); if (ro
           <div><strong>Record not found</strong><span>This address does not name a record in {{ activeObject.label }}.</span></div>
           <button class="crm-button" @click="navigate(activeObject.type)">Back to {{ activeObject.label }}</button>
         </div>
-        <RecordDetail v-else-if="activeObject && activeRecordId" :key="activeRecordId" :crm-id="data.crm_id" :record-id="activeRecordId" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :can-write="canWrite" :revision="dataRevision" @back="navigate(activeObject.type)" @navigate="navigate" @changed="load" />
-        <RecordsView v-else-if="activeObject" :key="activeObject.type" :crm-id="data.crm_id" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :pipelines="data.pipelines" :views="data.views" :can-write="canWrite" :revision="dataRevision" @navigate="navigate" @changed="load" />
+        <RecordDetail v-else-if="activeObject && activeRecordId" :key="activeRecordId" :crm-id="data.crm_id" :record-id="activeRecordId" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :can-write="canWrite" :revision="dataRevision" @back="navigate(activeObject.type)" @navigate="navigate" />
+        <RecordsView v-else-if="activeObject" :key="activeObject.type" :crm-id="data.crm_id" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :pipelines="data.pipelines" :views="data.views" :can-write="canWrite" :revision="dataRevision" @navigate="navigate" />
         <div v-else-if="unknownObjectType" class="crm-state full" data-test="unknown-object">
           <Icon icon="tabler:category-off" />
           <div><strong>Not found</strong><span>This CRM has nothing called “{{ unknownObjectType }}”.</span></div>

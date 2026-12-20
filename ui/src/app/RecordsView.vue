@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
-import { applyCommands, countRecords, crmErrorMessage, getBoard, getTimeline, listRecords, readListViews, recordsByIds, writeListViews, type ListViewsState } from '../crm-api'
+import { applyCommands, countRecords, getBoard, getTimeline, listRecords, readListViews, recordsByIds, writeListViews, type ListViewsState } from '../crm-api'
 import { createRecordCommands } from '../crm-commands'
 import { CRM_EVENTS, type CrmActivity, type CrmAttribute, type CrmObject, type CrmPipeline, type CrmRecord, type CrmValue, type CrmView, type PipelineStage } from '../crm-types'
 import { apiName, defaultColumns, displayValue, formatTimestamp, indexRecordNames, initials, objectAttributes, objectName, objectPipeline, recordId, recordLabel, relationEntries, relationValues, stages, subtitleFields, titleField, type NameIndex } from '../crm-model'
@@ -20,7 +21,7 @@ const LANE_PAGE = 30
 const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id']
 
 const props = withDefaults(defineProps<{ crmId: string; object: CrmObject; objects: CrmObject[]; attributes: CrmAttribute[]; pipelines: CrmPipeline[]; views: CrmView[]; canWrite?: boolean; revision?: number }>(), { canWrite: true, revision: 0 })
-const emit = defineEmits<{ navigate: [route: string]; changed: [] }>()
+const emit = defineEmits<{ navigate: [route: string] }>()
 const records = ref<CrmRecord[]>([])
 const names = ref<NameIndex>({})
 const timeline = ref<CrmActivity[]>([])
@@ -93,7 +94,7 @@ async function persistState(patch: Partial<ObjectViewState>) {
 }
 async function persistStateWithNotice(patch: Partial<ObjectViewState>) {
   try { await persistState(patch) }
-  catch (cause) { host.toast({ severity: 'error', summary: 'Could not save view preferences', detail: crmErrorMessage(cause, 'Profile write failed.') }) }
+  catch (cause) { host.toast({ severity: 'error', summary: 'Could not save view preferences', detail: errMsg(cause, 'Profile write failed.') }) }
 }
 function toggleColumn(attr: string) {
   if (attr === title.value?.attr) return
@@ -148,7 +149,7 @@ async function load(options: { background?: boolean } = {}) {
     if (layout.value === 'board') await loadBoard()
   } catch (cause) {
     // A failed background read leaves the rows the reader already has.
-    if (!options.background) error.value = crmErrorMessage(cause, `${props.object.label} could not load.`)
+    if (!options.background) error.value = errMsg(cause, `${props.object.label} could not load.`)
   }
   finally { if (!options.background) loading.value = false }
 }
@@ -162,7 +163,7 @@ async function loadMore() {
     const index = { ...names.value }
     await hydrateNames(page.rows, index)
     names.value = index
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not load more', detail: crmErrorMessage(cause, 'CRM query failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not load more', detail: errMsg(cause, 'CRM query failed.') }) }
   finally { loadingMore.value = false }
 }
 async function loadBoard() {
@@ -204,8 +205,8 @@ async function create(values: Record<string, CrmValue>) {
   try {
     await applyCommands(props.crmId, createRecordCommands(id, props.object.type, fields.value, values))
     host.toast({ severity: 'success', summary: `${objectName(props.object)} created`, detail: recordLabel({ record_id: id, values }, fields.value) })
-    createOpen.value = false; await load(); emit('changed'); emit('navigate', recordRoute(props.object.type, id))
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not create record', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+    createOpen.value = false; await load(); emit('navigate', recordRoute(props.object.type, id))
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not create record', detail: errMsg(cause, 'CRM write failed.') }) }
   finally { saving.value = false }
 }
 async function move(record: CrmRecord, stage: PipelineStage) {
@@ -215,8 +216,8 @@ async function move(record: CrmRecord, stage: PipelineStage) {
   try {
     await applyCommands(props.crmId, [{ type: CRM_EVENTS.membershipSet, body: { collection_id: pipeline.value.collection_id, record_id: record.record_id, stage_id: stage.stage_id, position: (boardLanes.value[stage.stage_id]?.total || 0) + 1, ...(fromStage ? { from_stage_id: fromStage } : {}) } }])
     host.toast({ severity: 'success', summary: 'Stage updated', detail: rowName(record) })
-    await load(); emit('changed')
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not move record', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+    await load()
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not move record', detail: errMsg(cause, 'CRM write failed.') }) }
 }
 function activityName(activity: CrmActivity) { return String(activity.payload?.title || activity.activity_type || 'Activity') }
 
@@ -255,14 +256,14 @@ async function onSaveView(name: string) {
     privateViews.value = views
     await persistState({ views })
     host.toast({ severity: 'success', summary: 'View saved', detail: name })
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save view', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save view', detail: errMsg(cause, 'CRM write failed.') }) }
 }
 
 async function loadProfile() {
   try { profileState = await readListViews() }
   catch (cause) {
     profileState = {}
-    host.toast({ severity: 'error', summary: 'Could not load view preferences', detail: crmErrorMessage(cause, 'Profile read failed.') })
+    host.toast({ severity: 'error', summary: 'Could not load view preferences', detail: errMsg(cause, 'Profile read failed.') })
   }
   const state = stateFor()
   privateViews.value = Array.isArray(state.views)

@@ -1,0 +1,7 @@
+directories:
+    modules: .wippy
+    src: ./src
+modules:
+    - name: kickside/ui-kit
+      version: 1.8.0
+      hash: 137cf0e8defebb18e39f00351d95a74df0123130972c86fb8aeaf5ddd02330cd

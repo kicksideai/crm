@@ -22,7 +22,6 @@ vi.mock('../crm-api', () => ({
   applyCommands: api.applyCommands,
   isNotProvisioned: () => false,
   CrmWorkspaceChoice: class extends Error {},
-  crmErrorMessage: (_: unknown, fallback: string) => fallback,
   readModelCurrent: vi.fn(async () => ({ covered: true })),
   countRecords: vi.fn(async () => 1),
   mergeReviews: vi.fn(async () => ({ rows: [], total: 0, limit: 50, offset: 0 })),
