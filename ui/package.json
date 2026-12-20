@@ -76,6 +76,7 @@
   "scripts": {
     "build": "vite build && node scripts/sync-static.mjs",
     "dev": "vite build --watch",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
   }
 }
