@@ -1,7 +1,7 @@
 import { openBlock as c, createElementBlock as m, mergeProps as D, createElementVNode as o, renderSlot as T, createTextVNode as B, toDisplayString as j, resolveComponent as vt, resolveDirective as Ut, withDirectives as $, createBlock as U, resolveDynamicComponent as jt, withCtx as G, createCommentVNode as h, normalizeClass as tt, computed as q, createVNode as C, Transition as oe, Fragment as Z, defineComponent as ht, reactive as zt, onMounted as Nt, unref as v, withKeys as re, vModelText as A, renderList as Q, vModelSelect as X, vModelCheckbox as yt, ref as H } from "vue";
+import { G as rt, y as Ht, o as It, q as ae, _ as ie, $ as le, b as se, e as W, a0 as de, a1 as ue, a2 as ce, a3 as be, a4 as pe } from "./crm-model-BzTJ-kfP.js";
 import { Icon as S } from "@iconify/vue";
-import { loadByTagName as ae, host as I } from "@wippy-fe/proxy";
-import { G as rt, y as Ht, o as It, q as ie, _ as le, $ as se, b as de, m as W, a0 as ue, a1 as ce, a2 as be, a3 as pe, a4 as me } from "./crm-model-B87g2fTf.js";
+import { loadByTagName as me, host as I } from "@wippy-fe/proxy";
 import { s as kt, B as Ct, b as Wt, c as Kt, d as Et, f as dt, R as qt, L as fe, e as ot, v as st, g as ge, U as ye, I as Bt, h as ve, r as Zt, i as he, j as ke, k as Ce, C as we, m as xe, S as $e, _ as Se, x as St, n as je } from "./wc-runtime-Be-ICKk2.js";
 var Yt = {
   name: "TimesIcon",
@@ -50,7 +50,7 @@ var Xt = {
   extends: kt
 };
 function Ie(t) {
-  return Me(t) || Oe(t) || Ae(t) || Be();
+  return Oe(t) || Me(t) || Ae(t) || Be();
 }
 function Be() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
@@ -63,10 +63,10 @@ function Ae(t, e) {
     return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? _t(t, e) : void 0;
   }
 }
-function Oe(t) {
+function Me(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function Me(t) {
+function Oe(t) {
   if (Array.isArray(t)) return _t(t);
 }
 function _t(t, e) {
@@ -1294,7 +1294,7 @@ function pt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, pt(t);
 }
-function Ot(t, e) {
+function Mt(t, e) {
   var n = Object.keys(t);
   if (Object.getOwnPropertySymbols) {
     var a = Object.getOwnPropertySymbols(t);
@@ -1304,12 +1304,12 @@ function Ot(t, e) {
   }
   return n;
 }
-function Mt(t) {
+function Ot(t) {
   for (var e = 1; e < arguments.length; e++) {
     var n = arguments[e] != null ? arguments[e] : {};
-    e % 2 ? Ot(Object(n), !0).forEach(function(a) {
+    e % 2 ? Mt(Object(n), !0).forEach(function(a) {
       hn(t, a, n[a]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Ot(Object(n)).forEach(function(a) {
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Mt(Object(n)).forEach(function(a) {
       Object.defineProperty(t, a, Object.getOwnPropertyDescriptor(n, a));
     });
   }
@@ -1373,7 +1373,7 @@ var wn = vn.extend("focustrap", {
     },
     autoFocus: function(e) {
       this.autoElementFocus(this.$el, {
-        value: Mt(Mt({}, e), {}, {
+        value: Ot(Ot({}, e), {}, {
           autoFocus: !0
         })
       });
@@ -2081,7 +2081,7 @@ function An(t, e, n, a, s, i) {
   }, 8, ["appendTo"]);
 }
 wt.render = An;
-const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form-grid" }, Fn = { class: "crm-field" }, Tn = { class: "crm-field" }, Rn = ["disabled", "placeholder"], Vn = {
+const Mn = { class: "crm-dialog-head" }, On = { class: "crm-dialog-body crm-form-grid" }, Fn = { class: "crm-field" }, Tn = { class: "crm-field" }, Rn = ["disabled", "placeholder"], Vn = {
   key: 0,
   class: "crm-field full"
 }, Un = { class: "crm-field full" }, Nn = ["value"], Hn = { class: "crm-dialog-foot" }, Wn = ["disabled"], Kn = /* @__PURE__ */ ht({
@@ -2093,7 +2093,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
   emits: ["close", "save"],
   setup(t, { emit: e }) {
     const n = t, a = e, s = zt({ label: n.object?.label || "", type: n.object?.type || "", icon: n.object?.icon || "tabler:category", titleLabel: "" }), i = () => a("close"), x = { content: { class: "crm-dialog-content" } };
-    Nt(() => ae("wc-icon-picker", { timeoutMs: 8e3 }));
+    Nt(() => me("wc-icon-picker", { timeoutMs: 8e3 }));
     function k(l) {
       const f = l.detail;
       typeof f == "string" && (s.icon = f);
@@ -2114,7 +2114,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       })
     }, {
       default: G(() => [
-        o("header", On, [
+        o("header", Mn, [
           o("div", null, [
             o("h2", null, j(t.object ? "Edit object" : "New object"), 1),
             f[4] || (f[4] = o("p", null, "One reusable record type.", -1))
@@ -2128,7 +2128,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
             C(v(S), { icon: "tabler:x" })
           ])
         ]),
-        o("div", Mn, [
+        o("div", On, [
           o("label", Fn, [
             f[5] || (f[5] = o("span", { class: "crm-field-label" }, "Name", -1)),
             $(o("input", {
@@ -2263,15 +2263,15 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       ui_list: x.list !== !1,
       ui_role: String(x.role || ""),
       ui_span: Number(x.span || 2)
-    }, l = zt({ ...g }), f = (E) => E === "text" || E === "url", y = q(() => g.attachment_provider && !n.attachmentProviders.includes(g.attachment_provider) ? g.attachment_provider : ""), w = q(() => n.objects), _ = q(() => ["select", "multi_select"].includes(l.data_type)), O = q(() => ["number", "currency"].includes(l.data_type)), z = q(() => l.data_type !== "relation"), et = q(() => l.label.trim() ? l.data_type !== "relation" ? !0 : l.target_kind === "record" ? l.record_type.trim() !== "" : l.target_kind === "component" ? l.target_class.trim() !== "" : l.target_types.split(",").some((E) => E.trim() !== "") : !1), N = () => a("close"), at = { content: { class: "crm-dialog-content" } };
+    }, l = zt({ ...g }), f = (E) => E === "text" || E === "url", y = q(() => g.attachment_provider && !n.attachmentProviders.includes(g.attachment_provider) ? g.attachment_provider : ""), w = q(() => n.objects), _ = q(() => ["select", "multi_select"].includes(l.data_type)), M = q(() => ["number", "currency"].includes(l.data_type)), z = q(() => l.data_type !== "relation"), et = q(() => l.label.trim() ? l.data_type !== "relation" ? !0 : l.target_kind === "record" ? l.record_type.trim() !== "" : l.target_kind === "component" ? l.target_class.trim() !== "" : l.target_types.split(",").some((E) => E.trim() !== "") : !1), N = () => a("close"), at = { content: { class: "crm-dialog-content" } };
     function Y() {
       return n.field?.attr || rt(l.attr || l.label);
     }
     function nt(E, r) {
       const u = {};
-      if (r.help.trim() && (u.help = r.help.trim()), r.required && (u.required = !0), r.data_type !== "relation" && r.unique && (u.unique = !0), ["select", "multi_select"].includes(r.data_type) && (u.choices = r.choices.split(/\n|,/).map((M) => M.trim()).filter(Boolean)), r.data_type === "relation") {
-        let M;
-        r.target_kind === "record" ? M = { kind: "record", object_type: r.record_type } : r.target_kind === "component" ? M = { kind: "component", class: r.target_class.trim(), contract: r.target_contract.trim() || void 0, route: r.target_route.trim() || void 0 } : M = { kind: "principal", kinds: r.target_types.split(",").map((R) => R.trim()).filter(Boolean) }, u.target = M, u.relation = `${n.selected}_${E}`, u.cardinality = r.cardinality;
+      if (r.help.trim() && (u.help = r.help.trim()), r.required && (u.required = !0), r.data_type !== "relation" && r.unique && (u.unique = !0), ["select", "multi_select"].includes(r.data_type) && (u.choices = r.choices.split(/\n|,/).map((O) => O.trim()).filter(Boolean)), r.data_type === "relation") {
+        let O;
+        r.target_kind === "record" ? O = { kind: "record", object_type: r.record_type } : r.target_kind === "component" ? O = { kind: "component", class: r.target_class.trim(), contract: r.target_contract.trim() || void 0, route: r.target_route.trim() || void 0 } : O = { kind: "principal", kinds: r.target_types.split(",").map((R) => R.trim()).filter(Boolean) }, u.target = O, u.relation = `${n.selected}_${E}`, u.cardinality = r.cardinality;
       }
       return r.min !== "" && (u.min = Number(r.min)), r.max !== "" && (u.max = Number(r.max)), f(r.data_type) && r.attachment_provider && (u.attachment = { provider: r.attachment_provider }), u.ui = {
         section: r.ui_section,
@@ -2282,15 +2282,15 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       }, u;
     }
     function it(E, r, u) {
-      const M = { ...E };
+      const O = { ...E };
       for (const R of Object.keys({ ...r, ...u }))
-        JSON.stringify(r[R]) !== JSON.stringify(u[R]) && (u[R] === void 0 ? delete M[R] : M[R] = u[R]);
-      return M;
+        JSON.stringify(r[R]) !== JSON.stringify(u[R]) && (u[R] === void 0 ? delete O[R] : O[R] = u[R]);
+      return O;
     }
     function xt(E) {
       const r = nt(E, l);
       if (!n.field) return r;
-      const { ui: u, ...M } = nt(E, g), { ui: R, ...$t } = r, ft = it(i, M, $t), gt = it(x, u || {}, R || {});
+      const { ui: u, ...O } = nt(E, g), { ui: R, ...$t } = r, ft = it(i, O, $t), gt = it(x, u || {}, R || {});
       return (i.ui || Object.keys(gt).length) && (ft.ui = gt), ft;
     }
     function J() {
@@ -2481,7 +2481,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
               ])
             ])
           ], 64)) : h("", !0),
-          O.value ? (c(), m("label", go, [
+          M.value ? (c(), m("label", go, [
             r[44] || (r[44] = o("span", { class: "crm-field-label" }, "Minimum", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[13] || (r[13] = (u) => l.min = u),
@@ -2491,7 +2491,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
               [A, l.min]
             ])
           ])) : h("", !0),
-          O.value ? (c(), m("label", yo, [
+          M.value ? (c(), m("label", yo, [
             r[45] || (r[45] = o("span", { class: "crm-field-label" }, "Maximum", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[14] || (r[14] = (u) => l.max = u),
@@ -2639,7 +2639,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       _: 1
     }));
   }
-}), Po = { class: "crm-dialog-head" }, Do = { class: "crm-dialog-body" }, zo = { class: "crm-field" }, Eo = { class: "crm-stage-editor" }, Io = ["onUpdate:modelValue"], Bo = ["disabled", "onClick"], Ao = ["disabled", "onClick"], Oo = ["onClick"], Mo = { class: "crm-dialog-foot" }, Fo = ["disabled"], To = /* @__PURE__ */ ht({
+}), Po = { class: "crm-dialog-head" }, Do = { class: "crm-dialog-body" }, zo = { class: "crm-field" }, Eo = { class: "crm-stage-editor" }, Io = ["onUpdate:modelValue"], Bo = ["disabled", "onClick"], Ao = ["disabled", "onClick"], Mo = ["onClick"], Oo = { class: "crm-dialog-foot" }, Fo = ["disabled"], To = /* @__PURE__ */ ht({
   __name: "SettingsPipelineDialog",
   props: {
     pipeline: {},
@@ -2657,8 +2657,8 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
     function g(y, w) {
       const _ = y + w;
       if (_ < 0 || _ >= i.stages.length) return;
-      const [O] = i.stages.splice(y, 1);
-      i.stages.splice(_, 0, O);
+      const [M] = i.stages.splice(y, 1);
+      i.stages.splice(_, 0, M);
     }
     function l() {
       i.stages.push({ stage_id: "", label: "", order: (i.stages.length + 1) * 10 });
@@ -2704,7 +2704,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
             ])
           ]),
           o("div", Eo, [
-            (c(!0), m(Z, null, Q(i.stages, (_, O) => (c(), m("div", { key: O }, [
+            (c(!0), m(Z, null, Q(i.stages, (_, M) => (c(), m("div", { key: M }, [
               C(v(S), { icon: "tabler:grip-vertical" }),
               $(o("input", {
                 "onUpdate:modelValue": (z) => _.label = z,
@@ -2716,18 +2716,18 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
               o("button", {
                 type: "button",
                 class: "crm-icon-button",
-                disabled: O === 0,
+                disabled: M === 0,
                 "aria-label": "Move up",
-                onClick: (z) => g(O, -1)
+                onClick: (z) => g(M, -1)
               }, [
                 C(v(S), { icon: "tabler:arrow-up" })
               ], 8, Bo),
               o("button", {
                 type: "button",
                 class: "crm-icon-button",
-                disabled: O === i.stages.length - 1,
+                disabled: M === i.stages.length - 1,
                 "aria-label": "Move down",
-                onClick: (z) => g(O, 1)
+                onClick: (z) => g(M, 1)
               }, [
                 C(v(S), { icon: "tabler:arrow-down" })
               ], 8, Ao),
@@ -2735,10 +2735,10 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
                 type: "button",
                 class: "crm-icon-button danger",
                 "aria-label": "Remove stage",
-                onClick: (z) => i.stages.splice(O, 1)
+                onClick: (z) => i.stages.splice(M, 1)
               }, [
                 C(v(S), { icon: "tabler:x" })
-              ], 8, Oo)
+              ], 8, Mo)
             ]))), 128)),
             o("button", {
               type: "button",
@@ -2750,7 +2750,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
             ])
           ])
         ]),
-        o("footer", Mo, [
+        o("footer", Oo, [
           o("button", {
             type: "button",
             class: "crm-button",
@@ -2811,13 +2811,13 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
   },
   emits: ["changed", "deleted"],
   setup(t, { emit: e }) {
-    const n = t, a = e, s = H(n.initial || null), i = H(""), x = H(!0), k = H(""), g = H(!1), l = H(""), f = H(null), y = H(null), w = H(365), _ = H(""), O = H([]), z = q(() => s.value?.objects.find((p) => p.type === i.value)), et = q(() => It(s.value?.attributes || [], i.value)), N = q(() => z.value ? ie(s.value?.pipelines || [], z.value) : void 0);
+    const n = t, a = e, s = H(n.initial || null), i = H(""), x = H(!0), k = H(""), g = H(!1), l = H(""), f = H(null), y = H(null), w = H(365), _ = H(""), M = H([]), z = q(() => s.value?.objects.find((p) => p.type === i.value)), et = q(() => It(s.value?.attributes || [], i.value)), N = q(() => z.value ? ae(s.value?.pipelines || [], z.value) : void 0);
     async function at(p = i.value) {
       x.value = !0, k.value = "";
       try {
-        const d = n.crmId || s.value?.crm_id || "", [b, L, P] = await Promise.all([le(d), se(), de(d)]);
+        const d = n.crmId || s.value?.crm_id || "", [b, L, P] = await Promise.all([ie(d), le(), se(d)]);
         if ("provisioned" in P) throw new Error("No CRM workspace has been created yet.");
-        _.value = b.revision, O.value = b.attachmentProviders;
+        _.value = b.revision, M.value = b.attachmentProviders;
         const V = { success: !0, crm_id: d, workspace_label: P.workspace_label, can_write: n.canWrite, can_delete: n.canDelete, ...b.declaration };
         s.value = V, w.value = Number(L.thread_event_retention_days || 365), i.value = V.objects.some((lt) => lt.type === p) ? p : V.objects[0]?.type || "", a("changed", V);
       } catch (d) {
@@ -2854,7 +2854,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
     async function E(p) {
       const d = s.value;
       if (!d) throw new Error("CRM settings are not loaded.");
-      const b = d.crm_id, L = await me(b, _.value, p);
+      const b = d.crm_id, L = await pe(b, _.value, p);
       _.value = L.revision;
       const P = { success: !0, crm_id: b, workspace_label: d.workspace_label, can_write: n.canWrite, ...L.declaration };
       return s.value = P, i.value = P.objects.some((V) => V.type === i.value) ? i.value : P.objects[0]?.type || "", a("changed", P), L;
@@ -2891,7 +2891,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
           I.toast({ severity: "error", summary: "Could not delete object", detail: W(b, "CRM write failed.") });
         }
     }
-    async function M(p) {
+    async function O(p) {
       if (p.attr) {
         g.value = !0;
         try {
@@ -2926,7 +2926,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
     }
     async function ft() {
       try {
-        await ue("thread_event_retention_days", w.value), I.toast({ severity: "success", summary: "Retention saved", detail: `${w.value} days` });
+        await de("thread_event_retention_days", w.value), I.toast({ severity: "success", summary: "Retention saved", detail: `${w.value} days` });
       } catch (p) {
         I.toast({ severity: "error", summary: "Could not save retention", detail: W(p, "Setting write failed.") });
       }
@@ -2934,7 +2934,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
     async function gt() {
       if (!(!s.value || !await I.confirm({ header: "Delete this CRM", message: `Delete ${s.value.workspace_label} with all of its objects, fields, and records? This cannot be undone.`, icon: "tabler:trash", acceptLabel: "Delete CRM", rejectLabel: "Cancel", acceptClass: "p-button-danger" })))
         try {
-          await ce(s.value.crm_id), I.toast({ severity: "success", summary: "CRM deleted", detail: s.value.workspace_label }), a("deleted");
+          await ue(s.value.crm_id), I.toast({ severity: "success", summary: "CRM deleted", detail: s.value.workspace_label }), a("deleted");
         } catch (d) {
           I.toast({ severity: "error", summary: "Could not delete CRM", detail: W(d, "The CRM could not be deleted.") });
         }
@@ -2943,7 +2943,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       const d = p.target, b = d.files?.[0];
       if (b && s.value)
         try {
-          const L = await be(s.value.crm_id, _.value, JSON.parse(await b.text()));
+          const L = await ce(s.value.crm_id, _.value, JSON.parse(await b.text()));
           I.toast({ severity: "success", summary: "Configuration imported", detail: L.changed ? "The CRM schema was updated." : "The CRM schema was already current." }), await at(i.value);
         } catch (L) {
           I.toast({ severity: "error", summary: "Import failed", detail: W(L, "Configuration import failed.") });
@@ -2954,7 +2954,7 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
       if (s.value) {
         g.value = !0;
         try {
-          const p = await pe(s.value.crm_id), d = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), b = URL.createObjectURL(d), L = document.createElement("a");
+          const p = await be(s.value.crm_id), d = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), b = URL.createObjectURL(d), L = document.createElement("a");
           L.href = b, L.download = `crm-config-${s.value.crm_id}.json`, document.body.appendChild(L), L.click(), L.remove(), URL.revokeObjectURL(b), I.toast({ severity: "success", summary: "Configuration exported", detail: "Downloaded schema JSON" });
         } catch (p) {
           I.toast({ severity: "error", summary: "Export failed", detail: W(p, "Configuration export failed.") });
@@ -3221,10 +3221,10 @@ const On = { class: "crm-dialog-head" }, Mn = { class: "crm-dialog-body crm-form
         field: y.value,
         objects: s.value.objects,
         selected: i.value,
-        "attachment-providers": O.value,
+        "attachment-providers": M.value,
         busy: g.value,
         onClose: Y,
-        onSave: M
+        onSave: O
       }, null, 8, ["field", "objects", "selected", "attachment-providers", "busy"])) : l.value === "pipeline" ? (c(), U(To, {
         key: 2,
         pipeline: N.value,
@@ -3241,4 +3241,4 @@ export {
   _r as _,
   wt as s
 };
-//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-Bgtc6fA0.js.map
+//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-Ybf9ydDD.js.map
