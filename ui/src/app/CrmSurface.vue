@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { componentDeletionEvent } from '@kickside/ui-kit/componentRealtime'
 import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -154,16 +155,23 @@ function navigate(next: string) {
 async function load() {
   const run = ++loadRun
   loading.value = true; error.value = ''; candidates.value = null; needsCreate.value = false
+  unsubscribe?.(); unsubscribe = undefined
   try {
     const boot = await bootstrap(suppliedId.value)
     if (run !== loadRun) return
-    if (isNotProvisioned(boot)) { needsCreate.value = true; canCreate.value = boot.can_create; data.value = null; unsubscribe?.(); return }
+    if (isNotProvisioned(boot)) { needsCreate.value = true; canCreate.value = boot.can_create; data.value = null; return }
     data.value = boot
     canWrite.value = boot.can_write
-    unsubscribe?.()
     // A thread event is a record-data signal, never a schema one: it moves the revision
     // the active view reacts to and never re-runs this bootstrap.
-    unsubscribe = on(`kickside.thread.${boot.crm_id}`, () => dataRefresh.signal())
+    const offThread = on(`kickside.thread.${boot.crm_id}`, () => dataRefresh.signal())
+    // The CRM is a component: its deletion, from any surface, is a workspace change and
+    // re-runs the bootstrap without it, as the surface's own delete does.
+    const crmId = boot.crm_id
+    const offComponent = on(`component.${crmId}`, (message: unknown) => {
+      if (componentDeletionEvent(message, crmId)?.event === 'component.deleted') crmDeleted()
+    })
+    unsubscribe = () => { offThread(); offComponent() }
   } catch (cause) {
     if (run !== loadRun) return
     if (cause instanceof CrmWorkspaceChoice) { candidates.value = cause.candidates; data.value = null }
