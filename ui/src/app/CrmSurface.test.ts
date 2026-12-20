@@ -89,3 +89,17 @@ describe('CRM surface board', () => {
     expect(surface.text()).toContain('Create your CRM')
   })
 })
+
+describe('CRM surface without a workspace', () => {
+  it('shows a person who cannot create one the shared empty state', async () => {
+    api.bootstrap.mockResolvedValue({ success: true, provisioned: false, can_create: false })
+    const surface = mount(CrmSurface)
+    await flushPromises()
+    const empty = surface.get('.kx-empty')
+    expect(empty.find('.kx-empty-ico').exists()).toBe(true)
+    expect(empty.get('.kx-empty-title').text()).toBe('No CRM workspace is available')
+    expect(empty.get('.kx-empty-sub').text()).toBe('An administrator can create a CRM workspace and share it with you.')
+    expect(surface.find('.crm-chooser-card').exists()).toBe(false)
+  })
+})
+

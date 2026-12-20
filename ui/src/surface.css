@@ -1,3 +1,4 @@
+@import "@kickside/ui-kit/kx-state.css";
 :host { display: block; height: 100%; min-height: 0; color: var(--p-text-color); font-family: inherit; }
 :host > div { height: 100%; min-height: 0; }
 /* Keep page feedback within the allocated surface. */

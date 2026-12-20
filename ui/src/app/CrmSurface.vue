@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { componentDeletionEvent } from '@kickside/ui-kit/componentRealtime'
 import { errMsg } from '@kickside/ui-kit/errMsg'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { on } from '@wippy-fe/proxy'
@@ -204,16 +205,16 @@ onBeforeUnmount(() => { loadRun++; unsubscribe?.(); dataRefresh.cancel(); if (ro
 <template>
   <main class="crm-app" :data-route="route" :data-record-id="activeRecordId || ''">
     <div v-if="loading" class="crm-state full"><Icon icon="tabler:loader-2" class="spin" /> Opening CRM…</div>
-    <section v-else-if="needsCreate" class="crm-chooser full" aria-label="Create your CRM workspace">
+    <section v-else-if="needsCreate && canCreate" class="crm-chooser full" aria-label="Create your CRM workspace">
       <div class="crm-chooser-card">
         <span class="crm-chooser-mark"><Icon icon="tabler:address-book" aria-hidden="true" /></span>
-        <h1>{{ canCreate ? 'Create your CRM' : 'No CRM workspace is available' }}</h1>
-        <template v-if="canCreate">
-          <p>Start with one workspace. Its objects, fields, and pipelines stay configuration-driven.</p>
-          <CrmCreate mode="initial" @created="createdWorkspace" />
-        </template>
-        <p v-else>An administrator can create a CRM workspace and share it with you.</p>
+        <h1>Create your CRM</h1>
+        <p>Start with one workspace. Its objects, fields, and pipelines stay configuration-driven.</p>
+        <CrmCreate mode="initial" @created="createdWorkspace" />
       </div>
+    </section>
+    <section v-else-if="needsCreate" class="crm-chooser full">
+      <EmptyState icon="tabler:address-book" title="No CRM workspace is available" hint="An administrator can create a CRM workspace and share it with you." />
     </section>
     <section v-else-if="candidates" class="crm-chooser full" role="dialog" aria-label="Choose a CRM workspace">
       <div class="crm-chooser-card">
