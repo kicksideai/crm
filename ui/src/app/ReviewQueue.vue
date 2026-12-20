@@ -3,10 +3,11 @@
 // first-class triage surface. Resolution is not forked here: the read model carries no Block resume handles, so
 // each item routes to the Inbox merge card, which owns the decision, record merge,
 // and durable Block resume. The display logic is shared with MergeReview.vue.
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
-import { crmErrorMessage, mergeReviews, recordsByIds, type MergeReviewRow } from '../crm-api'
+import { mergeReviews, recordsByIds, type MergeReviewRow } from '../crm-api'
 import { confidencePercent, confidenceTone, reasonLabel } from './model'
 import { displayValue, fieldSection, fieldUi, friendly, initials, objectAttributes, recordLabel, referenceTarget, relationEntries, titleField } from '../crm-model'
 import type { CrmAttribute, CrmObject, CrmRecord } from '../crm-types'
@@ -63,7 +64,7 @@ async function load() {
     const index: Record<string, CrmRecord> = {}
     if (ids.size) for (const record of await recordsByIds(props.crmId, [...ids])) index[record.record_id] = record
     records.value = index
-  } catch (cause) { error.value = crmErrorMessage(cause, 'Review queue could not load.') }
+  } catch (cause) { error.value = errMsg(cause, 'Review queue could not load.') }
   finally { loading.value = false }
 }
 function openInbox() { host.navigate('/inbox') }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
-import { applyCommands, getRecord, getRecordPanels, getTimeline, recordsByIds, crmErrorMessage } from '../crm-api'
+import { applyCommands, getRecord, getRecordPanels, getTimeline, recordsByIds } from '../crm-api'
 import { updateRecordCommands } from '../crm-commands'
 import { loadRecordPanelElement } from '../crm-panels'
 import { CRM_EVENTS, type CrmActivity, type CrmAttribute, type CrmObject, type CrmRecord, type CrmRecordPanel, type CrmValue } from '../crm-types'
@@ -19,7 +20,7 @@ import RecordRelated from './RecordRelated.vue'
 // then what it says, then what happened to it and what it is attached to.
 
 const props = withDefaults(defineProps<{ crmId: string; recordId: string; object: CrmObject; objects: CrmObject[]; attributes: CrmAttribute[]; canWrite?: boolean; revision?: number }>(), { canWrite: true, revision: 0 })
-const emit = defineEmits<{ back: []; navigate: [route: string]; changed: [] }>()
+const emit = defineEmits<{ back: []; navigate: [route: string] }>()
 
 // The chronology arrives a page at a time. A record with hundreds of calls costs
 // the page the first fifty until the reader asks for the ones before them.
@@ -94,7 +95,7 @@ async function hydrateMore(ids: string[]) {
     indexRecordNames(await recordsByIds(props.crmId, missing), props.object.type, index, props.attributes)
     names.value = index
   } catch (cause) {
-    host.toast({ severity: 'error', summary: 'Could not read connected record names', detail: crmErrorMessage(cause, 'CRM query failed.') })
+    host.toast({ severity: 'error', summary: 'Could not read connected record names', detail: errMsg(cause, 'CRM query failed.') })
   }
 }
 
@@ -118,7 +119,7 @@ async function load(options: { background?: boolean } = {}) {
     error.value = ''
   } catch (cause) {
     // A failed background read leaves the record the reader already has.
-    if (!options.background) error.value = crmErrorMessage(cause, 'Record could not load.')
+    if (!options.background) error.value = errMsg(cause, 'Record could not load.')
   }
   finally { if (!options.background) loading.value = false }
 }
@@ -133,7 +134,7 @@ async function loadMore() {
     timelineLimit.value = next
     await hydrateNames(record.value, timeline.value)
   } catch (cause) {
-    host.toast({ severity: 'error', summary: 'Could not load earlier activity', detail: crmErrorMessage(cause, 'CRM query failed.') })
+    host.toast({ severity: 'error', summary: 'Could not load earlier activity', detail: errMsg(cause, 'CRM query failed.') })
   } finally { loadingMore.value = false }
 }
 
@@ -145,8 +146,8 @@ async function save(values: Record<string, CrmValue>) {
   try {
     await applyCommands(props.crmId, commands)
     host.toast({ severity: 'success', summary: 'Record saved', detail: name.value })
-    editing.value = false; await load(); emit('changed')
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save record', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+    editing.value = false; await load()
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save record', detail: errMsg(cause, 'CRM write failed.') }) }
   finally { saving.value = false }
 }
 
@@ -156,8 +157,8 @@ async function remove() {
   try {
     await applyCommands(props.crmId, [{ type: CRM_EVENTS.recordDeleted, body: { record_id: props.recordId, object_type: props.object.type } }])
     host.toast({ severity: 'success', summary: 'Record deleted', detail: name.value })
-    emit('changed'); emit('back')
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete record', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+    emit('back')
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete record', detail: errMsg(cause, 'CRM write failed.') }) }
 }
 
 // The surface has already coalesced a burst of read-model advances into one

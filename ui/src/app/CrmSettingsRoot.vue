@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useProps } from '@wippy-fe/webcomponent-vue'
-import { bootstrap, crmErrorMessage } from '../crm-api'
+import { bootstrap } from '../crm-api'
 import type { CrmBootstrap } from '../crm-types'
 import CrmSettings from './CrmSettings.vue'
 const props = useProps<{ componentId?: string }>()
@@ -19,7 +20,7 @@ async function load() {
     data.value = boot
     canWrite.value = boot.can_write
   }
-  catch (cause) { error.value = crmErrorMessage(cause, 'CRM administration could not load.') }
+  catch (cause) { error.value = errMsg(cause, 'CRM administration could not load.') }
   finally { loading.value = false }
 }
 onMounted(load)

@@ -1,9 +1,11 @@
 import { api as a } from "@wippy-fe/proxy";
 function c(r, t) {
-  if (r instanceof Error && r.message) return r.message;
-  if (typeof r == "object" && r) {
-    const e = r;
-    return e.response?.data?.message || e.response?.data?.error || e.message || e.error || t;
+  if (r && typeof r == "object") {
+    const e = r, n = e.response?.data?.error;
+    if (typeof n == "string") return n;
+    if (n && typeof n == "object" && typeof n.message == "string")
+      return n.message;
+    if (typeof e.message == "string" && e.message) return e.message;
   }
   return t;
 }
@@ -43,11 +45,11 @@ function T(r) {
   if (!t || !Array.isArray(t.rows) || !Number.isFinite(t.total) || !Number.isFinite(t.limit) || !Number.isFinite(t.offset)) throw new Error("CRM returned an invalid page.");
   return { rows: t.rows, total: Number(t.total), limit: Number(t.limit), offset: Number(t.offset) };
 }
-function g(r) {
+function h(r) {
   return typeof r == "object" && r !== null && !Array.isArray(r);
 }
 function O(r) {
-  return g(r) && r.success === !0 && typeof r.crm_id == "string" && typeof r.workspace_label == "string" && !!r.workspace_label.trim() && typeof r.can_write == "boolean" && Array.isArray(r.objects) && Array.isArray(r.attributes) && Array.isArray(r.pipelines) && Array.isArray(r.views);
+  return h(r) && r.success === !0 && typeof r.crm_id == "string" && typeof r.workspace_label == "string" && !!r.workspace_label.trim() && typeof r.can_write == "boolean" && Array.isArray(r.objects) && Array.isArray(r.attributes) && Array.isArray(r.pipelines) && Array.isArray(r.views);
 }
 function nr(r) {
   return "provisioned" in r && r.provisioned === !1;
@@ -55,7 +57,7 @@ function nr(r) {
 async function or(r = "") {
   try {
     const t = r ? `/api/v1/workspace/crm/${encodeURIComponent(r)}` : "/api/v1/workspace/crm", { data: e } = await a.get(t);
-    if (!g(e)) throw new Error("CRM returned an invalid bootstrap response.");
+    if (!h(e)) throw new Error("CRM returned an invalid bootstrap response.");
     if (e.success === !0 && e.provisioned === !1) {
       if (typeof e.can_create != "boolean") throw new Error("CRM returned an invalid creation capability.");
       return { success: !0, provisioned: !1, can_create: e.can_create };
@@ -68,7 +70,7 @@ async function or(r = "") {
     return e;
   } catch (t) {
     if (t instanceof _) throw t;
-    const e = g(t) && g(t.response) ? t.response.data : void 0, n = E(e);
+    const e = h(t) && h(t.response) ? t.response.data : void 0, n = E(e);
     throw n ? new _(n) : new Error(c(t, "CRM could not be opened."));
   }
 }
@@ -162,7 +164,7 @@ async function wr(r) {
     throw new Error(c(t, "CRM schema could not load."));
   }
 }
-async function hr(r, t, e) {
+async function gr(r, t, e) {
   try {
     const { data: n } = await a.post(`/api/v1/workspace/crm/${encodeURIComponent(r)}/schema`, { expected_revision: t, declaration: e });
     return k(n);
@@ -170,10 +172,10 @@ async function hr(r, t, e) {
     throw new Error(c(n, "CRM schema could not be saved."));
   }
 }
-const N = "crm", j = "list_views";
-async function gr() {
+const j = "crm", M = "list_views";
+async function hr() {
   try {
-    const { data: r } = await a.get(`/api/v1/profile?namespace=${N}&key=${j}`);
+    const { data: r } = await a.get(`/api/v1/profile?namespace=${j}&key=${M}`);
     if (r?.success !== !0) throw new Error("CRM list-view preferences could not load.");
     if (r.value === null) return {};
     if (typeof r.value != "object" || Array.isArray(r.value)) throw new Error("CRM returned invalid list-view preferences.");
@@ -184,7 +186,7 @@ async function gr() {
 }
 async function br(r) {
   try {
-    const { data: t } = await a.put("/api/v1/profile", { namespace: N, key: j, value: r });
+    const { data: t } = await a.put("/api/v1/profile", { namespace: j, key: M, value: r });
     if (t?.success !== !0) throw new Error(t?.error || "CRM list-view preferences could not save.");
   } catch (t) {
     throw new Error(c(t, "CRM list-view preferences could not save."));
@@ -229,7 +231,7 @@ async function Ar(r, t) {
   }
 }
 const b = "r~";
-function M(r) {
+function N(r) {
   const t = new TextEncoder().encode(r);
   let e = "";
   for (const n of t) e += String.fromCharCode(n);
@@ -246,12 +248,12 @@ function L(r) {
   }
 }
 function P(r, t) {
-  return `${r}/${b}${M(t)}`;
+  return `${r}/${b}${N(t)}`;
 }
 function x(r) {
   if (r.length !== 2 || !r[1]?.startsWith(b)) return;
   const t = r[1].slice(b.length), e = L(t);
-  return e !== void 0 && M(e) === t ? e : void 0;
+  return e !== void 0 && N(e) === t ? e : void 0;
 }
 function Er(r) {
   if (r.length < 2) return { kind: "none" };
@@ -272,20 +274,20 @@ function Er(r) {
 function kr(r) {
   return r.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
-function Nr(r) {
+function jr(r) {
   return l(r.type);
 }
-function jr(r, t) {
+function Mr(r, t) {
   return r.filter((e) => e.object_type === t).sort((e, n) => (e.sort_order || 0) - (n.sort_order || 0));
 }
 function y(r) {
   return r.config?.ui || {};
 }
-function h(r) {
+function g(r) {
   const t = String(y(r).section ?? "").trim();
   return t === "" || t === "main" ? "main" : t === "hidden" ? "hidden" : "collapsed";
 }
-function Mr(r) {
+function Nr(r) {
   const t = Number(y(r).span);
   return t === 1 || t === 2 || t === 3 || t === 4 ? t : 2;
 }
@@ -295,10 +297,10 @@ function Ir(r) {
   if (t && ["record", "component", "principal"].includes(t.kind)) return t;
 }
 function I(r) {
-  return r.find((t) => y(t).role === "title" && h(t) !== "hidden");
+  return r.find((t) => y(t).role === "title" && g(t) !== "hidden");
 }
 function Sr(r) {
-  return r.filter((t) => y(t).role === "subtitle" && h(t) !== "hidden");
+  return r.filter((t) => y(t).role === "subtitle" && g(t) !== "hidden");
 }
 function $r(r, t) {
   return r.find((e) => e.object_type === t.type || !!t.collection && e.collection_id === t.collection);
@@ -472,7 +474,7 @@ function Vr(r, t, e) {
   ];
 }
 function zr(r, t) {
-  const e = r.filter((n) => h(n) !== "hidden" && w(t[n.attr]));
+  const e = r.filter((n) => g(n) !== "hidden" && w(t[n.attr]));
   return {
     relation: e.find(A),
     status: e.find((n) => n.data_type === "select")
@@ -481,13 +483,13 @@ function zr(r, t) {
 function vr(r) {
   const t = [], e = [], n = [];
   for (const o of r) {
-    const s = h(o);
+    const s = g(o);
     s === "hidden" ? n.push(o) : s === "collapsed" ? e.push(o) : t.push(o);
   }
   return { reading: t, system: e, hidden: n };
 }
 function Yr(r) {
-  const t = r.filter((o) => h(o) === "main" && y(o).list !== !1), e = I(t), n = e ? [e.attr] : [];
+  const t = r.filter((o) => g(o) === "main" && y(o).list !== !1), e = I(t), n = e ? [e.attr] : [];
   for (const o of t) !n.includes(o.attr) && n.length < 6 && n.push(o.attr);
   return n;
 }
@@ -521,7 +523,7 @@ export {
   Kr as E,
   mr as F,
   kr as G,
-  gr as H,
+  hr as H,
   Or as I,
   Lr as J,
   br as K,
@@ -535,22 +537,22 @@ export {
   w as S,
   dr as T,
   fr as U,
-  h as V,
+  g as V,
   Er as W,
   nr as X,
   _ as Y,
   ir as Z,
   wr as _,
-  pr as a,
+  R as a,
   Ar as a0,
   yr as a1,
   _r as a2,
   Cr as a3,
-  hr as a4,
+  gr as a4,
   or as b,
   ar as c,
-  R as d,
-  Q as e,
+  Q as d,
+  c as e,
   Ir as f,
   Pr as g,
   l as h,
@@ -558,19 +560,19 @@ export {
   Fr as j,
   v as k,
   y as l,
-  c as m,
-  Mr as n,
-  jr as o,
+  pr as m,
+  Nr as n,
+  Mr as o,
   Sr as p,
   $r as q,
   U as r,
   V as s,
   I as t,
   Yr as u,
-  Nr as v,
+  jr as v,
   P as w,
   Dr as x,
   Ur as y,
   Gr as z
 };
-//# sourceMappingURL=crm-model-B87g2fTf.js.map
+//# sourceMappingURL=crm-model-BzTJ-kfP.js.map

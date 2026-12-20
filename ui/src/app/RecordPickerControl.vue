@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
-import { bootstrap, crmErrorMessage, getRecord, listRecords } from '../crm-api'
+import { bootstrap, getRecord, listRecords } from '../crm-api'
 import type { CrmAttribute, CrmRecord } from '../crm-types'
 import { initials, objectAttributes, recordLabel, subtitleFields, displayValue } from '../crm-model'
 
@@ -45,7 +46,7 @@ async function loadSelection(value: string) {
     selected.value = record
     query.value = record ? label(record) : ''
   } catch (cause) {
-    if (run === selectionRun) { selected.value = null; query.value = ''; error.value = crmErrorMessage(cause, 'Selected record could not load.') }
+    if (run === selectionRun) { selected.value = null; query.value = ''; error.value = errMsg(cause, 'Selected record could not load.') }
   } finally { if (run === selectionRun) loading.value = false }
 }
 async function runSearch(value: string) {
@@ -55,7 +56,7 @@ async function runSearch(value: string) {
     await ensureSchema()
     rows.value = (await listRecords(props.crmId, props.objectType, { search: value.trim(), limit: 20 })).rows
     active.value = rows.value.length ? 0 : -1; open.value = true
-  } catch (cause) { rows.value = []; error.value = crmErrorMessage(cause, 'Records could not load.'); open.value = true }
+  } catch (cause) { rows.value = []; error.value = errMsg(cause, 'Records could not load.'); open.value = true }
   finally { loading.value = false }
 }
 function search(value: string) {

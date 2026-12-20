@@ -16,7 +16,6 @@ vi.mock('../crm-api', () => ({
   getSchema: vi.fn(async () => ({ revision: '7', declaration, attachmentProviders: [] })),
   readSettings: vi.fn(async () => ({})),
   bootstrap: vi.fn(async () => ({ workspace_label: 'Test' })),
-  crmErrorMessage: (_: unknown, fallback: string) => fallback,
   exportConfig: vi.fn(),
   importConfig: vi.fn(),
   writeSetting: vi.fn(),
