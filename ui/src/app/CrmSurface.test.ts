@@ -10,17 +10,22 @@ const deal: CrmRecord = { record_id: 'deal:1', object_type: 'deal', values: { na
 const lanes = { discovery: [deal.record_id], proposal: [] as string[] }
 
 const api = vi.hoisted(() => ({ bootstrap: vi.fn(), applyCommands: vi.fn() }))
+const topics = vi.hoisted(() => new Map<string, (message: unknown) => void>())
 
 vi.mock('@iconify/vue', () => ({ Icon: { template: '<span />' } }))
-vi.mock('@wippy-fe/proxy', () => ({ host: { toast: vi.fn() }, on: vi.fn(() => () => {}) }))
+vi.mock('@wippy-fe/proxy', () => ({
+  host: { toast: vi.fn() },
+  api: { get: vi.fn(), post: vi.fn() },
+  on: vi.fn((topic: string, handler: (message: unknown) => void) => { topics.set(topic, handler); return () => topics.delete(topic) }),
+}))
 vi.mock('@wippy-fe/webcomponent-vue', () => ({
-  useProps: () => ref({ route: 'deal', componentId: 'crm-1' }),
+  useProps: () => ref({ route: 'deal', componentId: '' }),
   useEvents: () => vi.fn(),
 }))
 vi.mock('../crm-api', () => ({
   bootstrap: api.bootstrap,
   applyCommands: api.applyCommands,
-  isNotProvisioned: () => false,
+  isNotProvisioned: (value: { provisioned?: boolean }) => value.provisioned === false,
   CrmWorkspaceChoice: class extends Error {},
   readModelCurrent: vi.fn(async () => ({ covered: true })),
   countRecords: vi.fn(async () => 1),
@@ -67,5 +72,20 @@ describe('CRM surface board', () => {
     expect(surface.get('button[aria-label="Board view"]').attributes('aria-pressed')).toBe('true')
     expect(column('Proposal').text()).toContain('Crate order')
     expect(column('Discovery').text()).not.toContain('Crate order')
+  })
+
+  it('leaves a CRM that is deleted while it is on screen', async () => {
+    api.bootstrap.mockReset().mockResolvedValueOnce(boot).mockResolvedValueOnce({ provisioned: false, can_create: true })
+    const surface = mount(CrmSurface)
+    await flushPromises()
+    expect(surface.text()).toContain('Crate order')
+
+    topics.get('component.crm-1')!({ topic: 'component.crm-1', data: { event: 'component.deleted', component_id: 'crm-1' } })
+    await flushPromises()
+
+    expect(api.bootstrap).toHaveBeenLastCalledWith('')
+    expect(surface.text()).not.toContain('Crate order')
+    expect(surface.text()).not.toContain('Sales')
+    expect(surface.text()).toContain('Create your CRM')
   })
 })
