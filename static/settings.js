@@ -1,5 +1,5 @@
 import { W as o, l as n } from "./wc-runtime-Be-ICKk2.js";
-import { c as i } from "./crmStyles-bezepf8D.js";
+import { c as i } from "./crmStyles-D3Wgd2Jk.js";
 import { define as r } from "@wippy-fe/proxy";
 const s = { type: "object", properties: { "component-id": { type: "string", default: "", description: "CRM component id." } } };
 class e extends o {

@@ -187,7 +187,7 @@ button { color: inherit; }
 .crm-board-card strong { font-size: 12.5px; }
 .crm-board-card small { color: var(--p-text-muted-color); font-size: 10.5px; }
 
-.crm-feed { display: grid; max-width: 880px; padding: 18px 24px 32px; }
+.crm-feed { display: grid; padding: 18px 24px 32px; }
 .crm-feed-item { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 61px; padding: 9px 4px; border-bottom: 1px solid var(--p-content-border-color); }
 .crm-activity-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; color: var(--p-primary-color); background: color-mix(in srgb, var(--p-primary-color) 10%, transparent); }
 .crm-activity-icon svg { width: 17px; height: 17px; }
@@ -357,7 +357,7 @@ button { color: inherit; }
 .crm-object-icon.large { width: 44px; height: 44px; border-radius: 11px; }
 .crm-object-icon svg { width: 17px; height: 17px; }
 .crm-object-icon.large svg { width: 22px; height: 22px; }
-.crm-settings-main { display: grid; align-content: start; gap: 14px; max-width: 1040px; padding: 18px 22px 34px; }
+.crm-settings-main { display: grid; align-content: start; gap: 14px; padding: 18px 22px 34px; }
 .crm-settings-title { display: flex; align-items: center; gap: 12px; min-height: 58px; }
 .crm-settings-title > div { min-width: 0; }
 .crm-settings-title > div > span { color: var(--p-text-muted-color); font-size: 10px; font-weight: 700; text-transform: uppercase; }
@@ -455,7 +455,7 @@ button { color: inherit; }
 .crm-review { min-height: 100%; }
 .crm-review-bar { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 13px 24px; border-bottom: 1px solid var(--p-content-border-color); }
 .crm-review-bar h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
-.crm-review-wrap { display: grid; gap: 18px; max-width: 1080px; padding: 18px 24px 32px; }
+.crm-review-wrap { display: grid; gap: 18px; padding: 18px 24px 32px; }
 .crm-review-group { display: grid; gap: 12px; }
 .crm-review-h { margin: 0; color: var(--p-text-muted-color); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .crm-merge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
