@@ -3239,6 +3239,7 @@ const Mn = { class: "crm-dialog-head" }, On = { class: "crm-dialog-body crm-form
 });
 export {
   _r as _,
-  wt as s
+  wt as a,
+  te as s
 };
-//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-Ybf9ydDD.js.map
+//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-mA-fJUhp.js.map

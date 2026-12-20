@@ -2,7 +2,7 @@ import { u as g, P as y } from "./wc-runtime-Be-ICKk2.js";
 import { defineComponent as C, ref as r, computed as k, onMounted as b, openBlock as n, createElementBlock as l, createVNode as m, unref as d, createTextVNode as M, createElementVNode as i, toDisplayString as w, createBlock as R } from "vue";
 import { b as N, e as P } from "./crm-model-BzTJ-kfP.js";
 import { Icon as p } from "@iconify/vue";
-import { _ as V } from "./CrmSettings.vue_vue_type_script_setup_true_lang-Ybf9ydDD.js";
+import { _ as V } from "./CrmSettings.vue_vue_type_script_setup_true_lang-mA-fJUhp.js";
 const x = { class: "crm-admin-root" }, B = {
   key: 0,
   class: "crm-state full"
@@ -65,4 +65,4 @@ const x = { class: "crm-admin-root" }, B = {
 export {
   j as mountConfig
 };
-//# sourceMappingURL=settings-mount-H956Husw.js.map
+//# sourceMappingURL=settings-mount-BX8RO3A1.js.map
