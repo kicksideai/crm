@@ -1,5 +1,5 @@
 import { W as o, l as r } from "./wc-runtime-Be-ICKk2.js";
-import { s as i } from "./surface-D9EVvOmc.js";
+import { s as i } from "./surface-4v6FD5q2.js";
 import { define as n } from "@wippy-fe/proxy";
 const p = { type: "object", properties: { "crm-id": { type: "string", default: "", description: "CRM workspace id." }, "component-id": { type: "string", default: "", description: "CRM component id." }, "object-type": { type: "string", default: "", description: "Declared CRM object type to search." }, placeholder: { type: "string", default: "Search records…", description: "Search input placeholder." }, value: { type: "string", default: "", description: "Selected record id." } } };
 class e extends o {
