@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.24](https://github.com/kicksideai/crm/compare/crm-v0.6.23...crm-v0.6.24) (2026-12-20)
+
+
+### Bug Fixes
+
+* **crm:** data model, review queue and timeline use the full page width ([#81](https://github.com/kicksideai/crm/issues/81)) ([7839f8b](https://github.com/kicksideai/crm/commit/7839f8bc6a00ce5e52bd879bd4350913dd1723c2))
+* **crm:** keep the board after a stage move and show the server's reason for a refused write ([#82](https://github.com/kicksideai/crm/issues/82)) ([f88007f](https://github.com/kicksideai/crm/commit/f88007fa6877a5c220263cfeb94d8a2e361c1d52))
+
 ## [0.6.23](https://github.com/kicksideai/crm/compare/crm-v0.6.22...crm-v0.6.23) (2026-12-19)
 
 
