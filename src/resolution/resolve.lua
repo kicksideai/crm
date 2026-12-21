@@ -1,3 +1,4 @@
+local component = require("component")
 local aliases = require("aliases")
 local reader = require("reader")
 local writer = require("writer")
@@ -135,7 +136,7 @@ function M.resolve(crm_id: string, input: unknown): (ResolveResult?, error?)
     crm_id = trim(crm_id)
     if crm_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "crm_id required" }) end
 
-    local allowed, access_err = writer.require_access(crm_id, (require("component").ACCESS.WRITE :: integer))
+    local allowed, access_err = writer.require_access(crm_id, (component.ACCESS.WRITE :: integer))
     if not allowed then return nil, access_err end
 
     local args, shape_err = request(input)
