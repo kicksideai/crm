@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: crm_build
+entries:
+- name: definition
+  kind: ns.definition
+  meta: {title: CRM UI build inputs}
+- name: ui_kit
+  kind: ns.dependency
+  component: kickside/ui-kit
+  version: '*'

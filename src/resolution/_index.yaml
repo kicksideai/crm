@@ -108,6 +108,8 @@ entries:
     kind: function.lua
     meta:
       comment: Durable Block arm for CRM merge review; creates a correlated crm_merge_review inbox item.
+      # The item this arm creates, as the app's own route.
+      answer_route: /inbox/crm-merge-review:{dataflow_id}:{signal_id}
     source: file://merge_arm.lua
     method: arm_block
     modules: [funcs, security]

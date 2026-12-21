@@ -7,7 +7,7 @@ local types = require("types")
 local M = {}
 
 type ComponentMeta = { label: unknown?, title: unknown?, name: unknown? }
-type ComponentRow = { component_id: unknown?, meta: unknown? }
+type ComponentRow = { component_id: unknown?, meta: unknown?, deleting_at: unknown? }
 type Located = { crm_id: string, label: string }
 
 local function trim(v: unknown): string
@@ -25,7 +25,8 @@ function M.label(row: unknown): string
     return label
 end
 
--- readable lists the CRMs the caller can read, oldest first.
+-- readable lists the CRMs the caller can read, oldest first. A CRM whose deletion is
+-- accepted is leaving: its data is being torn down, so it is not offered.
 function M.readable(): ({ Located }?, error?)
     local rows, err = component.query({
         impl_ids = { types.CRM_IMPL },
@@ -38,7 +39,7 @@ function M.readable(): ({ Located }?, error?)
     local out: { Located } = {}
     for _, row in ipairs(type(rows) == "table" and rows :: { ComponentRow } or {}) do
         local id = trim(row.component_id)
-        if id ~= "" then out[#out + 1] = { crm_id = id, label = M.label(row) } end
+        if id ~= "" and trim(row.deleting_at) == "" then out[#out + 1] = { crm_id = id, label = M.label(row) } end
     end
     return out, nil
 end

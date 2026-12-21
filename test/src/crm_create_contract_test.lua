@@ -23,6 +23,7 @@ type Bootstrap = {
     crm_id: string,
     workspace_label: string,
     can_write: boolean,
+    can_delete: boolean,
     objects: { unknown },
     attributes: { unknown },
     pipelines: { unknown },
@@ -51,6 +52,7 @@ local function bootstrap(value: unknown): Bootstrap
         crm_id = tostring(result.crm_id),
         workspace_label = tostring(result.workspace_label),
         can_write = result.can_write == true,
+        can_delete = result.can_delete == true,
         objects = type(result.objects) == "table" and (result.objects :: { unknown }) or {},
         attributes = type(result.attributes) == "table" and (result.attributes :: { unknown }) or {},
         pipelines = type(result.pipelines) == "table" and (result.pipelines :: { unknown }) or {},
@@ -93,6 +95,25 @@ local function define_tests()
             test.eq(body.provisioned, false)
             test.eq(body.can_create, true)
             test.is_nil(body.error)
+        end)
+
+        test.it("does not open a CRM whose deletion is accepted", function()
+            local execute = funcs.new():with_actor(actor(uuid.v4())):with_scope(scope()) :: Executor
+            local result, create_err = create_as(execute, "create:" .. uuid.v4(), "Leaving CRM", nil)
+            test.is_nil(create_err)
+            local workspace = created(result)
+            local db = assert(sql.get("app:db"))
+            local _, mark_err = db:execute("UPDATE kickside_components SET deleting_at = $1 WHERE component_id = $2",
+                { time.now():utc():format(time.RFC3339), workspace.component_id })
+            db:release()
+            test.is_nil(mark_err, tostring(mark_err))
+
+            local resolved, err = execute:call(CREATE_PROBE, { resolve_bootstrap = true })
+            test.is_nil(err)
+            local response = map(resolved)
+            test.is_nil(response.crm_id)
+            test.eq(response.status, 200)
+            test.eq(map(response.body).provisioned, false)
         end)
     end)
     test.describe("CRM creation idempotency", function()
@@ -147,6 +168,8 @@ local function define_tests()
             test.eq(payload.crm_id, first.component_id)
             test.eq(payload.workspace_label, "Sales CRM")
             test.eq(payload.can_write, true)
+            -- The creator holds DELETE and the harness scope passes the schema administration gate.
+            test.eq(payload.can_delete, true)
             test.is_table(payload.objects)
             test.is_table(payload.attributes)
             test.is_table(payload.pipelines)

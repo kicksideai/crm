@@ -11,7 +11,11 @@
     "package.json"
   ],
   "type": "module",
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ],
   "dependencies": {
+    "@kickside/ui-kit": "*",
     "@wippy-fe/theme": "0.0.70",
     "@wippy-fe/webcomponent-core": "0.0.70",
     "@wippy-fe/webcomponent-vue": "0.0.70",
@@ -76,6 +80,7 @@
   "scripts": {
     "build": "vite build && node scripts/sync-static.mjs",
     "dev": "vite build --watch",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
   }
 }

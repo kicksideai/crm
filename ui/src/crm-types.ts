@@ -155,6 +155,7 @@ export interface CrmBootstrap {
   crm_id: string
   workspace_label: string
   can_write: boolean
+  can_delete?: boolean
   objects: CrmObject[]
   attributes: CrmAttribute[]
   pipelines: CrmPipeline[]

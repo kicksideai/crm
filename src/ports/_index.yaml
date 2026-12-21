@@ -11,7 +11,7 @@ entries:
       thread_id:
         type: string
         picker: wc-component-picker
-        class: crm
+        class: workspace.crm
         required: true
         role: primary
         title: CRM

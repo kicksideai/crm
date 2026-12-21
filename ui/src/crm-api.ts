@@ -1,3 +1,4 @@
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { api } from '@wippy-fe/proxy'
 import { type CrmActivity, type CrmBootstrap, type CrmCommand, type CrmFilter, type CrmRecord, type CrmRecordPanel, type CrmSchemaDeclaration, type CrmSchemaState, type CrmSort } from './crm-types'
 
@@ -12,15 +13,6 @@ export interface MergeReviewRow {
   confidence?: number; reason?: string; evidence_hash?: string; resolved_by?: string; resolved_at?: string; updated_at?: string
 }
 export interface BoardLane { records: Array<{ record_id: string; position: number }>; total: number }
-
-function message(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message) return error.message
-  if (typeof error === 'object' && error) {
-    const row = error as { response?: { data?: { error?: string; message?: string } }; error?: string; message?: string }
-    return row.response?.data?.message || row.response?.data?.error || row.message || row.error || fallback
-  }
-  return fallback
-}
 
 export interface WorkspaceCandidate { crm_id: string; component_id: string; label: string }
 
@@ -113,7 +105,7 @@ export async function bootstrap(componentId = ''): Promise<CrmBootstrap | CrmNot
     const responseData = isObject(error) && isObject(error.response) ? error.response.data : undefined
     const candidates = workspaceCandidates(responseData)
     if (candidates) throw new CrmWorkspaceChoice(candidates)
-    throw new Error(message(error, 'CRM could not be opened.'))
+    throw new Error(errMsg(error, 'CRM could not be opened.'))
   }
 }
 
@@ -121,7 +113,12 @@ async function query<T>(crmId: string, body: Record<string, unknown>): Promise<T
   try {
     const { data } = await api.post<Envelope<T>>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}/query`, body)
     return assertSuccess(data, 'CRM query failed.')
-  } catch (error) { throw new Error(message(error, 'CRM query failed.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM query failed.')) }
+}
+
+// Resolves once the read model covers every event committed so far, so a read that follows is current.
+export async function readModelCurrent(crmId: string): Promise<void> {
+  await query<unknown>(crmId, { kind: 'current' })
 }
 
 export interface ListOptions { filters?: CrmFilter[]; sort?: CrmSort; search?: string; limit?: number; offset?: number }
@@ -170,7 +167,7 @@ export async function getRecordPanels(crmId: string, objectType: string): Promis
       panels.push({ tag: panel.tag, title: panel.title, order: Number(panel.order), object_types: panel.object_types })
     }
     return panels
-  } catch (error) { throw new Error(message(error, 'CRM record panels could not load.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM record panels could not load.')) }
 }
 
 // The real membership board, bound to an explicit collection -- lanes with honest per-lane
@@ -197,7 +194,14 @@ export async function applyCommands(crmId: string, commands: CrmCommand[]): Prom
   try {
     const { data } = await api.post<Envelope<never>>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}/apply`, { commands })
     if (data?.success !== true) throw new Error(data?.error || 'CRM write failed.')
-  } catch (error) { throw new Error(message(error, 'CRM write failed.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM write failed.')) }
+}
+
+export async function deleteCrm(crmId: string): Promise<void> {
+  try {
+    const { data } = await api.delete<{ success?: boolean; error?: string }>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}`)
+    if (data?.success !== true) throw new Error(data?.error || 'The CRM could not be deleted.')
+  } catch (error) { throw new Error(errMsg(error, 'The CRM could not be deleted.')) }
 }
 
 function schemaState(payload: unknown): CrmSchemaState {
@@ -217,14 +221,14 @@ export async function getSchema(crmId: string): Promise<CrmSchemaState> {
   try {
     const { data } = await api.get<unknown>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}/schema`)
     return schemaState(data)
-  } catch (error) { throw new Error(message(error, 'CRM schema could not load.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM schema could not load.')) }
 }
 
 export async function applySchema(crmId: string, expectedRevision: string, declaration: CrmSchemaDeclaration): Promise<CrmSchemaState> {
   try {
     const { data } = await api.post<unknown>(`/api/v1/workspace/crm/${encodeURIComponent(crmId)}/schema`, { expected_revision: expectedRevision, declaration })
     return schemaState(data)
-  } catch (error) { throw new Error(message(error, 'CRM schema could not be saved.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM schema could not be saved.')) }
 }
 
 // Per-user list state (columns, sort, density, private saved views) on the canonical
@@ -241,14 +245,14 @@ export async function readListViews(): Promise<ListViewsState> {
     if (data.value === null) return {}
     if (typeof data.value !== 'object' || Array.isArray(data.value)) throw new Error('CRM returned invalid list-view preferences.')
     return data.value as ListViewsState
-  } catch (error) { throw new Error(message(error, 'CRM list-view preferences could not load.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM list-view preferences could not load.')) }
 }
 
 export async function writeListViews(value: ListViewsState): Promise<void> {
   try {
     const { data } = await api.put<{ success: boolean; error?: string }>('/api/v1/profile', { namespace: PROFILE_NS, key: PROFILE_KEY, value })
     if (data?.success !== true) throw new Error(data?.error || 'CRM list-view preferences could not save.')
-  } catch (error) { throw new Error(message(error, 'CRM list-view preferences could not save.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM list-view preferences could not save.')) }
 }
 
 export interface SchemaImportResult { changed: boolean; revision: string; source_hash: string }
@@ -258,7 +262,7 @@ export async function importConfig(crmId: string, expectedRevision: string, arti
     if (data?.success !== true) throw new Error(data?.error || 'Configuration import failed.')
     if (!data.result || typeof data.result.changed !== 'boolean' || typeof data.result.revision !== 'string' || typeof data.result.source_hash !== 'string') throw new Error('Configuration import returned an invalid result.')
     return data.result as SchemaImportResult
-  } catch (error) { throw new Error(message(error, 'Configuration import failed.')) }
+  } catch (error) { throw new Error(errMsg(error, 'Configuration import failed.')) }
 }
 
 export async function exportConfig(crmId: string): Promise<Record<string, unknown>> {
@@ -267,7 +271,7 @@ export async function exportConfig(crmId: string): Promise<Record<string, unknow
     if (data?.success !== true) throw new Error(data?.error || 'Configuration export failed.')
     if (!data.config || typeof data.config !== 'object') throw new Error('Configuration export is empty.')
     return data.config
-  } catch (error) { throw new Error(message(error, 'Configuration export failed.')) }
+  } catch (error) { throw new Error(errMsg(error, 'Configuration export failed.')) }
 }
 
 export async function readSettings(): Promise<Record<string, unknown>> {
@@ -276,14 +280,13 @@ export async function readSettings(): Promise<Record<string, unknown>> {
     if (data?.success !== true || !Array.isArray(data.settings)) throw new Error('CRM returned invalid settings.')
     const rows = data.settings
     return Object.fromEntries(rows.map((row: { key: string; value?: unknown; default?: unknown }) => [row.key, row.value ?? row.default]))
-  } catch (error) { throw new Error(message(error, 'CRM settings could not load.')) }
+  } catch (error) { throw new Error(errMsg(error, 'CRM settings could not load.')) }
 }
 
 export async function writeSetting(key: string, value: unknown): Promise<void> {
   try {
     const { data } = await api.put<Envelope<never>>('/api/v1/settings', { namespace: 'kickside.crm', key, value })
     if (data?.success !== true) throw new Error(data?.error || 'Setting could not be saved.')
-  } catch (error) { throw new Error(message(error, 'Setting could not be saved.')) }
+  } catch (error) { throw new Error(errMsg(error, 'Setting could not be saved.')) }
 }
 
-export { message as crmErrorMessage }

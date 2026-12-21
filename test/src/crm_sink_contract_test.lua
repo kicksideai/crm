@@ -275,7 +275,7 @@ local function define_conditional()
             local crm_id = map(map(declaration.config_schema).crm_id)
             test.eq(crm_id.type, "string")
             test.eq(crm_id.picker, "wc-component-picker")
-            test.eq(crm_id.class, "crm")
+            test.eq(crm_id.class, types.THREAD_CLASS)
 
             local input = map(assert(json.decode(tostring(declaration.input_schema))))
             test.eq(map(map(input.properties).from_stage_id).type, "string")

@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { componentDeletionEvent } from '@kickside/ui-kit/componentRealtime'
+import { errMsg } from '@kickside/ui-kit/errMsg'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { on } from '@wippy-fe/proxy'
 import { useEvents, useProps } from '@wippy-fe/webcomponent-vue'
-import { bootstrap, isNotProvisioned, CrmWorkspaceChoice, crmErrorMessage, type WorkspaceCandidate } from '../crm-api'
+import { bootstrap, isNotProvisioned, CrmWorkspaceChoice, readModelCurrent, type WorkspaceCandidate } from '../crm-api'
 import { coalesce } from '../crm-refresh'
 import type { CrmBootstrap, CrmObject } from '../crm-types'
 import { recordFromRoute } from '../crm-route'
@@ -27,7 +30,7 @@ const canWrite = ref(true)
 const candidates = ref<WorkspaceCandidate[] | null>(null)
 // The component id chosen from the workspace chooser overrides the host-supplied one.
 const chosenId = ref('')
-// Every read-model advance bumps this counter; the active view watches it and
+// Every committed write, once the read model has applied it, bumps this counter; the active view watches it and
 // refetches its own query. The bootstrap (workspace, objects, fields, pipelines,
 // views) is schema state and is deliberately not part of that reaction.
 const dataRevision = ref(0)
@@ -69,13 +72,23 @@ async function recheckSchema() {
   } catch { /* the surface keeps the schema it already has */ }
 }
 
-const dataRefresh = coalesce(() => {
+// A thread event says a write committed; the read model applies it a moment later. The
+// views refetch only once the read model has covered it, so the refetch is never stale.
+// A failed wait leaves the views as they are and the next event tries again.
+async function advance() {
+  const run = loadRun
+  const crmId = data.value?.crm_id
+  if (!crmId) return
+  try { await readModelCurrent(crmId) } catch { return }
+  if (run !== loadRun) return
   dataRevision.value++
   const now = Date.now()
   if (now - lastSchemaCheck < SCHEMA_RECHECK_MS) return
   lastSchemaCheck = now
   void recheckSchema()
-}, { quietMs: QUIET_MS, maxWaitMs: CEILING_MS })
+}
+
+const dataRefresh = coalesce(() => { void advance() }, { quietMs: QUIET_MS, maxWaitMs: CEILING_MS })
 
 // Reserved routes address workbench surfaces that are not object types.
 const RESERVED = new Set(['review', 'model'])
@@ -143,23 +156,35 @@ function navigate(next: string) {
 async function load() {
   const run = ++loadRun
   loading.value = true; error.value = ''; candidates.value = null; needsCreate.value = false
+  unsubscribe?.(); unsubscribe = undefined
   try {
     const boot = await bootstrap(suppliedId.value)
     if (run !== loadRun) return
-    if (isNotProvisioned(boot)) { needsCreate.value = true; canCreate.value = boot.can_create; data.value = null; unsubscribe?.(); return }
+    if (isNotProvisioned(boot)) { needsCreate.value = true; canCreate.value = boot.can_create; data.value = null; return }
     data.value = boot
     canWrite.value = boot.can_write
-    unsubscribe?.()
-    // A read-model advance is a record-data signal, never a schema one: it moves
-    // the revision the active view reacts to and never re-runs this bootstrap.
-    unsubscribe = on(`kickside.thread.${boot.crm_id}.projection.kickside.crm:read_model`, () => dataRefresh.signal())
+    // A thread event is a record-data signal, never a schema one: it moves the revision
+    // the active view reacts to and never re-runs this bootstrap.
+    const offThread = on(`kickside.thread.${boot.crm_id}`, () => dataRefresh.signal())
+    // The CRM is a component: its deletion, from any surface, is a workspace change and
+    // re-runs the bootstrap without it, as the surface's own delete does.
+    const crmId = boot.crm_id
+    const offComponent = on(`component.${crmId}`, (message: unknown) => {
+      if (componentDeletionEvent(message, crmId)?.event === 'component.deleted') crmDeleted()
+    })
+    unsubscribe = () => { offThread(); offComponent() }
   } catch (cause) {
     if (run !== loadRun) return
     if (cause instanceof CrmWorkspaceChoice) { candidates.value = cause.candidates; data.value = null }
-    else error.value = crmErrorMessage(cause, 'CRM could not be opened.')
+    else error.value = errMsg(cause, 'CRM could not be opened.')
   } finally {
     if (run === loadRun) loading.value = false
   }
+}
+
+function crmDeleted() {
+  chosenId.value = ''
+  void load()
 }
 
 function createdWorkspace(event: { id: string }) {
@@ -180,16 +205,16 @@ onBeforeUnmount(() => { loadRun++; unsubscribe?.(); dataRefresh.cancel(); if (ro
 <template>
   <main class="crm-app" :data-route="route" :data-record-id="activeRecordId || ''">
     <div v-if="loading" class="crm-state full"><Icon icon="tabler:loader-2" class="spin" /> Opening CRM…</div>
-    <section v-else-if="needsCreate" class="crm-chooser full" aria-label="Create your CRM workspace">
+    <section v-else-if="needsCreate && canCreate" class="crm-chooser full" aria-label="Create your CRM workspace">
       <div class="crm-chooser-card">
         <span class="crm-chooser-mark"><Icon icon="tabler:address-book" aria-hidden="true" /></span>
-        <h1>{{ canCreate ? 'Create your CRM' : 'No CRM workspace is available' }}</h1>
-        <template v-if="canCreate">
-          <p>Start with one workspace. Its objects, fields, and pipelines stay configuration-driven.</p>
-          <CrmCreate mode="initial" @created="createdWorkspace" />
-        </template>
-        <p v-else>An administrator can create a CRM workspace and share it with you.</p>
+        <h1>Create your CRM</h1>
+        <p>Start with one workspace. Its objects, fields, and pipelines stay configuration-driven.</p>
+        <CrmCreate mode="initial" @created="createdWorkspace" />
       </div>
+    </section>
+    <section v-else-if="needsCreate" class="crm-chooser full">
+      <EmptyState icon="tabler:address-book" title="No CRM workspace is available" hint="An administrator can create a CRM workspace and share it with you." />
     </section>
     <section v-else-if="candidates" class="crm-chooser full" role="dialog" aria-label="Choose a CRM workspace">
       <div class="crm-chooser-card">
@@ -210,14 +235,14 @@ onBeforeUnmount(() => { loadRun++; unsubscribe?.(); dataRefresh.cancel(); if (ro
       <CrmSidebar :crm-id="data.crm_id" :objects="data.objects" :active-object="activeObject?.type" :active-surface="surface" :workspace-label="workspaceLabel" :can-write="canWrite" :revision="dataRevision" @navigate="navigate" />
       <section class="crm-content">
         <ReviewQueue v-if="surface === 'review'" :crm-id="data.crm_id" :objects="data.objects" :attributes="data.attributes" :can-write="canWrite" />
-        <CrmSettings v-else-if="surface === 'model'" :crm-id="data.crm_id" :initial="data" :can-write="canWrite" @changed="data = $event" />
+        <CrmSettings v-else-if="surface === 'model'" :crm-id="data.crm_id" :initial="data" :can-write="canWrite" :can-delete="data.can_delete === true" @changed="data = $event" @deleted="crmDeleted" />
         <div v-else-if="activeObject && unresolvedRecord" class="crm-state full" data-test="unresolved-record">
           <Icon icon="tabler:file-off" />
           <div><strong>Record not found</strong><span>This address does not name a record in {{ activeObject.label }}.</span></div>
           <button class="crm-button" @click="navigate(activeObject.type)">Back to {{ activeObject.label }}</button>
         </div>
-        <RecordDetail v-else-if="activeObject && activeRecordId" :key="activeRecordId" :crm-id="data.crm_id" :record-id="activeRecordId" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :can-write="canWrite" :revision="dataRevision" @back="navigate(activeObject.type)" @navigate="navigate" @changed="load" />
-        <RecordsView v-else-if="activeObject" :key="activeObject.type" :crm-id="data.crm_id" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :pipelines="data.pipelines" :views="data.views" :can-write="canWrite" :revision="dataRevision" @navigate="navigate" @changed="load" />
+        <RecordDetail v-else-if="activeObject && activeRecordId" :key="activeRecordId" :crm-id="data.crm_id" :record-id="activeRecordId" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :can-write="canWrite" :revision="dataRevision" @back="navigate(activeObject.type)" @navigate="navigate" />
+        <RecordsView v-else-if="activeObject" :key="activeObject.type" :crm-id="data.crm_id" :object="activeObject" :objects="data.objects" :attributes="data.attributes" :pipelines="data.pipelines" :views="data.views" :can-write="canWrite" :revision="dataRevision" @navigate="navigate" />
         <div v-else-if="unknownObjectType" class="crm-state full" data-test="unknown-object">
           <Icon icon="tabler:category-off" />
           <div><strong>Not found</strong><span>This CRM has nothing called “{{ unknownObjectType }}”.</span></div>

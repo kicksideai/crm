@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.6.25](https://github.com/kicksideai/crm/compare/crm-v0.6.24...crm-v0.6.25) (2026-12-21)
+
+
+### Bug Fixes
+
+* **crm:** a person without a CRM workspace sees the shared empty state ([#84](https://github.com/kicksideai/crm/issues/84)) ([af2886b](https://github.com/kicksideai/crm/commit/af2886b1cd3f700999d0df13cb1a986863de8ac5))
+
+## [0.6.24](https://github.com/kicksideai/crm/compare/crm-v0.6.23...crm-v0.6.24) (2026-12-20)
+
+
+### Bug Fixes
+
+* **crm:** data model, review queue and timeline use the full page width ([#81](https://github.com/kicksideai/crm/issues/81)) ([7839f8b](https://github.com/kicksideai/crm/commit/7839f8bc6a00ce5e52bd879bd4350913dd1723c2))
+* **crm:** keep the board after a stage move and show the server's reason for a refused write ([#82](https://github.com/kicksideai/crm/issues/82)) ([f88007f](https://github.com/kicksideai/crm/commit/f88007fa6877a5c220263cfeb94d8a2e361c1d52))
+
+## [0.6.23](https://github.com/kicksideai/crm/compare/crm-v0.6.22...crm-v0.6.23) (2026-12-19)
+
+
+### Bug Fixes
+
+* **crm:** delete a CRM on its own and keep sidebar counts current ([#77](https://github.com/kicksideai/crm/issues/77)) ([0bfd1de](https://github.com/kicksideai/crm/commit/0bfd1defd4ec269546928c78e235262f8e62cd3a))
+* **crm:** pickers name the stored CRM thread class ([#80](https://github.com/kicksideai/crm/issues/80)) ([6246a45](https://github.com/kicksideai/crm/commit/6246a45ba19d706748df97528252a4a3e8624761))
+
+## [0.6.22](https://github.com/kicksideai/crm/compare/crm-v0.6.21...crm-v0.6.22) (2026-12-15)
+
+
+### Bug Fixes
+
+* **crm:** make tool input schemas provider compatible ([#75](https://github.com/kicksideai/crm/issues/75)) ([5abfab9](https://github.com/kicksideai/crm/commit/5abfab9fec2a8a60557f27955be839162f57539c))
+
 ## [0.6.21](https://github.com/kicksideai/crm/compare/crm-v0.6.20...crm-v0.6.21) (2026-12-12)
 
 

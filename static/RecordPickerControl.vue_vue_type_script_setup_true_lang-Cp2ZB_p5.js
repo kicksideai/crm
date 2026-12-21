@@ -1,6 +1,6 @@
 import { defineComponent as P, ref as m, computed as G, watch as j, onBeforeUnmount as H, openBlock as u, createElementBlock as n, createElementVNode as y, normalizeClass as S, toDisplayString as h, unref as p, createBlock as J, createVNode as V, createCommentVNode as x, createTextVNode as B, Fragment as Q, renderList as W, withModifiers as X } from "vue";
+import { o as Y, x as D, d as Z, p as ee, i as ae, T as te, e as E, A as le, b as oe } from "./crm-model-BzTJ-kfP.js";
 import { Icon as k } from "@iconify/vue";
-import { o as Y, x as D, e as Z, p as ee, i as ae, T as te, m as E, A as le, b as oe } from "./crm-model-BAtPi1Pd.js";
 const re = {
   key: 0,
   class: "crm-avatar small"
@@ -27,12 +27,12 @@ const re = {
   setup(g, { emit: A }) {
     const l = g, w = A, s = m(""), i = m([]), c = m(null), o = m(-1), r = m(!1), d = m(!1), v = m("");
     let f, _ = 0;
-    const T = `crm-picker-${Math.random().toString(36).slice(2)}`, I = m(l.attributes || []), C = G(() => Y(I.value, l.objectType));
+    const M = `crm-picker-${Math.random().toString(36).slice(2)}`, T = m(l.attributes || []), C = G(() => Y(T.value, l.objectType));
     async function F() {
-      if (I.value.length || !l.crmId) return;
+      if (T.value.length || !l.crmId) return;
       const e = await oe(l.crmId);
       if ("provisioned" in e) throw new Error("No CRM workspace has been created yet.");
-      I.value = e.attributes;
+      T.value = e.attributes;
     }
     function b(e) {
       return Z(e, C.value);
@@ -91,7 +91,7 @@ const re = {
       e.currentTarget.contains(e.relatedTarget) || (r.value = !1);
     }
     return j(() => l.attributes, (e) => {
-      e?.length && (I.value = e);
+      e?.length && (T.value = e);
     }, { immediate: !0 }), j(() => [l.crmId, l.modelValue], ([, e]) => q(String(e || "")), { immediate: !0 }), H(() => {
       f && clearTimeout(f);
     }), (e, t) => (u(), n("div", {
@@ -113,8 +113,8 @@ const re = {
           disabled: g.disabled,
           role: "combobox",
           "aria-expanded": r.value,
-          "aria-controls": T,
-          "aria-activedescendant": o.value >= 0 ? `${T}-option-${o.value}` : void 0,
+          "aria-controls": M,
+          "aria-activedescendant": o.value >= 0 ? `${M}-option-${o.value}` : void 0,
           "aria-autocomplete": "list",
           onFocus: t[0] || (t[0] = (a) => R(s.value)),
           onInput: t[1] || (t[1] = (a) => L(a.target.value)),
@@ -131,7 +131,7 @@ const re = {
       ], 2),
       r.value ? (u(), n("div", {
         key: 0,
-        id: T,
+        id: M,
         class: "crm-picker-menu",
         role: "listbox"
       }, [
@@ -144,14 +144,14 @@ const re = {
         ])) : v.value ? (u(), n("div", se, [
           V(p(k), { icon: "tabler:alert-circle" }),
           B(h(v.value), 1)
-        ])) : (u(!0), n(Q, { key: 2 }, W(i.value, (a, M) => (u(), n("button", {
-          id: `${T}-option-${M}`,
+        ])) : (u(!0), n(Q, { key: 2 }, W(i.value, (a, I) => (u(), n("button", {
+          id: `${M}-option-${I}`,
           key: a.record_id,
           type: "button",
-          class: S({ active: M === o.value }),
+          class: S({ active: I === o.value }),
           role: "option",
-          "aria-selected": M === o.value,
-          onMouseenter: (O) => o.value = M,
+          "aria-selected": I === o.value,
+          onMouseenter: (O) => o.value = I,
           onMousedown: X((O) => N(a), ["prevent"])
         }, [
           y("span", ce, h(p(D)(b(a))), 1),
@@ -169,4 +169,4 @@ const re = {
 export {
   be as _
 };
-//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-BfA6TgHk.js.map
+//# sourceMappingURL=RecordPickerControl.vue_vue_type_script_setup_true_lang-Cp2ZB_p5.js.map

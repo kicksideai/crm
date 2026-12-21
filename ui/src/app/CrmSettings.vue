@@ -1,16 +1,17 @@
 <script setup lang="ts">
+import { errMsg } from '@kickside/ui-kit/errMsg'
 import { computed, onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
-import { applySchema, bootstrap, crmErrorMessage, exportConfig, getSchema, importConfig, readSettings, writeSetting } from '../crm-api'
+import { applySchema, bootstrap, deleteCrm, exportConfig, getSchema, importConfig, readSettings, writeSetting } from '../crm-api'
 import type { AttributeConfig, CrmAttribute, CrmBootstrap, CrmObject, CrmSchemaDeclaration, CrmSchemaState, PipelineStage } from '../crm-types'
 import { apiName, objectAttributes, objectPipeline, stages } from '../crm-model'
 import SettingsObjectDialog from './SettingsObjectDialog.vue'
 import SettingsFieldDialog from './SettingsFieldDialog.vue'
 import SettingsPipelineDialog from './SettingsPipelineDialog.vue'
 
-const props = withDefaults(defineProps<{ crmId?: string; initial?: CrmBootstrap; canWrite?: boolean }>(), { canWrite: true })
-const emit = defineEmits<{ changed: [bootstrap: CrmBootstrap] }>()
+const props = withDefaults(defineProps<{ crmId?: string; initial?: CrmBootstrap; canWrite?: boolean; canDelete?: boolean }>(), { canWrite: true, canDelete: false })
+const emit = defineEmits<{ changed: [bootstrap: CrmBootstrap]; deleted: [] }>()
 const data = ref<CrmBootstrap | null>(props.initial || null)
 const selected = ref('')
 const loading = ref(true)
@@ -35,11 +36,11 @@ async function load(prefer = selected.value) {
     if ('provisioned' in workspace) throw new Error('No CRM workspace has been created yet.')
     revision.value = schema.revision
     attachmentProviders.value = schema.attachmentProviders
-    const fresh: CrmBootstrap = { success: true, crm_id: crmId, workspace_label: workspace.workspace_label, can_write: props.canWrite, ...schema.declaration }
+    const fresh: CrmBootstrap = { success: true, crm_id: crmId, workspace_label: workspace.workspace_label, can_write: props.canWrite, can_delete: props.canDelete, ...schema.declaration }
     data.value = fresh; retention.value = Number(stored.thread_event_retention_days || 365)
     selected.value = fresh.objects.some((object) => object.type === prefer) ? prefer : fresh.objects[0]?.type || ''
     emit('changed', fresh)
-  } catch (cause) { error.value = crmErrorMessage(cause, 'CRM settings could not load.') }
+  } catch (cause) { error.value = errMsg(cause, 'CRM settings could not load.') }
   finally { loading.value = false }
 }
 function closeDialog() { dialog.value = ''; editingObject.value = null; editingField.value = null }
@@ -80,7 +81,7 @@ async function saveObject(value: { label: string; type: string; icon: string; ti
       attributes = [...attributes, { object_type: type, attr, data_type: 'text', label: value.titleLabel, sort_order: 10, system: true, config: { ui: { role: 'title', section: 'main', span: 4, list: true, form: true } } }]
     }
     await commitSchema({ ...declaration, objects, attributes }); host.toast({ severity: 'success', summary: editingObject.value ? 'Object updated' : 'Object created', detail: value.label }); closeDialog(); selected.value = type
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save object', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save object', detail: errMsg(cause, 'CRM write failed.') }) }
   finally { busy.value = false }
 }
 async function removeObject() {
@@ -96,7 +97,7 @@ async function removeObject() {
     await commitSchema({ ...declaration, remove: { objects: [{ object_id: object.id || object.type }], ...(declarations.length ? { declarations } : {}) } })
     host.toast({ severity: 'success', summary: 'Object deleted', detail: object.label })
   }
-  catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete object', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete object', detail: errMsg(cause, 'CRM write failed.') }) }
 }
 async function saveField(value: { label: string; attr: string; data_type: string; config: AttributeConfig; sort_order: number }) {
   if (!value.attr) return
@@ -106,7 +107,7 @@ async function saveField(value: { label: string; attr: string; data_type: string
     const attribute: CrmAttribute = { ...(editingField.value || {}), object_type: selected.value, attr: value.attr, data_type: value.data_type, label: value.label, config: value.config, sort_order: value.sort_order || (currentFields.value.length + 1) * 10, system: editingField.value?.system === true }
     await commitSchema({ ...declaration, attributes: [...declaration.attributes.filter((item) => !(item.object_type === selected.value && item.attr === value.attr)), attribute] })
     host.toast({ severity: 'success', summary: editingField.value ? 'Field updated' : 'Field created', detail: value.label }); closeDialog()
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save field', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save field', detail: errMsg(cause, 'CRM write failed.') }) }
   finally { busy.value = false }
 }
 async function removeField(field: CrmAttribute) {
@@ -118,7 +119,7 @@ async function removeField(field: CrmAttribute) {
     await commitSchema({ ...declaration, remove: { attributes: [{ object_id: currentObject.value?.id || selected.value, field_id: field.id || field.attr }] } })
     host.toast({ severity: 'success', summary: 'Field deleted', detail: field.label })
   }
-  catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete field', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete field', detail: errMsg(cause, 'CRM write failed.') }) }
 }
 async function savePipeline(value: { label: string; collection_id: string; stages: PipelineStage[] }) {
   busy.value = true
@@ -128,12 +129,22 @@ async function savePipeline(value: { label: string; collection_id: string; stage
     const pipeline = { collection_id: value.collection_id, object_type: selected.value, label: value.label, stages: normalized }
     await commitSchema({ ...declaration, pipelines: [...declaration.pipelines.filter((item) => item.collection_id !== value.collection_id), pipeline] })
     host.toast({ severity: 'success', summary: 'Pipeline saved', detail: value.label }); closeDialog()
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save pipeline', detail: crmErrorMessage(cause, 'CRM write failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not save pipeline', detail: errMsg(cause, 'CRM write failed.') }) }
   finally { busy.value = false }
 }
 async function saveRetention() {
   try { await writeSetting('thread_event_retention_days', retention.value); host.toast({ severity: 'success', summary: 'Retention saved', detail: `${retention.value} days` }) }
-  catch (cause) { host.toast({ severity: 'error', summary: 'Could not save retention', detail: crmErrorMessage(cause, 'Setting write failed.') }) }
+  catch (cause) { host.toast({ severity: 'error', summary: 'Could not save retention', detail: errMsg(cause, 'Setting write failed.') }) }
+}
+async function removeCrm() {
+  if (!data.value) return
+  const accepted = await host.confirm({ header: 'Delete this CRM', message: `Delete ${data.value.workspace_label} with all of its objects, fields, and records? This cannot be undone.`, icon: 'tabler:trash', acceptLabel: 'Delete CRM', rejectLabel: 'Cancel', acceptClass: 'p-button-danger' })
+  if (!accepted) return
+  try {
+    await deleteCrm(data.value.crm_id)
+    host.toast({ severity: 'success', summary: 'CRM deleted', detail: data.value.workspace_label })
+    emit('deleted')
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Could not delete CRM', detail: errMsg(cause, 'The CRM could not be deleted.') }) }
 }
 async function pickImport(event: Event) {
   const input = event.target as HTMLInputElement
@@ -143,7 +154,7 @@ async function pickImport(event: Event) {
       const result = await importConfig(data.value.crm_id, revision.value, JSON.parse(await file.text()))
       host.toast({ severity: 'success', summary: 'Configuration imported', detail: result.changed ? 'The CRM schema was updated.' : 'The CRM schema was already current.' })
       await load(selected.value)
-    } catch (cause) { host.toast({ severity: 'error', summary: 'Import failed', detail: crmErrorMessage(cause, 'Configuration import failed.') }) }
+    } catch (cause) { host.toast({ severity: 'error', summary: 'Import failed', detail: errMsg(cause, 'Configuration import failed.') }) }
   }
   input.value = ''
 }
@@ -159,7 +170,7 @@ async function exportConfigFile() {
     document.body.appendChild(anchor); anchor.click(); anchor.remove()
     URL.revokeObjectURL(url)
     host.toast({ severity: 'success', summary: 'Configuration exported', detail: 'Downloaded schema JSON' })
-  } catch (cause) { host.toast({ severity: 'error', summary: 'Export failed', detail: crmErrorMessage(cause, 'Configuration export failed.') }) }
+  } catch (cause) { host.toast({ severity: 'error', summary: 'Export failed', detail: errMsg(cause, 'Configuration export failed.') }) }
   finally { busy.value = false }
 }
 onMounted(() => load())
@@ -169,7 +180,7 @@ onMounted(() => load())
   <div v-if="loading" class="crm-state"><Icon icon="tabler:loader-2" class="spin" /> Loading CRM settings…</div>
   <div v-else-if="error" class="crm-state error" role="alert"><Icon icon="tabler:alert-circle" /><div><strong>Settings could not load</strong><span>{{ error }}</span></div><button class="crm-button" @click="load()">Try again</button></div>
   <section v-else-if="data" class="crm-settings">
-    <header class="crm-page-head"><div><span class="crm-eyebrow">CRM control</span><h1>Data model</h1><p>Objects, fields, relationships, and pipelines.</p></div><div class="crm-page-actions"><span v-if="!canWrite" class="crm-pill"><Icon icon="tabler:eye" />Read-only</span><button class="crm-button" :disabled="busy" @click="exportConfigFile"><Icon icon="tabler:download" />Export JSON</button><label v-if="canWrite" class="crm-button"><Icon icon="tabler:upload" />Import JSON<input class="crm-file-input" type="file" accept="application/json,.json" @change="pickImport" /></label><button v-if="canWrite" class="crm-button primary" @click="openObject()"><Icon icon="tabler:plus" />New object</button></div></header>
+    <header class="crm-page-head"><div><span class="crm-eyebrow">CRM control</span><h1>Data model</h1><p>Objects, fields, relationships, and pipelines.</p></div><div class="crm-page-actions"><span v-if="!canWrite" class="crm-pill"><Icon icon="tabler:eye" />Read-only</span><button class="crm-button" :disabled="busy" @click="exportConfigFile"><Icon icon="tabler:download" />Export JSON</button><label v-if="canWrite" class="crm-button"><Icon icon="tabler:upload" />Import JSON<input class="crm-file-input" type="file" accept="application/json,.json" @change="pickImport" /></label><button v-if="canWrite" class="crm-button primary" @click="openObject()"><Icon icon="tabler:plus" />New object</button><button v-if="canDelete" class="crm-button danger-text" @click="removeCrm"><Icon icon="tabler:trash" />Delete CRM</button></div></header>
     <div class="crm-settings-layout">
       <aside class="crm-settings-objects"><button v-for="object in data.objects" :key="object.type" :class="{ active: selected === object.type }" @click="selected = object.type"><span class="crm-object-icon"><Icon :icon="object.icon || 'tabler:category'" /></span><span><strong>{{ object.label }}</strong><small>{{ objectAttributes(data.attributes, object.type).length }} fields</small></span><Icon icon="tabler:chevron-right" /></button></aside>
       <main v-if="currentObject" class="crm-settings-main">

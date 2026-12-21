@@ -8,7 +8,7 @@ modules:
     - name: kickside/component
       version: 0.3.40
     - name: kickside/contract
-      version: 0.3.16
+      version: 0.3.17
     - name: kickside/core
       version: 0.3.69
     - name: kickside/crm

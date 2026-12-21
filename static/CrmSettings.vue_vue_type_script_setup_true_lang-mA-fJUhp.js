@@ -1,181 +1,181 @@
-import { openBlock as c, createElementBlock as m, mergeProps as z, createElementVNode as o, renderSlot as T, createTextVNode as B, toDisplayString as j, resolveComponent as vt, resolveDirective as Ut, withDirectives as $, createBlock as U, resolveDynamicComponent as jt, withCtx as G, createCommentVNode as h, normalizeClass as tt, computed as K, createVNode as w, Transition as ne, Fragment as q, defineComponent as ht, reactive as Dt, onMounted as Nt, unref as v, withKeys as oe, vModelText as A, renderList as Q, vModelSelect as X, vModelCheckbox as yt, ref as H } from "vue";
+import { openBlock as c, createElementBlock as m, mergeProps as D, createElementVNode as o, renderSlot as T, createTextVNode as B, toDisplayString as j, resolveComponent as vt, resolveDirective as Ut, withDirectives as $, createBlock as U, resolveDynamicComponent as jt, withCtx as G, createCommentVNode as h, normalizeClass as tt, computed as q, createVNode as C, Transition as oe, Fragment as Z, defineComponent as ht, reactive as zt, onMounted as Nt, unref as v, withKeys as re, vModelText as A, renderList as Q, vModelSelect as X, vModelCheckbox as yt, ref as H } from "vue";
+import { G as rt, y as Ht, o as It, q as ae, _ as ie, $ as le, b as se, e as W, a0 as de, a1 as ue, a2 as ce, a3 as be, a4 as pe } from "./crm-model-BzTJ-kfP.js";
 import { Icon as S } from "@iconify/vue";
-import { loadByTagName as re, host as I } from "@wippy-fe/proxy";
-import { G as rt, y as Ht, o as It, q as ie, Z as ae, _ as le, b as se, m as Z, $ as de, a0 as ue, a1 as ce, a2 as be } from "./crm-model-BAtPi1Pd.js";
-import { s as kt, B as Ct, b as Wt, c as Kt, d as Et, f as dt, R as qt, L as pe, e as ot, v as st, g as me, U as fe, I as Bt, h as ge, r as Zt, i as ye, j as ve, k as he, C as ke, m as Ce, S as we, _ as xe, x as St, n as $e } from "./wc-runtime-Be-ICKk2.js";
+import { loadByTagName as me, host as I } from "@wippy-fe/proxy";
+import { s as kt, B as Ct, b as Wt, c as Kt, d as Et, f as dt, R as qt, L as fe, e as ot, v as st, g as ge, U as ye, I as Bt, h as ve, r as Zt, i as he, j as ke, k as Ce, C as we, m as xe, S as $e, _ as Se, x as St, n as je } from "./wc-runtime-Be-ICKk2.js";
 var Yt = {
   name: "TimesIcon",
   extends: kt
 };
-function Se(t) {
-  return Pe(t) || Le(t) || _e(t) || je();
-}
-function je() {
-  throw new TypeError(`Invalid attempt to spread non-iterable instance.
-In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
-}
-function _e(t, e) {
-  if (t) {
-    if (typeof t == "string") return _t(t, e);
-    var n = {}.toString.call(t).slice(8, -1);
-    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? _t(t, e) : void 0;
-  }
-}
 function Le(t) {
-  if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
+  return ze(t) || De(t) || Pe(t) || _e();
 }
-function Pe(t) {
-  if (Array.isArray(t)) return _t(t);
-}
-function _t(t, e) {
-  (e == null || e > t.length) && (e = t.length);
-  for (var n = 0, i = Array(e); n < e; n++) i[n] = t[n];
-  return i;
-}
-function ze(t, e, n, i, s, a) {
-  return c(), m("svg", z({
-    width: "14",
-    height: "14",
-    viewBox: "0 0 14 14",
-    fill: "none",
-    xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), Se(e[0] || (e[0] = [o("path", {
-    d: "M8.01186 7.00933L12.27 2.75116C12.341 2.68501 12.398 2.60524 12.4375 2.51661C12.4769 2.42798 12.4982 2.3323 12.4999 2.23529C12.5016 2.13827 12.4838 2.0419 12.4474 1.95194C12.4111 1.86197 12.357 1.78024 12.2884 1.71163C12.2198 1.64302 12.138 1.58893 12.0481 1.55259C11.9581 1.51625 11.8617 1.4984 11.7647 1.50011C11.6677 1.50182 11.572 1.52306 11.4834 1.56255C11.3948 1.60204 11.315 1.65898 11.2488 1.72997L6.99067 5.98814L2.7325 1.72997C2.59553 1.60234 2.41437 1.53286 2.22718 1.53616C2.03999 1.53946 1.8614 1.61529 1.72901 1.74767C1.59663 1.88006 1.5208 2.05865 1.5175 2.24584C1.5142 2.43303 1.58368 2.61419 1.71131 2.75116L5.96948 7.00933L1.71131 11.2675C1.576 11.403 1.5 11.5866 1.5 11.7781C1.5 11.9696 1.576 12.1532 1.71131 12.2887C1.84679 12.424 2.03043 12.5 2.2219 12.5C2.41338 12.5 2.59702 12.424 2.7325 12.2887L6.99067 8.03052L11.2488 12.2887C11.3843 12.424 11.568 12.5 11.7594 12.5C11.9509 12.5 12.1346 12.424 12.27 12.2887C12.4053 12.1532 12.4813 11.9696 12.4813 11.7781C12.4813 11.5866 12.4053 11.403 12.27 11.2675L8.01186 7.00933Z",
-    fill: "currentColor"
-  }, null, -1)])), 16);
-}
-Yt.render = ze;
-var Xt = {
-  name: "WindowMaximizeIcon",
-  extends: kt
-};
-function De(t) {
-  return Ae(t) || Be(t) || Ie(t) || Ee();
-}
-function Ee() {
+function _e() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function Ie(t, e) {
+function Pe(t, e) {
   if (t) {
     if (typeof t == "string") return Lt(t, e);
     var n = {}.toString.call(t).slice(8, -1);
     return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Lt(t, e) : void 0;
   }
 }
-function Be(t) {
+function De(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function Ae(t) {
+function ze(t) {
   if (Array.isArray(t)) return Lt(t);
 }
 function Lt(t, e) {
   (e == null || e > t.length) && (e = t.length);
-  for (var n = 0, i = Array(e); n < e; n++) i[n] = t[n];
-  return i;
+  for (var n = 0, a = Array(e); n < e; n++) a[n] = t[n];
+  return a;
 }
-function Oe(t, e, n, i, s, a) {
-  return c(), m("svg", z({
+function Ee(t, e, n, a, s, i) {
+  return c(), m("svg", D({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), De(e[0] || (e[0] = [o("path", {
+  }, t.pti()), Le(e[0] || (e[0] = [o("path", {
+    d: "M8.01186 7.00933L12.27 2.75116C12.341 2.68501 12.398 2.60524 12.4375 2.51661C12.4769 2.42798 12.4982 2.3323 12.4999 2.23529C12.5016 2.13827 12.4838 2.0419 12.4474 1.95194C12.4111 1.86197 12.357 1.78024 12.2884 1.71163C12.2198 1.64302 12.138 1.58893 12.0481 1.55259C11.9581 1.51625 11.8617 1.4984 11.7647 1.50011C11.6677 1.50182 11.572 1.52306 11.4834 1.56255C11.3948 1.60204 11.315 1.65898 11.2488 1.72997L6.99067 5.98814L2.7325 1.72997C2.59553 1.60234 2.41437 1.53286 2.22718 1.53616C2.03999 1.53946 1.8614 1.61529 1.72901 1.74767C1.59663 1.88006 1.5208 2.05865 1.5175 2.24584C1.5142 2.43303 1.58368 2.61419 1.71131 2.75116L5.96948 7.00933L1.71131 11.2675C1.576 11.403 1.5 11.5866 1.5 11.7781C1.5 11.9696 1.576 12.1532 1.71131 12.2887C1.84679 12.424 2.03043 12.5 2.2219 12.5C2.41338 12.5 2.59702 12.424 2.7325 12.2887L6.99067 8.03052L11.2488 12.2887C11.3843 12.424 11.568 12.5 11.7594 12.5C11.9509 12.5 12.1346 12.424 12.27 12.2887C12.4053 12.1532 12.4813 11.9696 12.4813 11.7781C12.4813 11.5866 12.4053 11.403 12.27 11.2675L8.01186 7.00933Z",
+    fill: "currentColor"
+  }, null, -1)])), 16);
+}
+Yt.render = Ee;
+var Xt = {
+  name: "WindowMaximizeIcon",
+  extends: kt
+};
+function Ie(t) {
+  return Oe(t) || Me(t) || Ae(t) || Be();
+}
+function Be() {
+  throw new TypeError(`Invalid attempt to spread non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
+}
+function Ae(t, e) {
+  if (t) {
+    if (typeof t == "string") return _t(t, e);
+    var n = {}.toString.call(t).slice(8, -1);
+    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? _t(t, e) : void 0;
+  }
+}
+function Me(t) {
+  if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
+}
+function Oe(t) {
+  if (Array.isArray(t)) return _t(t);
+}
+function _t(t, e) {
+  (e == null || e > t.length) && (e = t.length);
+  for (var n = 0, a = Array(e); n < e; n++) a[n] = t[n];
+  return a;
+}
+function Fe(t, e, n, a, s, i) {
+  return c(), m("svg", D({
+    width: "14",
+    height: "14",
+    viewBox: "0 0 14 14",
+    fill: "none",
+    xmlns: "http://www.w3.org/2000/svg"
+  }, t.pti()), Ie(e[0] || (e[0] = [o("path", {
     "fill-rule": "evenodd",
     "clip-rule": "evenodd",
     d: "M7 14H11.8C12.3835 14 12.9431 13.7682 13.3556 13.3556C13.7682 12.9431 14 12.3835 14 11.8V2.2C14 1.61652 13.7682 1.05694 13.3556 0.644365C12.9431 0.231785 12.3835 0 11.8 0H2.2C1.61652 0 1.05694 0.231785 0.644365 0.644365C0.231785 1.05694 0 1.61652 0 2.2V7C0 7.15913 0.063214 7.31174 0.175736 7.42426C0.288258 7.53679 0.44087 7.6 0.6 7.6C0.75913 7.6 0.911742 7.53679 1.02426 7.42426C1.13679 7.31174 1.2 7.15913 1.2 7V2.2C1.2 1.93478 1.30536 1.68043 1.49289 1.49289C1.68043 1.30536 1.93478 1.2 2.2 1.2H11.8C12.0652 1.2 12.3196 1.30536 12.5071 1.49289C12.6946 1.68043 12.8 1.93478 12.8 2.2V11.8C12.8 12.0652 12.6946 12.3196 12.5071 12.5071C12.3196 12.6946 12.0652 12.8 11.8 12.8H7C6.84087 12.8 6.68826 12.8632 6.57574 12.9757C6.46321 13.0883 6.4 13.2409 6.4 13.4C6.4 13.5591 6.46321 13.7117 6.57574 13.8243C6.68826 13.9368 6.84087 14 7 14ZM9.77805 7.42192C9.89013 7.534 10.0415 7.59788 10.2 7.59995C10.3585 7.59788 10.5099 7.534 10.622 7.42192C10.7341 7.30985 10.798 7.15844 10.8 6.99995V3.94242C10.8066 3.90505 10.8096 3.86689 10.8089 3.82843C10.8079 3.77159 10.7988 3.7157 10.7824 3.6623C10.756 3.55552 10.701 3.45698 10.622 3.37798C10.5099 3.2659 10.3585 3.20202 10.2 3.19995H7.00002C6.84089 3.19995 6.68828 3.26317 6.57576 3.37569C6.46324 3.48821 6.40002 3.64082 6.40002 3.79995C6.40002 3.95908 6.46324 4.11169 6.57576 4.22422C6.68828 4.33674 6.84089 4.39995 7.00002 4.39995H8.80006L6.19997 7.00005C6.10158 7.11005 6.04718 7.25246 6.04718 7.40005C6.04718 7.54763 6.10158 7.69004 6.19997 7.80005C6.30202 7.91645 6.44561 7.98824 6.59997 8.00005C6.75432 7.98824 6.89791 7.91645 6.99997 7.80005L9.60002 5.26841V6.99995C9.6021 7.15844 9.66598 7.30985 9.77805 7.42192ZM1.4 14H3.8C4.17066 13.9979 4.52553 13.8498 4.78763 13.5877C5.04973 13.3256 5.1979 12.9707 5.2 12.6V10.2C5.1979 9.82939 5.04973 9.47452 4.78763 9.21242C4.52553 8.95032 4.17066 8.80215 3.8 8.80005H1.4C1.02934 8.80215 0.674468 8.95032 0.412371 9.21242C0.150274 9.47452 0.00210008 9.82939 0 10.2V12.6C0.00210008 12.9707 0.150274 13.3256 0.412371 13.5877C0.674468 13.8498 1.02934 13.9979 1.4 14ZM1.25858 10.0586C1.29609 10.0211 1.34696 10 1.4 10H3.8C3.85304 10 3.90391 10.0211 3.94142 10.0586C3.97893 10.0961 4 10.147 4 10.2V12.6C4 12.6531 3.97893 12.704 3.94142 12.7415C3.90391 12.779 3.85304 12.8 3.8 12.8H1.4C1.34696 12.8 1.29609 12.779 1.25858 12.7415C1.22107 12.704 1.2 12.6531 1.2 12.6V10.2C1.2 10.147 1.22107 10.0961 1.25858 10.0586Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Xt.render = Oe;
+Xt.render = Fe;
 var Gt = {
   name: "WindowMinimizeIcon",
   extends: kt
 };
-function Me(t) {
-  return Ve(t) || Re(t) || Te(t) || Fe();
+function Te(t) {
+  return Ne(t) || Ue(t) || Ve(t) || Re();
 }
-function Fe() {
+function Re() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function Te(t, e) {
+function Ve(t, e) {
   if (t) {
     if (typeof t == "string") return Pt(t, e);
     var n = {}.toString.call(t).slice(8, -1);
     return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Pt(t, e) : void 0;
   }
 }
-function Re(t) {
+function Ue(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function Ve(t) {
+function Ne(t) {
   if (Array.isArray(t)) return Pt(t);
 }
 function Pt(t, e) {
   (e == null || e > t.length) && (e = t.length);
-  for (var n = 0, i = Array(e); n < e; n++) i[n] = t[n];
-  return i;
+  for (var n = 0, a = Array(e); n < e; n++) a[n] = t[n];
+  return a;
 }
-function Ue(t, e, n, i, s, a) {
-  return c(), m("svg", z({
+function He(t, e, n, a, s, i) {
+  return c(), m("svg", D({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), Me(e[0] || (e[0] = [o("path", {
+  }, t.pti()), Te(e[0] || (e[0] = [o("path", {
     "fill-rule": "evenodd",
     "clip-rule": "evenodd",
     d: "M11.8 0H2.2C1.61652 0 1.05694 0.231785 0.644365 0.644365C0.231785 1.05694 0 1.61652 0 2.2V7C0 7.15913 0.063214 7.31174 0.175736 7.42426C0.288258 7.53679 0.44087 7.6 0.6 7.6C0.75913 7.6 0.911742 7.53679 1.02426 7.42426C1.13679 7.31174 1.2 7.15913 1.2 7V2.2C1.2 1.93478 1.30536 1.68043 1.49289 1.49289C1.68043 1.30536 1.93478 1.2 2.2 1.2H11.8C12.0652 1.2 12.3196 1.30536 12.5071 1.49289C12.6946 1.68043 12.8 1.93478 12.8 2.2V11.8C12.8 12.0652 12.6946 12.3196 12.5071 12.5071C12.3196 12.6946 12.0652 12.8 11.8 12.8H7C6.84087 12.8 6.68826 12.8632 6.57574 12.9757C6.46321 13.0883 6.4 13.2409 6.4 13.4C6.4 13.5591 6.46321 13.7117 6.57574 13.8243C6.68826 13.9368 6.84087 14 7 14H11.8C12.3835 14 12.9431 13.7682 13.3556 13.3556C13.7682 12.9431 14 12.3835 14 11.8V2.2C14 1.61652 13.7682 1.05694 13.3556 0.644365C12.9431 0.231785 12.3835 0 11.8 0ZM6.368 7.952C6.44137 7.98326 6.52025 7.99958 6.6 8H9.8C9.95913 8 10.1117 7.93678 10.2243 7.82426C10.3368 7.71174 10.4 7.55913 10.4 7.4C10.4 7.24087 10.3368 7.08826 10.2243 6.97574C10.1117 6.86321 9.95913 6.8 9.8 6.8H8.048L10.624 4.224C10.73 4.11026 10.7877 3.95982 10.7849 3.80438C10.7822 3.64894 10.7192 3.50063 10.6093 3.3907C10.4994 3.28077 10.3511 3.2178 10.1956 3.21506C10.0402 3.21232 9.88974 3.27002 9.776 3.376L7.2 5.952V4.2C7.2 4.04087 7.13679 3.88826 7.02426 3.77574C6.91174 3.66321 6.75913 3.6 6.6 3.6C6.44087 3.6 6.28826 3.66321 6.17574 3.77574C6.06321 3.88826 6 4.04087 6 4.2V7.4C6.00042 7.47975 6.01674 7.55862 6.048 7.632C6.07656 7.70442 6.11971 7.7702 6.17475 7.82524C6.2298 7.88029 6.29558 7.92344 6.368 7.952ZM1.4 8.80005H3.8C4.17066 8.80215 4.52553 8.95032 4.78763 9.21242C5.04973 9.47452 5.1979 9.82939 5.2 10.2V12.6C5.1979 12.9707 5.04973 13.3256 4.78763 13.5877C4.52553 13.8498 4.17066 13.9979 3.8 14H1.4C1.02934 13.9979 0.674468 13.8498 0.412371 13.5877C0.150274 13.3256 0.00210008 12.9707 0 12.6V10.2C0.00210008 9.82939 0.150274 9.47452 0.412371 9.21242C0.674468 8.95032 1.02934 8.80215 1.4 8.80005ZM3.94142 12.7415C3.97893 12.704 4 12.6531 4 12.6V10.2C4 10.147 3.97893 10.0961 3.94142 10.0586C3.90391 10.0211 3.85304 10 3.8 10H1.4C1.34696 10 1.29609 10.0211 1.25858 10.0586C1.22107 10.0961 1.2 10.147 1.2 10.2V12.6C1.2 12.6531 1.22107 12.704 1.25858 12.7415C1.29609 12.779 1.34696 12.8 1.4 12.8H3.8C3.85304 12.8 3.90391 12.779 3.94142 12.7415Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Gt.render = Ue;
+Gt.render = He;
 var Jt = {
   name: "SpinnerIcon",
   extends: kt
 };
-function Ne(t) {
-  return qe(t) || Ke(t) || We(t) || He();
+function We(t) {
+  return Ye(t) || Ze(t) || qe(t) || Ke();
 }
-function He() {
+function Ke() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function We(t, e) {
+function qe(t, e) {
   if (t) {
-    if (typeof t == "string") return zt(t, e);
+    if (typeof t == "string") return Dt(t, e);
     var n = {}.toString.call(t).slice(8, -1);
-    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? zt(t, e) : void 0;
+    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Dt(t, e) : void 0;
   }
 }
-function Ke(t) {
+function Ze(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function qe(t) {
-  if (Array.isArray(t)) return zt(t);
+function Ye(t) {
+  if (Array.isArray(t)) return Dt(t);
 }
-function zt(t, e) {
+function Dt(t, e) {
   (e == null || e > t.length) && (e = t.length);
-  for (var n = 0, i = Array(e); n < e; n++) i[n] = t[n];
-  return i;
+  for (var n = 0, a = Array(e); n < e; n++) a[n] = t[n];
+  return a;
 }
-function Ze(t, e, n, i, s, a) {
-  return c(), m("svg", z({
+function Xe(t, e, n, a, s, i) {
+  return c(), m("svg", D({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), Ne(e[0] || (e[0] = [o("path", {
+  }, t.pti()), We(e[0] || (e[0] = [o("path", {
     d: "M6.99701 14C5.85441 13.999 4.72939 13.7186 3.72012 13.1832C2.71084 12.6478 1.84795 11.8737 1.20673 10.9284C0.565504 9.98305 0.165424 8.89526 0.041387 7.75989C-0.0826496 6.62453 0.073125 5.47607 0.495122 4.4147C0.917119 3.35333 1.59252 2.4113 2.46241 1.67077C3.33229 0.930247 4.37024 0.413729 5.4857 0.166275C6.60117 -0.0811796 7.76026 -0.0520535 8.86188 0.251112C9.9635 0.554278 10.9742 1.12227 11.8057 1.90555C11.915 2.01493 11.9764 2.16319 11.9764 2.31778C11.9764 2.47236 11.915 2.62062 11.8057 2.73C11.7521 2.78503 11.688 2.82877 11.6171 2.85864C11.5463 2.8885 11.4702 2.90389 11.3933 2.90389C11.3165 2.90389 11.2404 2.8885 11.1695 2.85864C11.0987 2.82877 11.0346 2.78503 10.9809 2.73C9.9998 1.81273 8.73246 1.26138 7.39226 1.16876C6.05206 1.07615 4.72086 1.44794 3.62279 2.22152C2.52471 2.99511 1.72683 4.12325 1.36345 5.41602C1.00008 6.70879 1.09342 8.08723 1.62775 9.31926C2.16209 10.5513 3.10478 11.5617 4.29713 12.1803C5.48947 12.7989 6.85865 12.988 8.17414 12.7157C9.48963 12.4435 10.6711 11.7264 11.5196 10.6854C12.3681 9.64432 12.8319 8.34282 12.8328 7C12.8328 6.84529 12.8943 6.69692 13.0038 6.58752C13.1132 6.47812 13.2616 6.41667 13.4164 6.41667C13.5712 6.41667 13.7196 6.47812 13.8291 6.58752C13.9385 6.69692 14 6.84529 14 7C14 8.85651 13.2622 10.637 11.9489 11.9497C10.6356 13.2625 8.85432 14 6.99701 14Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Jt.render = Ze;
-var Ye = `
+Jt.render = Xe;
+var Ge = `
     .p-badge {
         display: inline-flex;
         border-radius: dt('badge.border.radius');
@@ -250,12 +250,12 @@ var Ye = `
         min-width: dt('badge.xl.min.width');
         height: dt('badge.xl.height');
     }
-`, Xe = {
+`, Je = {
   root: function(e) {
-    var n = e.props, i = e.instance;
+    var n = e.props, a = e.instance;
     return ["p-badge p-component", {
       "p-badge-circle": Kt(n.value) && String(n.value).length === 1,
-      "p-badge-dot": Wt(n.value) && !i.$slots.default,
+      "p-badge-dot": Wt(n.value) && !a.$slots.default,
       "p-badge-sm": n.size === "small",
       "p-badge-lg": n.size === "large",
       "p-badge-xl": n.size === "xlarge",
@@ -267,11 +267,11 @@ var Ye = `
       "p-badge-contrast": n.severity === "contrast"
     }];
   }
-}, Ge = Ct.extend({
+}, Qe = Ct.extend({
   name: "badge",
-  style: Ye,
-  classes: Xe
-}), Je = {
+  style: Ge,
+  classes: Je
+}), tn = {
   name: "BaseBadge",
   extends: Et,
   props: {
@@ -288,7 +288,7 @@ var Ye = `
       default: null
     }
   },
-  style: Ge,
+  style: Qe,
   provide: function() {
     return {
       $pcBadge: this,
@@ -305,25 +305,25 @@ function ut(t) {
   }, ut(t);
 }
 function At(t, e, n) {
-  return (e = Qe(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+  return (e = en(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function Qe(t) {
-  var e = tn(t, "string");
+function en(t) {
+  var e = nn(t, "string");
   return ut(e) == "symbol" ? e : e + "";
 }
-function tn(t, e) {
+function nn(t, e) {
   if (ut(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
-    var i = n.call(t, e);
-    if (ut(i) != "object") return i;
+    var a = n.call(t, e);
+    if (ut(a) != "object") return a;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
 var Qt = {
   name: "Badge",
-  extends: Je,
+  extends: tn,
   inheritAttrs: !1,
   computed: {
     dataP: function() {
@@ -333,17 +333,17 @@ var Qt = {
       }, this.severity, this.severity), this.size, this.size));
     }
   }
-}, en = ["data-p"];
-function nn(t, e, n, i, s, a) {
-  return c(), m("span", z({
+}, on = ["data-p"];
+function rn(t, e, n, a, s, i) {
+  return c(), m("span", D({
     class: t.cx("root"),
-    "data-p": a.dataP
+    "data-p": i.dataP
   }, t.ptmi("root")), [T(t.$slots, "default", {}, function() {
     return [B(j(t.value), 1)];
-  })], 16, en);
+  })], 16, on);
 }
-Qt.render = nn;
-var on = `
+Qt.render = rn;
+var an = `
     .p-button {
         display: inline-flex;
         cursor: pointer;
@@ -1002,44 +1002,44 @@ function ct(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, ct(t);
 }
-function W(t, e, n) {
-  return (e = rn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function K(t, e, n) {
+  return (e = ln(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function rn(t) {
-  var e = an(t, "string");
+function ln(t) {
+  var e = sn(t, "string");
   return ct(e) == "symbol" ? e : e + "";
 }
-function an(t, e) {
+function sn(t, e) {
   if (ct(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
-    var i = n.call(t, e);
-    if (ct(i) != "object") return i;
+    var a = n.call(t, e);
+    if (ct(a) != "object") return a;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
-var ln = {
+var dn = {
   root: function(e) {
-    var n = e.instance, i = e.props;
-    return ["p-button p-component", W(W(W(W(W(W(W(W(W({
-      "p-button-icon-only": n.hasIcon && !i.label && !i.badge,
-      "p-button-vertical": (i.iconPos === "top" || i.iconPos === "bottom") && i.label,
-      "p-button-loading": i.loading,
-      "p-button-link": i.link || i.variant === "link"
-    }, "p-button-".concat(i.severity), i.severity), "p-button-raised", i.raised), "p-button-rounded", i.rounded), "p-button-text", i.text || i.variant === "text"), "p-button-outlined", i.outlined || i.variant === "outlined"), "p-button-sm", i.size === "small"), "p-button-lg", i.size === "large"), "p-button-plain", i.plain), "p-button-fluid", n.hasFluid)];
+    var n = e.instance, a = e.props;
+    return ["p-button p-component", K(K(K(K(K(K(K(K(K({
+      "p-button-icon-only": n.hasIcon && !a.label && !a.badge,
+      "p-button-vertical": (a.iconPos === "top" || a.iconPos === "bottom") && a.label,
+      "p-button-loading": a.loading,
+      "p-button-link": a.link || a.variant === "link"
+    }, "p-button-".concat(a.severity), a.severity), "p-button-raised", a.raised), "p-button-rounded", a.rounded), "p-button-text", a.text || a.variant === "text"), "p-button-outlined", a.outlined || a.variant === "outlined"), "p-button-sm", a.size === "small"), "p-button-lg", a.size === "large"), "p-button-plain", a.plain), "p-button-fluid", n.hasFluid)];
   },
   loadingIcon: "p-button-loading-icon",
   icon: function(e) {
     var n = e.props;
-    return ["p-button-icon", W({}, "p-button-icon-".concat(n.iconPos), n.label)];
+    return ["p-button-icon", K({}, "p-button-icon-".concat(n.iconPos), n.label)];
   },
   label: "p-button-label"
-}, sn = Ct.extend({
+}, un = Ct.extend({
   name: "button",
-  style: on,
-  classes: ln
-}), dn = {
+  style: an,
+  classes: dn
+}), cn = {
   name: "BaseButton",
   extends: Et,
   props: {
@@ -1128,7 +1128,7 @@ var ln = {
       default: null
     }
   },
-  style: sn,
+  style: un,
   provide: function() {
     return {
       $pcButton: this,
@@ -1145,25 +1145,25 @@ function bt(t) {
   }, bt(t);
 }
 function F(t, e, n) {
-  return (e = un(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+  return (e = bn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function un(t) {
-  var e = cn(t, "string");
+function bn(t) {
+  var e = pn(t, "string");
   return bt(e) == "symbol" ? e : e + "";
 }
-function cn(t, e) {
+function pn(t, e) {
   if (bt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
-    var i = n.call(t, e);
-    if (bt(i) != "object") return i;
+    var a = n.call(t, e);
+    if (bt(a) != "object") return a;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
 var te = {
   name: "Button",
-  extends: dn,
+  extends: cn,
   inheritAttrs: !1,
   inject: {
     $pcFluid: {
@@ -1191,7 +1191,7 @@ var te = {
       return this.icon || this.$slots.icon;
     },
     attrs: function() {
-      return z(this.asAttrs, this.a11yAttrs, this.getPTOptions("root"));
+      return D(this.asAttrs, this.a11yAttrs, this.getPTOptions("root"));
     },
     asAttrs: function() {
       return this.as === "BUTTON" ? {
@@ -1227,47 +1227,47 @@ var te = {
   directives: {
     ripple: qt
   }
-}, bn = ["data-p"], pn = ["data-p"];
-function mn(t, e, n, i, s, a) {
+}, mn = ["data-p"], fn = ["data-p"];
+function gn(t, e, n, a, s, i) {
   var x = vt("SpinnerIcon"), k = vt("Badge"), g = Ut("ripple");
   return t.asChild ? T(t.$slots, "default", {
     key: 1,
     class: tt(t.cx("root")),
-    a11yAttrs: a.a11yAttrs
-  }) : $((c(), U(jt(t.as), z({
+    a11yAttrs: i.a11yAttrs
+  }) : $((c(), U(jt(t.as), D({
     key: 0,
     class: t.cx("root"),
-    "data-p": a.dataP
-  }, a.attrs), {
+    "data-p": i.dataP
+  }, i.attrs), {
     default: G(function() {
       return [T(t.$slots, "default", {}, function() {
-        return [t.loading ? T(t.$slots, "loadingicon", z({
+        return [t.loading ? T(t.$slots, "loadingicon", D({
           key: 0,
           class: [t.cx("loadingIcon"), t.cx("icon")]
         }, t.ptm("loadingIcon")), function() {
-          return [t.loadingIcon ? (c(), m("span", z({
+          return [t.loadingIcon ? (c(), m("span", D({
             key: 0,
             class: [t.cx("loadingIcon"), t.cx("icon"), t.loadingIcon]
-          }, t.ptm("loadingIcon")), null, 16)) : (c(), U(x, z({
+          }, t.ptm("loadingIcon")), null, 16)) : (c(), U(x, D({
             key: 1,
             class: [t.cx("loadingIcon"), t.cx("icon")],
             spin: ""
           }, t.ptm("loadingIcon")), null, 16, ["class"]))];
-        }) : T(t.$slots, "icon", z({
+        }) : T(t.$slots, "icon", D({
           key: 1,
           class: [t.cx("icon")]
         }, t.ptm("icon")), function() {
-          return [t.icon ? (c(), m("span", z({
+          return [t.icon ? (c(), m("span", D({
             key: 0,
             class: [t.cx("icon"), t.icon, t.iconClass],
-            "data-p": a.dataIconP
-          }, t.ptm("icon")), null, 16, bn)) : h("", !0)];
-        }), t.label ? (c(), m("span", z({
+            "data-p": i.dataIconP
+          }, t.ptm("icon")), null, 16, mn)) : h("", !0)];
+        }), t.label ? (c(), m("span", D({
           key: 2,
           class: t.cx("label")
         }, t.ptm("label"), {
-          "data-p": a.dataLabelP
-        }), j(t.label), 17, pn)) : h("", !0), t.badge ? (c(), U(k, {
+          "data-p": i.dataLabelP
+        }), j(t.label), 17, fn)) : h("", !0), t.badge ? (c(), U(k, {
           key: 3,
           value: t.badge,
           class: tt(t.badgeClass),
@@ -1280,11 +1280,11 @@ function mn(t, e, n, i, s, a) {
     _: 3
   }, 16, ["class", "data-p"])), [[g]]);
 }
-te.render = mn;
-var fn = Ct.extend({
+te.render = gn;
+var yn = Ct.extend({
   name: "focustrap-directive"
-}), gn = me.extend({
-  style: fn
+}), vn = ge.extend({
+  style: yn
 });
 function pt(t) {
   "@babel/helpers - typeof";
@@ -1294,51 +1294,51 @@ function pt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, pt(t);
 }
-function Ot(t, e) {
+function Mt(t, e) {
   var n = Object.keys(t);
   if (Object.getOwnPropertySymbols) {
-    var i = Object.getOwnPropertySymbols(t);
-    e && (i = i.filter(function(s) {
+    var a = Object.getOwnPropertySymbols(t);
+    e && (a = a.filter(function(s) {
       return Object.getOwnPropertyDescriptor(t, s).enumerable;
-    })), n.push.apply(n, i);
+    })), n.push.apply(n, a);
   }
   return n;
 }
-function Mt(t) {
+function Ot(t) {
   for (var e = 1; e < arguments.length; e++) {
     var n = arguments[e] != null ? arguments[e] : {};
-    e % 2 ? Ot(Object(n), !0).forEach(function(i) {
-      yn(t, i, n[i]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Ot(Object(n)).forEach(function(i) {
-      Object.defineProperty(t, i, Object.getOwnPropertyDescriptor(n, i));
+    e % 2 ? Mt(Object(n), !0).forEach(function(a) {
+      hn(t, a, n[a]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Mt(Object(n)).forEach(function(a) {
+      Object.defineProperty(t, a, Object.getOwnPropertyDescriptor(n, a));
     });
   }
   return t;
 }
-function yn(t, e, n) {
-  return (e = vn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function hn(t, e, n) {
+  return (e = kn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function vn(t) {
-  var e = hn(t, "string");
+function kn(t) {
+  var e = Cn(t, "string");
   return pt(e) == "symbol" ? e : e + "";
 }
-function hn(t, e) {
+function Cn(t, e) {
   if (pt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
-    var i = n.call(t, e);
-    if (pt(i) != "object") return i;
+    var a = n.call(t, e);
+    if (pt(a) != "object") return a;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
-var kn = gn.extend("focustrap", {
+var wn = vn.extend("focustrap", {
   mounted: function(e, n) {
-    var i = n.value || {}, s = i.disabled;
+    var a = n.value || {}, s = a.disabled;
     s || (this.createHiddenFocusableElements(e, n), this.bind(e, n), this.autoElementFocus(e, n)), e.setAttribute("data-pd-focustrap", !0), this.$el = e;
   },
   updated: function(e, n) {
-    var i = n.value || {}, s = i.disabled;
+    var a = n.value || {}, s = a.disabled;
     s && this.unbind(e);
   },
   unmounted: function(e) {
@@ -1349,13 +1349,13 @@ var kn = gn.extend("focustrap", {
       return ':not(.p-hidden-focusable):not([data-p-hidden-focusable="true"])'.concat(e ?? "");
     },
     bind: function(e, n) {
-      var i = this, s = n.value || {}, a = s.onFocusIn, x = s.onFocusOut;
+      var a = this, s = n.value || {}, i = s.onFocusIn, x = s.onFocusOut;
       e.$_pfocustrap_mutationobserver = new MutationObserver(function(k) {
         k.forEach(function(g) {
           if (g.type === "childList" && !e.contains(document.activeElement)) {
             var l = function(y) {
-              var C = Bt(y) ? Bt(y, i.getComputedSelector(e.$_pfocustrap_focusableselector)) ? y : st(e, i.getComputedSelector(e.$_pfocustrap_focusableselector)) : st(y);
-              return Kt(C) ? C : y.nextSibling && l(y.nextSibling);
+              var w = Bt(y) ? Bt(y, a.getComputedSelector(e.$_pfocustrap_focusableselector)) ? y : st(e, a.getComputedSelector(e.$_pfocustrap_focusableselector)) : st(y);
+              return Kt(w) ? w : y.nextSibling && l(y.nextSibling);
             };
             ot(l(g.nextSibling));
           }
@@ -1363,7 +1363,7 @@ var kn = gn.extend("focustrap", {
       }), e.$_pfocustrap_mutationobserver.disconnect(), e.$_pfocustrap_mutationobserver.observe(e, {
         childList: !0
       }), e.$_pfocustrap_focusinlistener = function(k) {
-        return a && a(k);
+        return i && i(k);
       }, e.$_pfocustrap_focusoutlistener = function(k) {
         return x && x(k);
       }, e.addEventListener("focusin", e.$_pfocustrap_focusinlistener), e.addEventListener("focusout", e.$_pfocustrap_focusoutlistener);
@@ -1373,50 +1373,50 @@ var kn = gn.extend("focustrap", {
     },
     autoFocus: function(e) {
       this.autoElementFocus(this.$el, {
-        value: Mt(Mt({}, e), {}, {
+        value: Ot(Ot({}, e), {}, {
           autoFocus: !0
         })
       });
     },
     autoElementFocus: function(e, n) {
-      var i = n.value || {}, s = i.autoFocusSelector, a = s === void 0 ? "" : s, x = i.firstFocusableSelector, k = x === void 0 ? "" : x, g = i.autoFocus, l = g === void 0 ? !1 : g, f = st(e, "[autofocus]".concat(this.getComputedSelector(a)));
+      var a = n.value || {}, s = a.autoFocusSelector, i = s === void 0 ? "" : s, x = a.firstFocusableSelector, k = x === void 0 ? "" : x, g = a.autoFocus, l = g === void 0 ? !1 : g, f = st(e, "[autofocus]".concat(this.getComputedSelector(i)));
       l && !f && (f = st(e, this.getComputedSelector(k))), ot(f);
     },
     onFirstHiddenElementFocus: function(e) {
-      var n, i = e.currentTarget, s = e.relatedTarget, a = s === i.$_pfocustrap_lasthiddenfocusableelement || !((n = this.$el) !== null && n !== void 0 && n.contains(s)) ? st(i.parentElement, this.getComputedSelector(i.$_pfocustrap_focusableselector)) : i.$_pfocustrap_lasthiddenfocusableelement;
-      ot(a);
+      var n, a = e.currentTarget, s = e.relatedTarget, i = s === a.$_pfocustrap_lasthiddenfocusableelement || !((n = this.$el) !== null && n !== void 0 && n.contains(s)) ? st(a.parentElement, this.getComputedSelector(a.$_pfocustrap_focusableselector)) : a.$_pfocustrap_lasthiddenfocusableelement;
+      ot(i);
     },
     onLastHiddenElementFocus: function(e) {
-      var n, i = e.currentTarget, s = e.relatedTarget, a = s === i.$_pfocustrap_firsthiddenfocusableelement || !((n = this.$el) !== null && n !== void 0 && n.contains(s)) ? pe(i.parentElement, this.getComputedSelector(i.$_pfocustrap_focusableselector)) : i.$_pfocustrap_firsthiddenfocusableelement;
-      ot(a);
+      var n, a = e.currentTarget, s = e.relatedTarget, i = s === a.$_pfocustrap_firsthiddenfocusableelement || !((n = this.$el) !== null && n !== void 0 && n.contains(s)) ? fe(a.parentElement, this.getComputedSelector(a.$_pfocustrap_focusableselector)) : a.$_pfocustrap_firsthiddenfocusableelement;
+      ot(i);
     },
     createHiddenFocusableElements: function(e, n) {
-      var i = this, s = n.value || {}, a = s.tabIndex, x = a === void 0 ? 0 : a, k = s.firstFocusableSelector, g = k === void 0 ? "" : k, l = s.lastFocusableSelector, f = l === void 0 ? "" : l, y = function(D) {
-        return fe("span", {
+      var a = this, s = n.value || {}, i = s.tabIndex, x = i === void 0 ? 0 : i, k = s.firstFocusableSelector, g = k === void 0 ? "" : k, l = s.lastFocusableSelector, f = l === void 0 ? "" : l, y = function(z) {
+        return ye("span", {
           class: "p-hidden-accessible p-hidden-focusable",
           tabIndex: x,
           role: "presentation",
           "aria-hidden": !0,
           "data-p-hidden-accessible": !0,
           "data-p-hidden-focusable": !0,
-          onFocus: D?.bind(i)
+          onFocus: z?.bind(a)
         });
-      }, C = y(this.onFirstHiddenElementFocus), L = y(this.onLastHiddenElementFocus);
-      C.$_pfocustrap_lasthiddenfocusableelement = L, C.$_pfocustrap_focusableselector = g, C.setAttribute("data-pc-section", "firstfocusableelement"), L.$_pfocustrap_firsthiddenfocusableelement = C, L.$_pfocustrap_focusableselector = f, L.setAttribute("data-pc-section", "lastfocusableelement"), e.prepend(C), e.append(L);
+      }, w = y(this.onFirstHiddenElementFocus), _ = y(this.onLastHiddenElementFocus);
+      w.$_pfocustrap_lasthiddenfocusableelement = _, w.$_pfocustrap_focusableselector = g, w.setAttribute("data-pc-section", "firstfocusableelement"), _.$_pfocustrap_firsthiddenfocusableelement = w, _.$_pfocustrap_focusableselector = f, _.setAttribute("data-pc-section", "lastfocusableelement"), e.prepend(w), e.append(_);
     }
   }
 });
 function Ft() {
-  ye({
+  he({
     variableName: Zt("scrollbar.width").name
   });
 }
 function Tt() {
-  ge({
+  ve({
     variableName: Zt("scrollbar.width").name
   });
 }
-var Cn = `
+var xn = `
     .p-dialog {
         max-height: 90%;
         transform: scale(1);
@@ -1514,9 +1514,9 @@ var Cn = `
             transform: scale(0.93);
         }
     }
-`, wn = {
+`, $n = {
   mask: function(e) {
-    var n = e.position, i = e.modal;
+    var n = e.position, a = e.modal;
     return {
       position: "fixed",
       height: "100%",
@@ -1526,7 +1526,7 @@ var Cn = `
       display: "flex",
       justifyContent: n === "left" || n === "topleft" || n === "bottomleft" ? "flex-start" : n === "right" || n === "topright" || n === "bottomright" ? "flex-end" : "center",
       alignItems: n === "top" || n === "topleft" || n === "topright" ? "flex-start" : n === "bottom" || n === "bottomleft" || n === "bottomright" ? "flex-end" : "center",
-      pointerEvents: i ? "auto" : "none"
+      pointerEvents: a ? "auto" : "none"
     };
   },
   root: {
@@ -1534,19 +1534,19 @@ var Cn = `
     flexDirection: "column",
     pointerEvents: "auto"
   }
-}, xn = {
+}, Sn = {
   mask: function(e) {
-    var n = e.props, i = ["left", "right", "top", "topleft", "topright", "bottom", "bottomleft", "bottomright"], s = i.find(function(a) {
-      return a === n.position;
+    var n = e.props, a = ["left", "right", "top", "topleft", "topright", "bottom", "bottomleft", "bottomright"], s = a.find(function(i) {
+      return i === n.position;
     });
     return ["p-dialog-mask", {
       "p-overlay-mask p-overlay-mask-enter-active": n.modal
     }, s ? "p-dialog-".concat(s) : ""];
   },
   root: function(e) {
-    var n = e.props, i = e.instance;
+    var n = e.props, a = e.instance;
     return ["p-dialog p-component", {
-      "p-dialog-maximized": n.maximizable && i.maximized
+      "p-dialog-maximized": n.maximizable && a.maximized
     }];
   },
   header: "p-dialog-header",
@@ -1556,12 +1556,12 @@ var Cn = `
   pcCloseButton: "p-dialog-close-button",
   content: "p-dialog-content",
   footer: "p-dialog-footer"
-}, $n = Ct.extend({
+}, jn = Ct.extend({
   name: "dialog",
-  style: Cn,
-  classes: xn,
-  inlineStyles: wn
-}), Sn = {
+  style: xn,
+  classes: Sn,
+  inlineStyles: $n
+}), Ln = {
   name: "BaseDialog",
   extends: Et,
   props: {
@@ -1687,7 +1687,7 @@ var Cn = `
     },
     _instance: null
   },
-  style: $n,
+  style: jn,
   provide: function() {
     return {
       $pcDialog: this,
@@ -1696,13 +1696,13 @@ var Cn = `
   }
 }, wt = {
   name: "Dialog",
-  extends: Sn,
+  extends: Ln,
   inheritAttrs: !1,
   emits: ["update:visible", "show", "hide", "after-hide", "maximize", "unmaximize", "dragstart", "dragend"],
   provide: function() {
     var e = this;
     return {
-      dialogRef: K(function() {
+      dialogRef: q(function() {
         return e._instance;
       })
     };
@@ -1751,7 +1751,7 @@ var Cn = `
       this.focus();
     },
     onBeforeLeave: function() {
-      this.modal && !this.isUnstyled && $e(this.mask, "p-overlay-mask-leave-active"), this.dragging && this.documentDragEndListener && this.documentDragEndListener();
+      this.modal && !this.isUnstyled && je(this.mask, "p-overlay-mask-leave-active"), this.dragging && this.documentDragEndListener && this.documentDragEndListener();
     },
     onLeave: function() {
       this.$emit("hide"), ot(this.target), this.target = null, this.focusableClose = null, this.focusableMax = null;
@@ -1815,13 +1815,13 @@ var Cn = `
     createStyle: function() {
       if (!this.styleElement && !this.isUnstyled) {
         var e;
-        this.styleElement = document.createElement("style"), this.styleElement.type = "text/css", xe(this.styleElement, "nonce", (e = this.$primevue) === null || e === void 0 || (e = e.config) === null || e === void 0 || (e = e.csp) === null || e === void 0 ? void 0 : e.nonce), document.head.appendChild(this.styleElement);
+        this.styleElement = document.createElement("style"), this.styleElement.type = "text/css", Se(this.styleElement, "nonce", (e = this.$primevue) === null || e === void 0 || (e = e.config) === null || e === void 0 || (e = e.csp) === null || e === void 0 ? void 0 : e.nonce), document.head.appendChild(this.styleElement);
         var n = "";
-        for (var i in this.breakpoints)
+        for (var a in this.breakpoints)
           n += `
-                        @media screen and (max-width: `.concat(i, `) {
+                        @media screen and (max-width: `.concat(a, `) {
                             .p-dialog[`).concat(this.$attrSelector, `] {
-                                width: `).concat(this.breakpoints[i], ` !important;
+                                width: `).concat(this.breakpoints[a], ` !important;
                             }
                         }
                     `);
@@ -1832,7 +1832,7 @@ var Cn = `
       this.styleElement && (document.head.removeChild(this.styleElement), this.styleElement = null);
     },
     initDrag: function(e) {
-      e.target.closest("div").getAttribute("data-pc-section") !== "headeractions" && this.draggable && (this.dragging = !0, this.lastPageX = e.pageX, this.lastPageY = e.pageY, this.container.style.margin = "0", document.body.setAttribute("data-p-unselectable-text", "true"), !this.isUnstyled && we(document.body, {
+      e.target.closest("div").getAttribute("data-pc-section") !== "headeractions" && this.draggable && (this.dragging = !0, this.lastPageX = e.pageX, this.lastPageY = e.pageY, this.container.style.margin = "0", document.body.setAttribute("data-p-unselectable-text", "true"), !this.isUnstyled && $e(document.body, {
         "user-select": "none"
       }), this.$emit("dragstart", e));
     },
@@ -1846,8 +1846,8 @@ var Cn = `
       var e = this;
       this.documentDragListener = function(n) {
         if (e.dragging) {
-          var i = he(e.container), s = ke(e.container), a = n.pageX - e.lastPageX, x = n.pageY - e.lastPageY, k = e.container.getBoundingClientRect(), g = k.left + a, l = k.top + x, f = Ce(), y = getComputedStyle(e.container), C = parseFloat(y.marginLeft), L = parseFloat(y.marginTop);
-          e.container.style.position = "fixed", e.keepInViewport ? (g >= e.minX && g + i < f.width && (e.lastPageX = n.pageX, e.container.style.left = g - C + "px"), l >= e.minY && l + s < f.height && (e.lastPageY = n.pageY, e.container.style.top = l - L + "px")) : (e.lastPageX = n.pageX, e.container.style.left = g - C + "px", e.lastPageY = n.pageY, e.container.style.top = l - L + "px");
+          var a = Ce(e.container), s = we(e.container), i = n.pageX - e.lastPageX, x = n.pageY - e.lastPageY, k = e.container.getBoundingClientRect(), g = k.left + i, l = k.top + x, f = xe(), y = getComputedStyle(e.container), w = parseFloat(y.marginLeft), _ = parseFloat(y.marginTop);
+          e.container.style.position = "fixed", e.keepInViewport ? (g >= e.minX && g + a < f.width && (e.lastPageX = n.pageX, e.container.style.left = g - w + "px"), l >= e.minY && l + s < f.height && (e.lastPageY = n.pageY, e.container.style.top = l - _ + "px")) : (e.lastPageX = n.pageX, e.container.style.left = g - w + "px", e.lastPageY = n.pageY, e.container.style.top = l - _ + "px");
         }
       }, window.document.addEventListener("mousemove", this.documentDragListener);
     },
@@ -1883,11 +1883,11 @@ var Cn = `
   },
   directives: {
     ripple: qt,
-    focustrap: kn
+    focustrap: wn
   },
   components: {
     Button: te,
-    Portal: ve,
+    Portal: ke,
     WindowMinimizeIcon: Gt,
     WindowMaximizeIcon: Xt,
     TimesIcon: Yt
@@ -1904,120 +1904,120 @@ function mt(t) {
 function Rt(t, e) {
   var n = Object.keys(t);
   if (Object.getOwnPropertySymbols) {
-    var i = Object.getOwnPropertySymbols(t);
-    e && (i = i.filter(function(s) {
+    var a = Object.getOwnPropertySymbols(t);
+    e && (a = a.filter(function(s) {
       return Object.getOwnPropertyDescriptor(t, s).enumerable;
-    })), n.push.apply(n, i);
+    })), n.push.apply(n, a);
   }
   return n;
 }
 function Vt(t) {
   for (var e = 1; e < arguments.length; e++) {
     var n = arguments[e] != null ? arguments[e] : {};
-    e % 2 ? Rt(Object(n), !0).forEach(function(i) {
-      jn(t, i, n[i]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Rt(Object(n)).forEach(function(i) {
-      Object.defineProperty(t, i, Object.getOwnPropertyDescriptor(n, i));
+    e % 2 ? Rt(Object(n), !0).forEach(function(a) {
+      _n(t, a, n[a]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : Rt(Object(n)).forEach(function(a) {
+      Object.defineProperty(t, a, Object.getOwnPropertyDescriptor(n, a));
     });
   }
   return t;
 }
-function jn(t, e, n) {
-  return (e = _n(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function _n(t, e, n) {
+  return (e = Pn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function _n(t) {
-  var e = Ln(t, "string");
+function Pn(t) {
+  var e = Dn(t, "string");
   return mt(e) == "symbol" ? e : e + "";
 }
-function Ln(t, e) {
+function Dn(t, e) {
   if (mt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
-    var i = n.call(t, e);
-    if (mt(i) != "object") return i;
+    var a = n.call(t, e);
+    if (mt(a) != "object") return a;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
-var Pn = ["data-p"], zn = ["aria-labelledby", "aria-modal", "data-p"], Dn = ["id"], En = ["data-p"];
-function In(t, e, n, i, s, a) {
+var zn = ["data-p"], En = ["aria-labelledby", "aria-modal", "data-p"], In = ["id"], Bn = ["data-p"];
+function An(t, e, n, a, s, i) {
   var x = vt("Button"), k = vt("Portal"), g = Ut("focustrap");
   return c(), U(k, {
     appendTo: t.appendTo
   }, {
     default: G(function() {
-      return [s.containerVisible ? (c(), m("div", z({
+      return [s.containerVisible ? (c(), m("div", D({
         key: 0,
-        ref: a.maskRef,
+        ref: i.maskRef,
         class: t.cx("mask"),
         style: t.sx("mask", !0, {
           position: t.position,
           modal: t.modal
         }),
         onMousedown: e[1] || (e[1] = function() {
-          return a.onMaskMouseDown && a.onMaskMouseDown.apply(a, arguments);
+          return i.onMaskMouseDown && i.onMaskMouseDown.apply(i, arguments);
         }),
         onMouseup: e[2] || (e[2] = function() {
-          return a.onMaskMouseUp && a.onMaskMouseUp.apply(a, arguments);
+          return i.onMaskMouseUp && i.onMaskMouseUp.apply(i, arguments);
         }),
-        "data-p": a.dataP
-      }, t.ptm("mask")), [w(ne, z({
+        "data-p": i.dataP
+      }, t.ptm("mask")), [C(oe, D({
         name: "p-dialog",
-        onEnter: a.onEnter,
-        onAfterEnter: a.onAfterEnter,
-        onBeforeLeave: a.onBeforeLeave,
-        onLeave: a.onLeave,
-        onAfterLeave: a.onAfterLeave,
+        onEnter: i.onEnter,
+        onAfterEnter: i.onAfterEnter,
+        onBeforeLeave: i.onBeforeLeave,
+        onLeave: i.onLeave,
+        onAfterLeave: i.onAfterLeave,
         appear: ""
       }, t.ptm("transition")), {
         default: G(function() {
-          return [t.visible ? $((c(), m("div", z({
+          return [t.visible ? $((c(), m("div", D({
             key: 0,
-            ref: a.containerRef,
+            ref: i.containerRef,
             class: t.cx("root"),
             style: t.sx("root"),
             role: "dialog",
-            "aria-labelledby": a.ariaLabelledById,
+            "aria-labelledby": i.ariaLabelledById,
             "aria-modal": t.modal,
-            "data-p": a.dataP
+            "data-p": i.dataP
           }, t.ptmi("root")), [t.$slots.container ? T(t.$slots, "container", {
             key: 0,
-            closeCallback: a.close,
+            closeCallback: i.close,
             maximizeCallback: function(f) {
-              return a.maximize(f);
+              return i.maximize(f);
             },
-            initDragCallback: a.initDrag
-          }) : (c(), m(q, {
+            initDragCallback: i.initDrag
+          }) : (c(), m(Z, {
             key: 1
-          }, [t.showHeader ? (c(), m("div", z({
+          }, [t.showHeader ? (c(), m("div", D({
             key: 0,
-            ref: a.headerContainerRef,
+            ref: i.headerContainerRef,
             class: t.cx("header"),
             onMousedown: e[0] || (e[0] = function() {
-              return a.initDrag && a.initDrag.apply(a, arguments);
+              return i.initDrag && i.initDrag.apply(i, arguments);
             })
           }, t.ptm("header")), [T(t.$slots, "header", {
             class: tt(t.cx("title"))
           }, function() {
-            return [t.header ? (c(), m("span", z({
+            return [t.header ? (c(), m("span", D({
               key: 0,
-              id: a.ariaLabelledById,
+              id: i.ariaLabelledById,
               class: t.cx("title")
-            }, t.ptm("title")), j(t.header), 17, Dn)) : h("", !0)];
-          }), o("div", z({
+            }, t.ptm("title")), j(t.header), 17, In)) : h("", !0)];
+          }), o("div", D({
             class: t.cx("headerActions")
           }, t.ptm("headerActions")), [t.maximizable ? T(t.$slots, "maximizebutton", {
             key: 0,
             maximized: s.maximized,
             maximizeCallback: function(f) {
-              return a.maximize(f);
+              return i.maximize(f);
             }
           }, function() {
-            return [w(x, z({
-              ref: a.maximizableRef,
+            return [C(x, D({
+              ref: i.maximizableRef,
               autofocus: s.focusableMax,
               class: t.cx("pcMaximizeButton"),
-              onClick: a.maximize,
+              onClick: i.maximize,
               tabindex: t.maximizable ? "0" : "-1",
               unstyled: t.unstyled
             }, t.maximizeButtonProps, {
@@ -2028,7 +2028,7 @@ function In(t, e, n, i, s, a) {
                 return [T(t.$slots, "maximizeicon", {
                   maximized: s.maximized
                 }, function() {
-                  return [(c(), U(jt(a.maximizeIconComponent), z({
+                  return [(c(), U(jt(i.maximizeIconComponent), D({
                     class: [l.class, s.maximized ? t.minimizeIcon : t.maximizeIcon]
                   }, t.ptm("pcMaximizeButton").icon), null, 16, ["class"]))];
                 })];
@@ -2037,14 +2037,14 @@ function In(t, e, n, i, s, a) {
             }, 16, ["autofocus", "class", "onClick", "tabindex", "unstyled", "pt"])];
           }) : h("", !0), t.closable ? T(t.$slots, "closebutton", {
             key: 1,
-            closeCallback: a.close
+            closeCallback: i.close
           }, function() {
-            return [w(x, z({
-              ref: a.closeButtonRef,
+            return [C(x, D({
+              ref: i.closeButtonRef,
               autofocus: s.focusableClose,
               class: t.cx("pcCloseButton"),
-              onClick: a.close,
-              "aria-label": a.closeAriaLabel,
+              onClick: i.close,
+              "aria-label": i.closeAriaLabel,
               unstyled: t.unstyled
             }, t.closeButtonProps, {
               pt: t.ptm("pcCloseButton"),
@@ -2052,39 +2052,39 @@ function In(t, e, n, i, s, a) {
             }), {
               icon: G(function(l) {
                 return [T(t.$slots, "closeicon", {}, function() {
-                  return [(c(), U(jt(t.closeIcon ? "span" : "TimesIcon"), z({
+                  return [(c(), U(jt(t.closeIcon ? "span" : "TimesIcon"), D({
                     class: [t.closeIcon, l.class]
                   }, t.ptm("pcCloseButton").icon), null, 16, ["class"]))];
                 })];
               }),
               _: 3
             }, 16, ["autofocus", "class", "onClick", "aria-label", "unstyled", "pt"])];
-          }) : h("", !0)], 16)], 16)) : h("", !0), o("div", z({
-            ref: a.contentRef,
+          }) : h("", !0)], 16)], 16)) : h("", !0), o("div", D({
+            ref: i.contentRef,
             class: [t.cx("content"), t.contentClass],
             style: t.contentStyle,
-            "data-p": a.dataP
-          }, Vt(Vt({}, t.contentProps), t.ptm("content"))), [T(t.$slots, "default")], 16, En), t.footer || t.$slots.footer ? (c(), m("div", z({
+            "data-p": i.dataP
+          }, Vt(Vt({}, t.contentProps), t.ptm("content"))), [T(t.$slots, "default")], 16, Bn), t.footer || t.$slots.footer ? (c(), m("div", D({
             key: 1,
-            ref: a.footerContainerRef,
+            ref: i.footerContainerRef,
             class: t.cx("footer")
           }, t.ptm("footer")), [T(t.$slots, "footer", {}, function() {
             return [B(j(t.footer), 1)];
-          })], 16)) : h("", !0)], 64))], 16, zn)), [[g, {
+          })], 16)) : h("", !0)], 64))], 16, En)), [[g, {
             disabled: !t.modal
           }]]) : h("", !0)];
         }),
         _: 3
-      }, 16, ["onEnter", "onAfterEnter", "onBeforeLeave", "onLeave", "onAfterLeave"])], 16, Pn)) : h("", !0)];
+      }, 16, ["onEnter", "onAfterEnter", "onBeforeLeave", "onLeave", "onAfterLeave"])], 16, zn)) : h("", !0)];
     }),
     _: 3
   }, 8, ["appendTo"]);
 }
-wt.render = In;
-const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form-grid" }, On = { class: "crm-field" }, Mn = { class: "crm-field" }, Fn = ["disabled", "placeholder"], Tn = {
+wt.render = An;
+const Mn = { class: "crm-dialog-head" }, On = { class: "crm-dialog-body crm-form-grid" }, Fn = { class: "crm-field" }, Tn = { class: "crm-field" }, Rn = ["disabled", "placeholder"], Vn = {
   key: 0,
   class: "crm-field full"
-}, Rn = { class: "crm-field full" }, Vn = ["value"], Un = { class: "crm-dialog-foot" }, Nn = ["disabled"], Hn = /* @__PURE__ */ ht({
+}, Un = { class: "crm-field full" }, Nn = ["value"], Hn = { class: "crm-dialog-foot" }, Wn = ["disabled"], Kn = /* @__PURE__ */ ht({
   __name: "SettingsObjectDialog",
   props: {
     object: {},
@@ -2092,14 +2092,14 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
   },
   emits: ["close", "save"],
   setup(t, { emit: e }) {
-    const n = t, i = e, s = Dt({ label: n.object?.label || "", type: n.object?.type || "", icon: n.object?.icon || "tabler:category", titleLabel: "" }), a = () => i("close"), x = { content: { class: "crm-dialog-content" } };
-    Nt(() => re("wc-icon-picker", { timeoutMs: 8e3 }));
+    const n = t, a = e, s = zt({ label: n.object?.label || "", type: n.object?.type || "", icon: n.object?.icon || "tabler:category", titleLabel: "" }), i = () => a("close"), x = { content: { class: "crm-dialog-content" } };
+    Nt(() => me("wc-icon-picker", { timeoutMs: 8e3 }));
     function k(l) {
       const f = l.detail;
       typeof f == "string" && (s.icon = f);
     }
     function g() {
-      s.label.trim() && (!n.object && !s.titleLabel.trim() || i("save", { label: s.label.trim(), type: s.type.trim(), icon: s.icon.trim() || "tabler:category", titleLabel: s.titleLabel.trim() }));
+      s.label.trim() && (!n.object && !s.titleLabel.trim() || a("save", { label: s.label.trim(), type: s.type.trim(), icon: s.icon.trim() || "tabler:category", titleLabel: s.titleLabel.trim() }));
     }
     return (l, f) => (c(), U(v(wt), {
       visible: !0,
@@ -2110,11 +2110,11 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       pt: x,
       "aria-label": "Object",
       "onUpdate:visible": f[3] || (f[3] = (y) => {
-        y || a();
+        y || i();
       })
     }, {
       default: G(() => [
-        o("header", Bn, [
+        o("header", Mn, [
           o("div", null, [
             o("h2", null, j(t.object ? "Edit object" : "New object"), 1),
             f[4] || (f[4] = o("p", null, "One reusable record type.", -1))
@@ -2123,35 +2123,35 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             type: "button",
             class: "crm-icon-button",
             "aria-label": "Close",
-            onClick: a
+            onClick: i
           }, [
-            w(v(S), { icon: "tabler:x" })
+            C(v(S), { icon: "tabler:x" })
           ])
         ]),
-        o("div", An, [
-          o("label", On, [
+        o("div", On, [
+          o("label", Fn, [
             f[5] || (f[5] = o("span", { class: "crm-field-label" }, "Name", -1)),
             $(o("input", {
               "onUpdate:modelValue": f[0] || (f[0] = (y) => s.label = y),
               class: "crm-input",
               placeholder: "Companies",
-              onKeyup: oe(g, ["enter"])
+              onKeyup: re(g, ["enter"])
             }, null, 544), [
               [A, s.label]
             ])
           ]),
-          o("label", Mn, [
+          o("label", Tn, [
             f[6] || (f[6] = o("span", { class: "crm-field-label" }, "API name", -1)),
             $(o("input", {
               "onUpdate:modelValue": f[1] || (f[1] = (y) => s.type = y),
               class: "crm-input",
               disabled: !!t.object,
               placeholder: v(rt)(s.label)
-            }, null, 8, Fn), [
+            }, null, 8, Rn), [
               [A, s.type]
             ])
           ]),
-          t.object ? h("", !0) : (c(), m("label", Tn, [
+          t.object ? h("", !0) : (c(), m("label", Vn, [
             f[7] || (f[7] = o("span", { class: "crm-field-label" }, "Record title field", -1)),
             f[8] || (f[8] = o("span", { class: "crm-field-help" }, "The field used to identify records throughout CRM.", -1)),
             $(o("input", {
@@ -2162,20 +2162,20 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [A, s.titleLabel]
             ])
           ])),
-          o("label", Rn, [
+          o("label", Un, [
             f[9] || (f[9] = o("span", { class: "crm-field-label" }, "Icon", -1)),
             o("wc-icon-picker", {
               value: s.icon,
               fallback: "tabler:category",
               onSelect: k
-            }, null, 40, Vn)
+            }, null, 40, Nn)
           ])
         ]),
-        o("footer", Un, [
+        o("footer", Hn, [
           o("button", {
             type: "button",
             class: "crm-button",
-            onClick: a
+            onClick: i
           }, "Cancel"),
           o("button", {
             type: "button",
@@ -2183,51 +2183,51 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             disabled: t.busy || !s.label.trim() || !t.object && !s.titleLabel.trim(),
             onClick: g
           }, [
-            w(v(S), {
+            C(v(S), {
               icon: t.busy ? "tabler:loader-2" : "tabler:check",
               class: tt({ spin: t.busy })
             }, null, 8, ["icon", "class"]),
             B(j(t.busy ? "Saving…" : "Save"), 1)
-          ], 8, Nn)
+          ], 8, Wn)
         ])
       ]),
       _: 1
     }));
   }
-}), Wn = { class: "crm-dialog-head" }, Kn = { class: "crm-dialog-body crm-form-grid" }, qn = { class: "crm-field" }, Zn = { class: "crm-field" }, Yn = ["disabled", "placeholder"], Xn = { class: "crm-field" }, Gn = ["disabled"], Jn = ["value"], Qn = { class: "crm-field" }, to = {
+}), qn = { class: "crm-dialog-head" }, Zn = { class: "crm-dialog-body crm-form-grid" }, Yn = { class: "crm-field" }, Xn = { class: "crm-field" }, Gn = ["disabled", "placeholder"], Jn = { class: "crm-field" }, Qn = ["disabled"], to = ["value"], eo = { class: "crm-field" }, no = {
   key: 0,
   class: "crm-field"
-}, eo = ["value"], no = ["value"], oo = {
+}, oo = ["value"], ro = ["value"], ao = {
   key: 0,
   class: "crm-field-help"
-}, ro = {
+}, io = {
   key: 1,
   class: "crm-field full"
-}, io = { class: "crm-field" }, ao = {
+}, lo = { class: "crm-field" }, so = {
   key: 0,
   class: "crm-field"
-}, lo = ["value"], so = {
+}, uo = ["value"], co = {
   key: 1,
   class: "crm-field"
-}, uo = {
+}, bo = {
   key: 2,
   class: "crm-field"
-}, co = {
+}, po = {
   key: 3,
   class: "crm-field"
-}, bo = {
+}, mo = {
   key: 4,
   class: "crm-field"
-}, po = { class: "crm-field" }, mo = {
+}, fo = { class: "crm-field" }, go = {
   key: 3,
   class: "crm-field"
-}, fo = {
+}, yo = {
   key: 4,
   class: "crm-field"
-}, go = { class: "crm-field" }, yo = { class: "crm-field" }, vo = { class: "crm-field" }, ho = { class: "crm-field" }, ko = { class: "crm-check" }, Co = { class: "crm-check" }, wo = { class: "crm-check" }, xo = {
+}, vo = { class: "crm-field" }, ho = { class: "crm-field" }, ko = { class: "crm-field" }, Co = { class: "crm-field" }, wo = { class: "crm-check" }, xo = { class: "crm-check" }, $o = { class: "crm-check" }, So = {
   key: 5,
   class: "crm-check"
-}, $o = { class: "crm-dialog-foot" }, So = ["disabled"], jo = /* @__PURE__ */ ht({
+}, jo = { class: "crm-dialog-foot" }, Lo = ["disabled"], _o = /* @__PURE__ */ ht({
   __name: "SettingsFieldDialog",
   props: {
     field: {},
@@ -2238,14 +2238,14 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
   },
   emits: ["close", "save"],
   setup(t, { emit: e }) {
-    const n = t, i = e, s = ["text", "email", "phone", "url", "number", "currency", "boolean", "date", "time", "datetime", "select", "multi_select", "relation", "ai"], a = n.field?.config || {}, x = a.ui || {}, k = a.target || {}, g = {
+    const n = t, a = e, s = ["text", "email", "phone", "url", "number", "currency", "boolean", "date", "time", "datetime", "select", "multi_select", "relation", "ai"], i = n.field?.config || {}, x = i.ui || {}, k = i.target || {}, g = {
       label: n.field?.label || "",
       attr: n.field?.attr || "",
       data_type: n.field?.data_type || "text",
-      help: String(a.help || ""),
-      required: a.required === !0,
-      unique: a.unique === !0,
-      choices: (a.choices || []).join(`
+      help: String(i.help || ""),
+      required: i.required === !0,
+      unique: i.unique === !0,
+      choices: (i.choices || []).join(`
 `),
       record_type: String(k.object_type || ""),
       target_kind: String(k.kind || "record"),
@@ -2253,25 +2253,25 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       target_contract: String(k.contract || ""),
       target_types: (k.kinds || ["user"]).join(", "),
       target_route: String(k.route || ""),
-      cardinality: a.cardinality === "many" ? "many" : "one",
-      min: a.min == null ? "" : String(a.min),
-      max: a.max == null ? "" : String(a.max),
-      attachment_provider: a.attachment?.provider || "",
+      cardinality: i.cardinality === "many" ? "many" : "one",
+      min: i.min == null ? "" : String(i.min),
+      max: i.max == null ? "" : String(i.max),
+      attachment_provider: i.attachment?.provider || "",
       sort_order: Number(n.field?.sort_order || 10),
       ui_section: String(x.section || "main"),
       ui_form: x.form !== !1,
       ui_list: x.list !== !1,
       ui_role: String(x.role || ""),
       ui_span: Number(x.span || 2)
-    }, l = Dt({ ...g }), f = (E) => E === "text" || E === "url", y = K(() => g.attachment_provider && !n.attachmentProviders.includes(g.attachment_provider) ? g.attachment_provider : ""), C = K(() => n.objects), L = K(() => ["select", "multi_select"].includes(l.data_type)), O = K(() => ["number", "currency"].includes(l.data_type)), D = K(() => l.data_type !== "relation"), et = K(() => l.label.trim() ? l.data_type !== "relation" ? !0 : l.target_kind === "record" ? l.record_type.trim() !== "" : l.target_kind === "component" ? l.target_class.trim() !== "" : l.target_types.split(",").some((E) => E.trim() !== "") : !1), N = () => i("close"), it = { content: { class: "crm-dialog-content" } };
+    }, l = zt({ ...g }), f = (E) => E === "text" || E === "url", y = q(() => g.attachment_provider && !n.attachmentProviders.includes(g.attachment_provider) ? g.attachment_provider : ""), w = q(() => n.objects), _ = q(() => ["select", "multi_select"].includes(l.data_type)), M = q(() => ["number", "currency"].includes(l.data_type)), z = q(() => l.data_type !== "relation"), et = q(() => l.label.trim() ? l.data_type !== "relation" ? !0 : l.target_kind === "record" ? l.record_type.trim() !== "" : l.target_kind === "component" ? l.target_class.trim() !== "" : l.target_types.split(",").some((E) => E.trim() !== "") : !1), N = () => a("close"), at = { content: { class: "crm-dialog-content" } };
     function Y() {
       return n.field?.attr || rt(l.attr || l.label);
     }
     function nt(E, r) {
       const u = {};
-      if (r.help.trim() && (u.help = r.help.trim()), r.required && (u.required = !0), r.data_type !== "relation" && r.unique && (u.unique = !0), ["select", "multi_select"].includes(r.data_type) && (u.choices = r.choices.split(/\n|,/).map((M) => M.trim()).filter(Boolean)), r.data_type === "relation") {
-        let M;
-        r.target_kind === "record" ? M = { kind: "record", object_type: r.record_type } : r.target_kind === "component" ? M = { kind: "component", class: r.target_class.trim(), contract: r.target_contract.trim() || void 0, route: r.target_route.trim() || void 0 } : M = { kind: "principal", kinds: r.target_types.split(",").map((R) => R.trim()).filter(Boolean) }, u.target = M, u.relation = `${n.selected}_${E}`, u.cardinality = r.cardinality;
+      if (r.help.trim() && (u.help = r.help.trim()), r.required && (u.required = !0), r.data_type !== "relation" && r.unique && (u.unique = !0), ["select", "multi_select"].includes(r.data_type) && (u.choices = r.choices.split(/\n|,/).map((O) => O.trim()).filter(Boolean)), r.data_type === "relation") {
+        let O;
+        r.target_kind === "record" ? O = { kind: "record", object_type: r.record_type } : r.target_kind === "component" ? O = { kind: "component", class: r.target_class.trim(), contract: r.target_contract.trim() || void 0, route: r.target_route.trim() || void 0 } : O = { kind: "principal", kinds: r.target_types.split(",").map((R) => R.trim()).filter(Boolean) }, u.target = O, u.relation = `${n.selected}_${E}`, u.cardinality = r.cardinality;
       }
       return r.min !== "" && (u.min = Number(r.min)), r.max !== "" && (u.max = Number(r.max)), f(r.data_type) && r.attachment_provider && (u.attachment = { provider: r.attachment_provider }), u.ui = {
         section: r.ui_section,
@@ -2281,22 +2281,22 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
         ...r.ui_role ? { role: r.ui_role } : {}
       }, u;
     }
-    function at(E, r, u) {
-      const M = { ...E };
+    function it(E, r, u) {
+      const O = { ...E };
       for (const R of Object.keys({ ...r, ...u }))
-        JSON.stringify(r[R]) !== JSON.stringify(u[R]) && (u[R] === void 0 ? delete M[R] : M[R] = u[R]);
-      return M;
+        JSON.stringify(r[R]) !== JSON.stringify(u[R]) && (u[R] === void 0 ? delete O[R] : O[R] = u[R]);
+      return O;
     }
     function xt(E) {
       const r = nt(E, l);
       if (!n.field) return r;
-      const { ui: u, ...M } = nt(E, g), { ui: R, ...$t } = r, ft = at(a, M, $t), gt = at(x, u || {}, R || {});
-      return (a.ui || Object.keys(gt).length) && (ft.ui = gt), ft;
+      const { ui: u, ...O } = nt(E, g), { ui: R, ...$t } = r, ft = it(i, O, $t), gt = it(x, u || {}, R || {});
+      return (i.ui || Object.keys(gt).length) && (ft.ui = gt), ft;
     }
     function J() {
       if (!et.value) return;
       const E = Y();
-      i("save", { label: l.label.trim(), attr: E, data_type: l.data_type, config: xt(E), sort_order: l.sort_order });
+      a("save", { label: l.label.trim(), attr: E, data_type: l.data_type, config: xt(E), sort_order: l.sort_order });
     }
     return (E, r) => (c(), U(v(wt), {
       visible: !0,
@@ -2304,14 +2304,14 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       "dismissable-mask": !0,
       "show-header": !1,
       class: "crm-dialog crm-dialog-wide",
-      pt: it,
+      pt: at,
       "aria-label": "Field",
       "onUpdate:visible": r[23] || (r[23] = (u) => {
         u || N();
       })
     }, {
       default: G(() => [
-        o("header", Wn, [
+        o("header", qn, [
           o("div", null, [
             o("h2", null, j(t.field ? "Edit field" : "New field"), 1),
             r[24] || (r[24] = o("p", null, "A schema-backed value on every record.", -1))
@@ -2322,11 +2322,11 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             "aria-label": "Close",
             onClick: N
           }, [
-            w(v(S), { icon: "tabler:x" })
+            C(v(S), { icon: "tabler:x" })
           ])
         ]),
-        o("div", Kn, [
-          o("label", qn, [
+        o("div", Zn, [
+          o("label", Yn, [
             r[25] || (r[25] = o("span", { class: "crm-field-label" }, "Field label", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[0] || (r[0] = (u) => l.label = u),
@@ -2335,33 +2335,33 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [A, l.label]
             ])
           ]),
-          o("label", Zn, [
+          o("label", Xn, [
             r[26] || (r[26] = o("span", { class: "crm-field-label" }, "API name", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[1] || (r[1] = (u) => l.attr = u),
               class: "crm-input",
               disabled: !!t.field,
               placeholder: v(rt)(l.label)
-            }, null, 8, Yn), [
+            }, null, 8, Gn), [
               [A, l.attr]
             ])
           ]),
-          o("label", Xn, [
+          o("label", Jn, [
             r[27] || (r[27] = o("span", { class: "crm-field-label" }, "Type", -1)),
             $(o("select", {
               "onUpdate:modelValue": r[2] || (r[2] = (u) => l.data_type = u),
               class: "crm-input",
               disabled: !!t.field
             }, [
-              (c(), m(q, null, Q(s, (u) => o("option", {
+              (c(), m(Z, null, Q(s, (u) => o("option", {
                 key: u,
                 value: u
-              }, j(u.replace("_", " ")), 9, Jn)), 64))
-            ], 8, Gn), [
+              }, j(u.replace("_", " ")), 9, to)), 64))
+            ], 8, Qn), [
               [X, l.data_type]
             ])
           ]),
-          o("label", Qn, [
+          o("label", eo, [
             r[28] || (r[28] = o("span", { class: "crm-field-label" }, "Help text", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[3] || (r[3] = (u) => l.help = u),
@@ -2370,7 +2370,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [A, l.help]
             ])
           ]),
-          f(l.data_type) ? (c(), m("label", to, [
+          f(l.data_type) ? (c(), m("label", no, [
             r[30] || (r[30] = o("span", { class: "crm-field-label" }, "Holds files from", -1)),
             $(o("select", {
               "onUpdate:modelValue": r[4] || (r[4] = (u) => l.attachment_provider = u),
@@ -2380,17 +2380,17 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               y.value ? (c(), m("option", {
                 key: 0,
                 value: y.value
-              }, j(y.value) + " (unavailable)", 9, eo)) : h("", !0),
-              (c(!0), m(q, null, Q(t.attachmentProviders, (u) => (c(), m("option", {
+              }, j(y.value) + " (unavailable)", 9, oo)) : h("", !0),
+              (c(!0), m(Z, null, Q(t.attachmentProviders, (u) => (c(), m("option", {
                 key: u,
                 value: u
-              }, j(u), 9, no))), 128))
+              }, j(u), 9, ro))), 128))
             ], 512), [
               [X, l.attachment_provider]
             ]),
-            t.attachmentProviders.length ? h("", !0) : (c(), m("small", oo, "No attachment providers are available."))
+            t.attachmentProviders.length ? h("", !0) : (c(), m("small", ao, "No attachment providers are available."))
           ])) : h("", !0),
-          L.value ? (c(), m("label", ro, [
+          _.value ? (c(), m("label", io, [
             r[31] || (r[31] = o("span", { class: "crm-field-label" }, "Choices", -1)),
             r[32] || (r[32] = o("span", { class: "crm-field-help" }, "One per line.", -1)),
             $(o("textarea", {
@@ -2400,8 +2400,8 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [A, l.choices]
             ])
           ])) : h("", !0),
-          l.data_type === "relation" ? (c(), m(q, { key: 2 }, [
-            o("label", io, [
+          l.data_type === "relation" ? (c(), m(Z, { key: 2 }, [
+            o("label", lo, [
               r[34] || (r[34] = o("span", { class: "crm-field-label" }, "Target kind", -1)),
               $(o("select", {
                 "onUpdate:modelValue": r[6] || (r[6] = (u) => l.target_kind = u),
@@ -2414,21 +2414,21 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
                 [X, l.target_kind]
               ])
             ]),
-            l.target_kind === "record" ? (c(), m("label", ao, [
+            l.target_kind === "record" ? (c(), m("label", so, [
               r[36] || (r[36] = o("span", { class: "crm-field-label" }, "Related object", -1)),
               $(o("select", {
                 "onUpdate:modelValue": r[7] || (r[7] = (u) => l.record_type = u),
                 class: "crm-input"
               }, [
                 r[35] || (r[35] = o("option", { value: "" }, "Select…", -1)),
-                (c(!0), m(q, null, Q(C.value, (u) => (c(), m("option", {
+                (c(!0), m(Z, null, Q(w.value, (u) => (c(), m("option", {
                   key: u.type,
                   value: u.type
-                }, j(u.label), 9, lo))), 128))
+                }, j(u.label), 9, uo))), 128))
               ], 512), [
                 [X, l.record_type]
               ])
-            ])) : l.target_kind === "component" ? (c(), m("label", so, [
+            ])) : l.target_kind === "component" ? (c(), m("label", co, [
               r[37] || (r[37] = o("span", { class: "crm-field-label" }, "Component class", -1)),
               $(o("input", {
                 "onUpdate:modelValue": r[8] || (r[8] = (u) => l.target_class = u),
@@ -2437,7 +2437,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               }, null, 512), [
                 [A, l.target_class]
               ])
-            ])) : (c(), m("label", uo, [
+            ])) : (c(), m("label", bo, [
               r[38] || (r[38] = o("span", { class: "crm-field-label" }, "Principal kinds", -1)),
               $(o("input", {
                 "onUpdate:modelValue": r[9] || (r[9] = (u) => l.target_types = u),
@@ -2447,7 +2447,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
                 [A, l.target_types]
               ])
             ])),
-            l.target_kind === "component" ? (c(), m("label", co, [
+            l.target_kind === "component" ? (c(), m("label", po, [
               r[39] || (r[39] = o("span", { class: "crm-field-label" }, "Required contract", -1)),
               $(o("input", {
                 "onUpdate:modelValue": r[10] || (r[10] = (u) => l.target_contract = u),
@@ -2457,7 +2457,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
                 [A, l.target_contract]
               ])
             ])) : h("", !0),
-            l.target_kind === "component" ? (c(), m("label", bo, [
+            l.target_kind === "component" ? (c(), m("label", mo, [
               r[40] || (r[40] = o("span", { class: "crm-field-label" }, "Open route", -1)),
               r[41] || (r[41] = o("span", { class: "crm-field-help" }, "Use {id} for the selected component.", -1)),
               $(o("input", {
@@ -2468,7 +2468,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
                 [A, l.target_route]
               ])
             ])) : h("", !0),
-            o("label", po, [
+            o("label", fo, [
               r[43] || (r[43] = o("span", { class: "crm-field-label" }, "Cardinality", -1)),
               $(o("select", {
                 "onUpdate:modelValue": r[12] || (r[12] = (u) => l.cardinality = u),
@@ -2481,7 +2481,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               ])
             ])
           ], 64)) : h("", !0),
-          O.value ? (c(), m("label", mo, [
+          M.value ? (c(), m("label", go, [
             r[44] || (r[44] = o("span", { class: "crm-field-label" }, "Minimum", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[13] || (r[13] = (u) => l.min = u),
@@ -2491,7 +2491,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [A, l.min]
             ])
           ])) : h("", !0),
-          O.value ? (c(), m("label", fo, [
+          M.value ? (c(), m("label", yo, [
             r[45] || (r[45] = o("span", { class: "crm-field-label" }, "Maximum", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[14] || (r[14] = (u) => l.max = u),
@@ -2505,7 +2505,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             o("strong", null, "Presentation"),
             o("span", null, "Declarative placement used by every CRM surface.")
           ], -1)),
-          o("label", go, [
+          o("label", vo, [
             r[47] || (r[47] = o("span", { class: "crm-field-label" }, "Detail section", -1)),
             $(o("select", {
               "onUpdate:modelValue": r[15] || (r[15] = (u) => l.ui_section = u),
@@ -2518,7 +2518,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [X, l.ui_section]
             ])
           ]),
-          o("label", yo, [
+          o("label", ho, [
             r[49] || (r[49] = o("span", { class: "crm-field-label" }, "Width", -1)),
             $(o("select", {
               "onUpdate:modelValue": r[16] || (r[16] = (u) => l.ui_span = u),
@@ -2537,7 +2537,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               ]
             ])
           ]),
-          o("label", vo, [
+          o("label", ko, [
             r[51] || (r[51] = o("span", { class: "crm-field-label" }, "Semantic role", -1)),
             $(o("select", {
               "onUpdate:modelValue": r[17] || (r[17] = (u) => l.ui_role = u),
@@ -2550,7 +2550,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               [X, l.ui_role]
             ])
           ]),
-          o("label", ho, [
+          o("label", Co, [
             r[52] || (r[52] = o("span", { class: "crm-field-label" }, "Position", -1)),
             $(o("input", {
               "onUpdate:modelValue": r[18] || (r[18] = (u) => l.sort_order = u),
@@ -2567,7 +2567,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               ]
             ])
           ]),
-          o("label", ko, [
+          o("label", wo, [
             $(o("input", {
               "onUpdate:modelValue": r[19] || (r[19] = (u) => l.ui_form = u),
               type: "checkbox"
@@ -2579,7 +2579,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               o("small", null, "Available while creating or editing a record.")
             ], -1))
           ]),
-          o("label", Co, [
+          o("label", xo, [
             $(o("input", {
               "onUpdate:modelValue": r[20] || (r[20] = (u) => l.ui_list = u),
               type: "checkbox"
@@ -2591,7 +2591,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               o("small", null, "Eligible for the default table columns.")
             ], -1))
           ]),
-          o("label", wo, [
+          o("label", $o, [
             $(o("input", {
               "onUpdate:modelValue": r[21] || (r[21] = (u) => l.required = u),
               type: "checkbox"
@@ -2603,7 +2603,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               o("small", null, "Records cannot omit this value.")
             ], -1))
           ]),
-          D.value ? (c(), m("label", xo, [
+          z.value ? (c(), m("label", So, [
             $(o("input", {
               "onUpdate:modelValue": r[22] || (r[22] = (u) => l.unique = u),
               type: "checkbox"
@@ -2616,7 +2616,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             ], -1))
           ])) : h("", !0)
         ]),
-        o("footer", $o, [
+        o("footer", jo, [
           o("button", {
             type: "button",
             class: "crm-button",
@@ -2628,18 +2628,18 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             disabled: t.busy || !et.value,
             onClick: J
           }, [
-            w(v(S), {
+            C(v(S), {
               icon: t.busy ? "tabler:loader-2" : "tabler:check",
               class: tt({ spin: t.busy })
             }, null, 8, ["icon", "class"]),
             B(j(t.busy ? "Saving…" : "Save"), 1)
-          ], 8, So)
+          ], 8, Lo)
         ])
       ]),
       _: 1
     }));
   }
-}), _o = { class: "crm-dialog-head" }, Lo = { class: "crm-dialog-body" }, Po = { class: "crm-field" }, zo = { class: "crm-stage-editor" }, Do = ["onUpdate:modelValue"], Eo = ["disabled", "onClick"], Io = ["disabled", "onClick"], Bo = ["onClick"], Ao = { class: "crm-dialog-foot" }, Oo = ["disabled"], Mo = /* @__PURE__ */ ht({
+}), Po = { class: "crm-dialog-head" }, Do = { class: "crm-dialog-body" }, zo = { class: "crm-field" }, Eo = { class: "crm-stage-editor" }, Io = ["onUpdate:modelValue"], Bo = ["disabled", "onClick"], Ao = ["disabled", "onClick"], Mo = ["onClick"], Oo = { class: "crm-dialog-foot" }, Fo = ["disabled"], To = /* @__PURE__ */ ht({
   __name: "SettingsPipelineDialog",
   props: {
     pipeline: {},
@@ -2649,24 +2649,24 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
   },
   emits: ["close", "save"],
   setup(t, { emit: e }) {
-    const n = t, i = e, s = Ht(n.pipeline || void 0), a = Dt({
+    const n = t, a = e, s = Ht(n.pipeline || void 0), i = zt({
       label: n.pipeline?.label || `${n.objectLabel} Pipeline`,
       collection_id: n.pipeline?.collection_id || `${n.selected}_pipeline`,
       stages: s.length ? s.map((y) => ({ ...y })) : [{ stage_id: "new", label: "New", order: 10 }, { stage_id: "won", label: "Won", order: 20 }, { stage_id: "lost", label: "Lost", order: 30 }]
-    }), x = () => i("close"), k = { content: { class: "crm-dialog-content" } };
-    function g(y, C) {
-      const L = y + C;
-      if (L < 0 || L >= a.stages.length) return;
-      const [O] = a.stages.splice(y, 1);
-      a.stages.splice(L, 0, O);
+    }), x = () => a("close"), k = { content: { class: "crm-dialog-content" } };
+    function g(y, w) {
+      const _ = y + w;
+      if (_ < 0 || _ >= i.stages.length) return;
+      const [M] = i.stages.splice(y, 1);
+      i.stages.splice(_, 0, M);
     }
     function l() {
-      a.stages.push({ stage_id: "", label: "", order: (a.stages.length + 1) * 10 });
+      i.stages.push({ stage_id: "", label: "", order: (i.stages.length + 1) * 10 });
     }
     function f() {
-      a.stages.some((y) => y.label.trim()) && i("save", { label: a.label.trim(), collection_id: a.collection_id, stages: a.stages });
+      i.stages.some((y) => y.label.trim()) && a("save", { label: i.label.trim(), collection_id: i.collection_id, stages: i.stages });
     }
-    return (y, C) => (c(), U(v(wt), {
+    return (y, w) => (c(), U(v(wt), {
       visible: !0,
       modal: "",
       "dismissable-mask": !0,
@@ -2674,13 +2674,13 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       class: "crm-dialog",
       pt: k,
       "aria-label": "Pipeline stages",
-      "onUpdate:visible": C[1] || (C[1] = (L) => {
-        L || x();
+      "onUpdate:visible": w[1] || (w[1] = (_) => {
+        _ || x();
       })
     }, {
       default: G(() => [
-        o("header", _o, [
-          C[2] || (C[2] = o("div", null, [
+        o("header", Po, [
+          w[2] || (w[2] = o("div", null, [
             o("h2", null, "Pipeline stages"),
             o("p", null, "The stages shown in board view.")
           ], -1)),
@@ -2690,67 +2690,67 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             "aria-label": "Close",
             onClick: x
           }, [
-            w(v(S), { icon: "tabler:x" })
+            C(v(S), { icon: "tabler:x" })
           ])
         ]),
-        o("div", Lo, [
-          o("label", Po, [
-            C[3] || (C[3] = o("span", { class: "crm-field-label" }, "Pipeline name", -1)),
+        o("div", Do, [
+          o("label", zo, [
+            w[3] || (w[3] = o("span", { class: "crm-field-label" }, "Pipeline name", -1)),
             $(o("input", {
-              "onUpdate:modelValue": C[0] || (C[0] = (L) => a.label = L),
+              "onUpdate:modelValue": w[0] || (w[0] = (_) => i.label = _),
               class: "crm-input"
             }, null, 512), [
-              [A, a.label]
+              [A, i.label]
             ])
           ]),
-          o("div", zo, [
-            (c(!0), m(q, null, Q(a.stages, (L, O) => (c(), m("div", { key: O }, [
-              w(v(S), { icon: "tabler:grip-vertical" }),
+          o("div", Eo, [
+            (c(!0), m(Z, null, Q(i.stages, (_, M) => (c(), m("div", { key: M }, [
+              C(v(S), { icon: "tabler:grip-vertical" }),
               $(o("input", {
-                "onUpdate:modelValue": (D) => L.label = D,
+                "onUpdate:modelValue": (z) => _.label = z,
                 class: "crm-input",
                 placeholder: "Stage name"
-              }, null, 8, Do), [
-                [A, L.label]
+              }, null, 8, Io), [
+                [A, _.label]
               ]),
               o("button", {
                 type: "button",
                 class: "crm-icon-button",
-                disabled: O === 0,
+                disabled: M === 0,
                 "aria-label": "Move up",
-                onClick: (D) => g(O, -1)
+                onClick: (z) => g(M, -1)
               }, [
-                w(v(S), { icon: "tabler:arrow-up" })
-              ], 8, Eo),
+                C(v(S), { icon: "tabler:arrow-up" })
+              ], 8, Bo),
               o("button", {
                 type: "button",
                 class: "crm-icon-button",
-                disabled: O === a.stages.length - 1,
+                disabled: M === i.stages.length - 1,
                 "aria-label": "Move down",
-                onClick: (D) => g(O, 1)
+                onClick: (z) => g(M, 1)
               }, [
-                w(v(S), { icon: "tabler:arrow-down" })
-              ], 8, Io),
+                C(v(S), { icon: "tabler:arrow-down" })
+              ], 8, Ao),
               o("button", {
                 type: "button",
                 class: "crm-icon-button danger",
                 "aria-label": "Remove stage",
-                onClick: (D) => a.stages.splice(O, 1)
+                onClick: (z) => i.stages.splice(M, 1)
               }, [
-                w(v(S), { icon: "tabler:x" })
-              ], 8, Bo)
+                C(v(S), { icon: "tabler:x" })
+              ], 8, Mo)
             ]))), 128)),
             o("button", {
               type: "button",
               class: "crm-button",
               onClick: l
             }, [
-              w(v(S), { icon: "tabler:plus" }),
-              C[4] || (C[4] = B("Add stage", -1))
+              C(v(S), { icon: "tabler:plus" }),
+              w[4] || (w[4] = B("Add stage", -1))
             ])
           ])
         ]),
-        o("footer", Ao, [
+        o("footer", Oo, [
           o("button", {
             type: "button",
             class: "crm-button",
@@ -2762,65 +2762,66 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             disabled: t.busy,
             onClick: f
           }, [
-            w(v(S), {
+            C(v(S), {
               icon: t.busy ? "tabler:loader-2" : "tabler:check",
               class: tt({ spin: t.busy })
             }, null, 8, ["icon", "class"]),
             B(j(t.busy ? "Saving…" : "Save"), 1)
-          ], 8, Oo)
+          ], 8, Fo)
         ])
       ]),
       _: 1
     }));
   }
-}), Fo = {
+}), Ro = {
   key: 0,
   class: "crm-state"
-}, To = {
+}, Vo = {
   key: 1,
   class: "crm-state error",
   role: "alert"
-}, Ro = {
+}, Uo = {
   key: 2,
   class: "crm-settings"
-}, Vo = { class: "crm-page-head" }, Uo = { class: "crm-page-actions" }, No = {
+}, No = { class: "crm-page-head" }, Ho = { class: "crm-page-actions" }, Wo = {
   key: 0,
   class: "crm-pill"
-}, Ho = ["disabled"], Wo = {
+}, Ko = ["disabled"], qo = {
   key: 1,
   class: "crm-button"
-}, Ko = { class: "crm-settings-layout" }, qo = { class: "crm-settings-objects" }, Zo = ["onClick"], Yo = { class: "crm-object-icon" }, Xo = {
+}, Zo = { class: "crm-settings-layout" }, Yo = { class: "crm-settings-objects" }, Xo = ["onClick"], Go = { class: "crm-object-icon" }, Jo = {
   key: 0,
   class: "crm-settings-main"
-}, Go = { class: "crm-settings-title" }, Jo = { class: "crm-object-icon large" }, Qo = { class: "crm-card" }, tr = { class: "crm-card-head" }, er = { class: "crm-field-list" }, nr = { key: 0 }, or = { key: 1 }, rr = { class: "crm-type-badge" }, ir = { key: 0 }, ar = { key: 1 }, lr = { key: 2 }, sr = { class: "crm-type-badge" }, dr = { class: "crm-row-actions" }, ur = ["onClick"], cr = ["onClick"], br = { class: "crm-card" }, pr = { class: "crm-card-head" }, mr = {
+}, Qo = { class: "crm-settings-title" }, tr = { class: "crm-object-icon large" }, er = { class: "crm-card" }, nr = { class: "crm-card-head" }, or = { class: "crm-field-list" }, rr = { key: 0 }, ar = { key: 1 }, ir = { class: "crm-type-badge" }, lr = { key: 0 }, sr = { key: 1 }, dr = { key: 2 }, ur = { class: "crm-type-badge" }, cr = { class: "crm-row-actions" }, br = ["onClick"], pr = ["onClick"], mr = { class: "crm-card" }, fr = { class: "crm-card-head" }, gr = {
   key: 0,
   class: "crm-pipeline-preview"
-}, fr = {
+}, yr = {
   key: 1,
   class: "crm-card-empty"
-}, gr = { class: "crm-card" }, yr = { class: "crm-setting-line" }, vr = ["disabled"], hr = {
+}, vr = { class: "crm-card" }, hr = { class: "crm-setting-line" }, kr = ["disabled"], Cr = {
   key: 1,
   class: "crm-settings-main crm-settings-empty"
-}, kr = { class: "crm-empty-icon" }, jr = /* @__PURE__ */ ht({
+}, wr = { class: "crm-empty-icon" }, _r = /* @__PURE__ */ ht({
   __name: "CrmSettings",
   props: {
     crmId: {},
     initial: {},
-    canWrite: { type: Boolean, default: !0 }
+    canWrite: { type: Boolean, default: !0 },
+    canDelete: { type: Boolean, default: !1 }
   },
-  emits: ["changed"],
+  emits: ["changed", "deleted"],
   setup(t, { emit: e }) {
-    const n = t, i = e, s = H(n.initial || null), a = H(""), x = H(!0), k = H(""), g = H(!1), l = H(""), f = H(null), y = H(null), C = H(365), L = H(""), O = H([]), D = K(() => s.value?.objects.find((p) => p.type === a.value)), et = K(() => It(s.value?.attributes || [], a.value)), N = K(() => D.value ? ie(s.value?.pipelines || [], D.value) : void 0);
-    async function it(p = a.value) {
+    const n = t, a = e, s = H(n.initial || null), i = H(""), x = H(!0), k = H(""), g = H(!1), l = H(""), f = H(null), y = H(null), w = H(365), _ = H(""), M = H([]), z = q(() => s.value?.objects.find((p) => p.type === i.value)), et = q(() => It(s.value?.attributes || [], i.value)), N = q(() => z.value ? ae(s.value?.pipelines || [], z.value) : void 0);
+    async function at(p = i.value) {
       x.value = !0, k.value = "";
       try {
-        const d = n.crmId || s.value?.crm_id || "", [b, _, P] = await Promise.all([ae(d), le(), se(d)]);
+        const d = n.crmId || s.value?.crm_id || "", [b, L, P] = await Promise.all([ie(d), le(), se(d)]);
         if ("provisioned" in P) throw new Error("No CRM workspace has been created yet.");
-        L.value = b.revision, O.value = b.attachmentProviders;
-        const V = { success: !0, crm_id: d, workspace_label: P.workspace_label, can_write: n.canWrite, ...b.declaration };
-        s.value = V, C.value = Number(_.thread_event_retention_days || 365), a.value = V.objects.some((lt) => lt.type === p) ? p : V.objects[0]?.type || "", i("changed", V);
+        _.value = b.revision, M.value = b.attachmentProviders;
+        const V = { success: !0, crm_id: d, workspace_label: P.workspace_label, can_write: n.canWrite, can_delete: n.canDelete, ...b.declaration };
+        s.value = V, w.value = Number(L.thread_event_retention_days || 365), i.value = V.objects.some((lt) => lt.type === p) ? p : V.objects[0]?.type || "", a("changed", V);
       } catch (d) {
-        k.value = Z(d, "CRM settings could not load.");
+        k.value = W(d, "CRM settings could not load.");
       } finally {
         x.value = !1;
       }
@@ -2831,7 +2832,7 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
     function nt(p) {
       f.value = p || null, l.value = "object";
     }
-    function at(p) {
+    function it(p) {
       y.value = p || null, l.value = "field";
     }
     function xt() {
@@ -2853,51 +2854,51 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
     async function E(p) {
       const d = s.value;
       if (!d) throw new Error("CRM settings are not loaded.");
-      const b = d.crm_id, _ = await be(b, L.value, p);
-      L.value = _.revision;
-      const P = { success: !0, crm_id: b, workspace_label: d.workspace_label, can_write: n.canWrite, ..._.declaration };
-      return s.value = P, a.value = P.objects.some((V) => V.type === a.value) ? a.value : P.objects[0]?.type || "", i("changed", P), _;
+      const b = d.crm_id, L = await pe(b, _.value, p);
+      _.value = L.revision;
+      const P = { success: !0, crm_id: b, workspace_label: d.workspace_label, can_write: n.canWrite, ...L.declaration };
+      return s.value = P, i.value = P.objects.some((V) => V.type === i.value) ? i.value : P.objects[0]?.type || "", a("changed", P), L;
     }
     async function r(p) {
       const d = f.value?.type || rt(p.type || p.label);
       if (d) {
         g.value = !0;
         try {
-          const b = J(), _ = { ...f.value || {}, type: d, label: p.label, icon: p.icon || void 0 }, P = [...b.objects.filter((lt) => lt.type !== d), _];
+          const b = J(), L = { ...f.value || {}, type: d, label: p.label, icon: p.icon || void 0 }, P = [...b.objects.filter((lt) => lt.type !== d), L];
           let V = b.attributes;
           if (!f.value) {
             const lt = rt(p.titleLabel);
             V = [...V, { object_type: d, attr: lt, data_type: "text", label: p.titleLabel, sort_order: 10, system: !0, config: { ui: { role: "title", section: "main", span: 4, list: !0, form: !0 } } }];
           }
-          await E({ ...b, objects: P, attributes: V }), I.toast({ severity: "success", summary: f.value ? "Object updated" : "Object created", detail: p.label }), Y(), a.value = d;
+          await E({ ...b, objects: P, attributes: V }), I.toast({ severity: "success", summary: f.value ? "Object updated" : "Object created", detail: p.label }), Y(), i.value = d;
         } catch (b) {
-          I.toast({ severity: "error", summary: "Could not save object", detail: Z(b, "CRM write failed.") });
+          I.toast({ severity: "error", summary: "Could not save object", detail: W(b, "CRM write failed.") });
         } finally {
           g.value = !1;
         }
       }
     }
     async function u() {
-      const p = D.value;
+      const p = z.value;
       if (!(!p || !await I.confirm({ header: `Delete ${p.label}`, message: "Delete this object, all of its fields, pipeline, views, and records? This cannot be undone.", icon: "tabler:trash", acceptLabel: "Delete object", rejectLabel: "Cancel", acceptClass: "p-button-danger" })))
         try {
-          const b = J(), _ = [
+          const b = J(), L = [
             ...b.pipelines.filter((P) => P.object_type === p.type).map((P) => ({ kind: "pipeline", id: P.collection_id })),
             ...b.views.filter((P) => P.object_type === p.type).map((P) => ({ kind: "view", id: P.view_id }))
           ];
-          await E({ ...b, remove: { objects: [{ object_id: p.id || p.type }], ..._.length ? { declarations: _ } : {} } }), I.toast({ severity: "success", summary: "Object deleted", detail: p.label });
+          await E({ ...b, remove: { objects: [{ object_id: p.id || p.type }], ...L.length ? { declarations: L } : {} } }), I.toast({ severity: "success", summary: "Object deleted", detail: p.label });
         } catch (b) {
-          I.toast({ severity: "error", summary: "Could not delete object", detail: Z(b, "CRM write failed.") });
+          I.toast({ severity: "error", summary: "Could not delete object", detail: W(b, "CRM write failed.") });
         }
     }
-    async function M(p) {
+    async function O(p) {
       if (p.attr) {
         g.value = !0;
         try {
-          const d = J(), b = { ...y.value || {}, object_type: a.value, attr: p.attr, data_type: p.data_type, label: p.label, config: p.config, sort_order: p.sort_order || (et.value.length + 1) * 10, system: y.value?.system === !0 };
-          await E({ ...d, attributes: [...d.attributes.filter((_) => !(_.object_type === a.value && _.attr === p.attr)), b] }), I.toast({ severity: "success", summary: y.value ? "Field updated" : "Field created", detail: p.label }), Y();
+          const d = J(), b = { ...y.value || {}, object_type: i.value, attr: p.attr, data_type: p.data_type, label: p.label, config: p.config, sort_order: p.sort_order || (et.value.length + 1) * 10, system: y.value?.system === !0 };
+          await E({ ...d, attributes: [...d.attributes.filter((L) => !(L.object_type === i.value && L.attr === p.attr)), b] }), I.toast({ severity: "success", summary: y.value ? "Field updated" : "Field created", detail: p.label }), Y();
         } catch (d) {
-          I.toast({ severity: "error", summary: "Could not save field", detail: Z(d, "CRM write failed.") });
+          I.toast({ severity: "error", summary: "Could not save field", detail: W(d, "CRM write failed.") });
         } finally {
           g.value = !1;
         }
@@ -2907,97 +2908,105 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
       if (!(p.system || !await I.confirm({ header: `Delete ${p.label}`, message: "Delete this field and its stored values? This cannot be undone.", icon: "tabler:trash", acceptLabel: "Delete field", rejectLabel: "Cancel", acceptClass: "p-button-danger" })))
         try {
           const b = J();
-          await E({ ...b, remove: { attributes: [{ object_id: D.value?.id || a.value, field_id: p.id || p.attr }] } }), I.toast({ severity: "success", summary: "Field deleted", detail: p.label });
+          await E({ ...b, remove: { attributes: [{ object_id: z.value?.id || i.value, field_id: p.id || p.attr }] } }), I.toast({ severity: "success", summary: "Field deleted", detail: p.label });
         } catch (b) {
-          I.toast({ severity: "error", summary: "Could not delete field", detail: Z(b, "CRM write failed.") });
+          I.toast({ severity: "error", summary: "Could not delete field", detail: W(b, "CRM write failed.") });
         }
     }
     async function $t(p) {
       g.value = !0;
       try {
-        const d = p.stages.filter((P) => P.label.trim()).map((P, V) => ({ ...P, stage_id: rt(P.stage_id || P.label), label: P.label.trim(), order: (V + 1) * 10 })), b = J(), _ = { collection_id: p.collection_id, object_type: a.value, label: p.label, stages: d };
-        await E({ ...b, pipelines: [...b.pipelines.filter((P) => P.collection_id !== p.collection_id), _] }), I.toast({ severity: "success", summary: "Pipeline saved", detail: p.label }), Y();
+        const d = p.stages.filter((P) => P.label.trim()).map((P, V) => ({ ...P, stage_id: rt(P.stage_id || P.label), label: P.label.trim(), order: (V + 1) * 10 })), b = J(), L = { collection_id: p.collection_id, object_type: i.value, label: p.label, stages: d };
+        await E({ ...b, pipelines: [...b.pipelines.filter((P) => P.collection_id !== p.collection_id), L] }), I.toast({ severity: "success", summary: "Pipeline saved", detail: p.label }), Y();
       } catch (d) {
-        I.toast({ severity: "error", summary: "Could not save pipeline", detail: Z(d, "CRM write failed.") });
+        I.toast({ severity: "error", summary: "Could not save pipeline", detail: W(d, "CRM write failed.") });
       } finally {
         g.value = !1;
       }
     }
     async function ft() {
       try {
-        await de("thread_event_retention_days", C.value), I.toast({ severity: "success", summary: "Retention saved", detail: `${C.value} days` });
+        await de("thread_event_retention_days", w.value), I.toast({ severity: "success", summary: "Retention saved", detail: `${w.value} days` });
       } catch (p) {
-        I.toast({ severity: "error", summary: "Could not save retention", detail: Z(p, "Setting write failed.") });
+        I.toast({ severity: "error", summary: "Could not save retention", detail: W(p, "Setting write failed.") });
       }
     }
-    async function gt(p) {
+    async function gt() {
+      if (!(!s.value || !await I.confirm({ header: "Delete this CRM", message: `Delete ${s.value.workspace_label} with all of its objects, fields, and records? This cannot be undone.`, icon: "tabler:trash", acceptLabel: "Delete CRM", rejectLabel: "Cancel", acceptClass: "p-button-danger" })))
+        try {
+          await ue(s.value.crm_id), I.toast({ severity: "success", summary: "CRM deleted", detail: s.value.workspace_label }), a("deleted");
+        } catch (d) {
+          I.toast({ severity: "error", summary: "Could not delete CRM", detail: W(d, "The CRM could not be deleted.") });
+        }
+    }
+    async function ee(p) {
       const d = p.target, b = d.files?.[0];
       if (b && s.value)
         try {
-          const _ = await ue(s.value.crm_id, L.value, JSON.parse(await b.text()));
-          I.toast({ severity: "success", summary: "Configuration imported", detail: _.changed ? "The CRM schema was updated." : "The CRM schema was already current." }), await it(a.value);
-        } catch (_) {
-          I.toast({ severity: "error", summary: "Import failed", detail: Z(_, "Configuration import failed.") });
+          const L = await ce(s.value.crm_id, _.value, JSON.parse(await b.text()));
+          I.toast({ severity: "success", summary: "Configuration imported", detail: L.changed ? "The CRM schema was updated." : "The CRM schema was already current." }), await at(i.value);
+        } catch (L) {
+          I.toast({ severity: "error", summary: "Import failed", detail: W(L, "Configuration import failed.") });
         }
       d.value = "";
     }
-    async function ee() {
+    async function ne() {
       if (s.value) {
         g.value = !0;
         try {
-          const p = await ce(s.value.crm_id), d = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), b = URL.createObjectURL(d), _ = document.createElement("a");
-          _.href = b, _.download = `crm-config-${s.value.crm_id}.json`, document.body.appendChild(_), _.click(), _.remove(), URL.revokeObjectURL(b), I.toast({ severity: "success", summary: "Configuration exported", detail: "Downloaded schema JSON" });
+          const p = await be(s.value.crm_id), d = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" }), b = URL.createObjectURL(d), L = document.createElement("a");
+          L.href = b, L.download = `crm-config-${s.value.crm_id}.json`, document.body.appendChild(L), L.click(), L.remove(), URL.revokeObjectURL(b), I.toast({ severity: "success", summary: "Configuration exported", detail: "Downloaded schema JSON" });
         } catch (p) {
-          I.toast({ severity: "error", summary: "Export failed", detail: Z(p, "Configuration export failed.") });
+          I.toast({ severity: "error", summary: "Export failed", detail: W(p, "Configuration export failed.") });
         } finally {
           g.value = !1;
         }
       }
     }
-    return Nt(() => it()), (p, d) => x.value ? (c(), m("div", Fo, [
-      w(v(S), {
+    return Nt(() => at()), (p, d) => x.value ? (c(), m("div", Ro, [
+      C(v(S), {
         icon: "tabler:loader-2",
         class: "spin"
       }),
       d[6] || (d[6] = B(" Loading CRM settings…", -1))
-    ])) : k.value ? (c(), m("div", To, [
-      w(v(S), { icon: "tabler:alert-circle" }),
+    ])) : k.value ? (c(), m("div", Vo, [
+      C(v(S), { icon: "tabler:alert-circle" }),
       o("div", null, [
         d[7] || (d[7] = o("strong", null, "Settings could not load", -1)),
         o("span", null, j(k.value), 1)
       ]),
       o("button", {
         class: "crm-button",
-        onClick: d[0] || (d[0] = (b) => it())
+        onClick: d[0] || (d[0] = (b) => at())
       }, "Try again")
-    ])) : s.value ? (c(), m("section", Ro, [
-      o("header", Vo, [
-        d[12] || (d[12] = o("div", null, [
+    ])) : s.value ? (c(), m("section", Uo, [
+      o("header", No, [
+        d[13] || (d[13] = o("div", null, [
           o("span", { class: "crm-eyebrow" }, "CRM control"),
           o("h1", null, "Data model"),
           o("p", null, "Objects, fields, relationships, and pipelines.")
         ], -1)),
-        o("div", Uo, [
-          t.canWrite ? h("", !0) : (c(), m("span", No, [
-            w(v(S), { icon: "tabler:eye" }),
+        o("div", Ho, [
+          t.canWrite ? h("", !0) : (c(), m("span", Wo, [
+            C(v(S), { icon: "tabler:eye" }),
             d[8] || (d[8] = B("Read-only", -1))
           ])),
           o("button", {
             class: "crm-button",
             disabled: g.value,
-            onClick: ee
+            onClick: ne
           }, [
-            w(v(S), { icon: "tabler:download" }),
+            C(v(S), { icon: "tabler:download" }),
             d[9] || (d[9] = B("Export JSON", -1))
-          ], 8, Ho),
-          t.canWrite ? (c(), m("label", Wo, [
-            w(v(S), { icon: "tabler:upload" }),
+          ], 8, Ko),
+          t.canWrite ? (c(), m("label", qo, [
+            C(v(S), { icon: "tabler:upload" }),
             d[10] || (d[10] = B("Import JSON", -1)),
             o("input", {
               class: "crm-file-input",
               type: "file",
               accept: "application/json,.json",
-              onChange: gt
+              onChange: ee
             }, null, 32)
           ])) : h("", !0),
           t.canWrite ? (c(), m("button", {
@@ -3005,20 +3014,28 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
             class: "crm-button primary",
             onClick: d[1] || (d[1] = (b) => nt())
           }, [
-            w(v(S), { icon: "tabler:plus" }),
+            C(v(S), { icon: "tabler:plus" }),
             d[11] || (d[11] = B("New object", -1))
+          ])) : h("", !0),
+          t.canDelete ? (c(), m("button", {
+            key: 3,
+            class: "crm-button danger-text",
+            onClick: gt
+          }, [
+            C(v(S), { icon: "tabler:trash" }),
+            d[12] || (d[12] = B("Delete CRM", -1))
           ])) : h("", !0)
         ])
       ]),
-      o("div", Ko, [
-        o("aside", qo, [
-          (c(!0), m(q, null, Q(s.value.objects, (b) => (c(), m("button", {
+      o("div", Zo, [
+        o("aside", Yo, [
+          (c(!0), m(Z, null, Q(s.value.objects, (b) => (c(), m("button", {
             key: b.type,
-            class: tt({ active: a.value === b.type }),
-            onClick: (_) => a.value = b.type
+            class: tt({ active: i.value === b.type }),
+            onClick: (L) => i.value = b.type
           }, [
-            o("span", Yo, [
-              w(v(S), {
+            o("span", Go, [
+              C(v(S), {
                 icon: b.icon || "tabler:category"
               }, null, 8, ["icon"])
             ]),
@@ -3026,104 +3043,104 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               o("strong", null, j(b.label), 1),
               o("small", null, j(v(It)(s.value.attributes, b.type).length) + " fields", 1)
             ]),
-            w(v(S), { icon: "tabler:chevron-right" })
-          ], 10, Zo))), 128))
+            C(v(S), { icon: "tabler:chevron-right" })
+          ], 10, Xo))), 128))
         ]),
-        D.value ? (c(), m("main", Xo, [
-          o("section", Go, [
-            o("span", Jo, [
-              w(v(S), {
-                icon: D.value.icon || "tabler:category"
+        z.value ? (c(), m("main", Jo, [
+          o("section", Qo, [
+            o("span", tr, [
+              C(v(S), {
+                icon: z.value.icon || "tabler:category"
               }, null, 8, ["icon"])
             ]),
             o("div", null, [
-              d[13] || (d[13] = o("span", null, "Object", -1)),
-              o("h2", null, j(D.value.label), 1),
-              o("code", null, j(D.value.type), 1)
+              d[14] || (d[14] = o("span", null, "Object", -1)),
+              o("h2", null, j(z.value.label), 1),
+              o("code", null, j(z.value.type), 1)
             ]),
-            t.canWrite ? (c(), m(q, { key: 0 }, [
+            t.canWrite ? (c(), m(Z, { key: 0 }, [
               o("button", {
                 class: "crm-button",
-                onClick: d[2] || (d[2] = (b) => nt(D.value))
+                onClick: d[2] || (d[2] = (b) => nt(z.value))
               }, [
-                w(v(S), { icon: "tabler:edit" }),
-                d[14] || (d[14] = B("Edit", -1))
+                C(v(S), { icon: "tabler:edit" }),
+                d[15] || (d[15] = B("Edit", -1))
               ]),
               o("button", {
                 class: "crm-button danger-text",
                 onClick: u
               }, [
-                w(v(S), { icon: "tabler:trash" }),
-                d[15] || (d[15] = B("Delete", -1))
+                C(v(S), { icon: "tabler:trash" }),
+                d[16] || (d[16] = B("Delete", -1))
               ])
             ], 64)) : h("", !0)
           ]),
-          o("section", Qo, [
-            o("header", tr, [
+          o("section", er, [
+            o("header", nr, [
               o("div", null, [
-                d[16] || (d[16] = o("h2", null, "Fields and relationships", -1)),
+                d[17] || (d[17] = o("h2", null, "Fields and relationships", -1)),
                 o("p", null, j(et.value.length) + " fields define records of this type.", 1)
               ]),
               t.canWrite ? (c(), m("button", {
                 key: 0,
                 class: "crm-button primary",
-                onClick: d[3] || (d[3] = (b) => at())
+                onClick: d[3] || (d[3] = (b) => it())
               }, [
-                w(v(S), { icon: "tabler:plus" }),
-                d[17] || (d[17] = B("New field", -1))
+                C(v(S), { icon: "tabler:plus" }),
+                d[18] || (d[18] = B("New field", -1))
               ])) : h("", !0)
             ]),
-            o("div", er, [
-              d[18] || (d[18] = o("div", { class: "crm-field-row header" }, [
+            o("div", or, [
+              d[19] || (d[19] = o("div", { class: "crm-field-row header" }, [
                 o("span", null, "Field"),
                 o("span", null, "API name"),
                 o("span", null, "Type"),
                 o("span", null, "Placement"),
                 o("span")
               ], -1)),
-              (c(!0), m(q, null, Q(et.value, (b) => (c(), m("div", {
+              (c(!0), m(Z, null, Q(et.value, (b) => (c(), m("div", {
                 key: b.attr,
                 class: "crm-field-row"
               }, [
                 o("span", null, [
                   o("strong", null, j(b.label), 1),
-                  b.config?.required ? (c(), m("small", nr, "Required")) : h("", !0),
-                  b.system ? (c(), m("small", or, "System")) : h("", !0)
+                  b.config?.required ? (c(), m("small", rr, "Required")) : h("", !0),
+                  b.system ? (c(), m("small", ar, "System")) : h("", !0)
                 ]),
                 o("code", null, j(b.attr), 1),
-                o("span", rr, [
+                o("span", ir, [
                   B(j(b.data_type.replace("_", " ")), 1),
-                  b.config?.target?.kind === "record" ? (c(), m("small", ir, "→ " + j(b.config.target.object_type), 1)) : b.config?.target?.kind === "component" ? (c(), m("small", ar, "→ " + j(b.config.target.class), 1)) : b.config?.target?.kind === "principal" ? (c(), m("small", lr, "→ directory")) : h("", !0)
+                  b.config?.target?.kind === "record" ? (c(), m("small", lr, "→ " + j(b.config.target.object_type), 1)) : b.config?.target?.kind === "component" ? (c(), m("small", sr, "→ " + j(b.config.target.class), 1)) : b.config?.target?.kind === "principal" ? (c(), m("small", dr, "→ directory")) : h("", !0)
                 ]),
-                o("span", sr, [
+                o("span", ur, [
                   B(j(b.config?.ui?.section || "main"), 1),
                   o("small", null, j(b.config?.ui?.span || 2) + "/4", 1)
                 ]),
-                o("span", dr, [
+                o("span", cr, [
                   t.canWrite ? (c(), m("button", {
                     key: 0,
                     class: "crm-icon-button",
                     "aria-label": "Edit field",
-                    onClick: (_) => at(b)
+                    onClick: (L) => it(b)
                   }, [
-                    w(v(S), { icon: "tabler:edit" })
-                  ], 8, ur)) : h("", !0),
+                    C(v(S), { icon: "tabler:edit" })
+                  ], 8, br)) : h("", !0),
                   t.canWrite && !b.system ? (c(), m("button", {
                     key: 1,
                     class: "crm-icon-button danger",
                     "aria-label": "Delete field",
-                    onClick: (_) => R(b)
+                    onClick: (L) => R(b)
                   }, [
-                    w(v(S), { icon: "tabler:trash" })
-                  ], 8, cr)) : h("", !0)
+                    C(v(S), { icon: "tabler:trash" })
+                  ], 8, pr)) : h("", !0)
                 ])
               ]))), 128))
             ])
           ]),
-          o("section", br, [
-            o("header", pr, [
+          o("section", mr, [
+            o("header", fr, [
               o("div", null, [
-                d[19] || (d[19] = o("h2", null, "Pipeline", -1)),
+                d[20] || (d[20] = o("h2", null, "Pipeline", -1)),
                 o("p", null, j(N.value ? N.value.label : "Optional stages for a board view."), 1)
               ]),
               t.canWrite ? (c(), m("button", {
@@ -3131,45 +3148,45 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
                 class: "crm-button",
                 onClick: xt
               }, [
-                w(v(S), {
+                C(v(S), {
                   icon: N.value ? "tabler:edit" : "tabler:plus"
                 }, null, 8, ["icon"]),
                 B(j(N.value ? "Edit stages" : "Add pipeline"), 1)
               ])) : h("", !0)
             ]),
-            N.value ? (c(), m("div", mr, [
-              (c(!0), m(q, null, Q(v(Ht)(N.value), (b) => (c(), m("span", {
+            N.value ? (c(), m("div", gr, [
+              (c(!0), m(Z, null, Q(v(Ht)(N.value), (b) => (c(), m("span", {
                 key: b.stage_id
               }, j(b.label), 1))), 128))
-            ])) : (c(), m("div", fr, [
-              w(v(S), { icon: "tabler:layout-kanban" }),
-              d[20] || (d[20] = o("span", null, "No pipeline is configured for this object.", -1))
+            ])) : (c(), m("div", yr, [
+              C(v(S), { icon: "tabler:layout-kanban" }),
+              d[21] || (d[21] = o("span", null, "No pipeline is configured for this object.", -1))
             ]))
           ]),
-          o("section", gr, [
-            d[23] || (d[23] = o("header", { class: "crm-card-head" }, [
+          o("section", vr, [
+            d[24] || (d[24] = o("header", { class: "crm-card-head" }, [
               o("div", null, [
                 o("h2", null, "Retention"),
                 o("p", null, "How long CRM thread events remain available.")
               ])
             ], -1)),
-            o("div", yr, [
-              d[21] || (d[21] = o("label", null, "Event retention", -1)),
+            o("div", hr, [
+              d[22] || (d[22] = o("label", null, "Event retention", -1)),
               $(o("input", {
-                "onUpdate:modelValue": d[4] || (d[4] = (b) => C.value = b),
+                "onUpdate:modelValue": d[4] || (d[4] = (b) => w.value = b),
                 class: "crm-input short",
                 type: "number",
                 min: "1",
                 disabled: !t.canWrite
-              }, null, 8, vr), [
+              }, null, 8, kr), [
                 [
                   A,
-                  C.value,
+                  w.value,
                   void 0,
                   { number: !0 }
                 ]
               ]),
-              d[22] || (d[22] = o("span", null, "days", -1)),
+              d[23] || (d[23] = o("span", null, "days", -1)),
               t.canWrite ? (c(), m("button", {
                 key: 0,
                 class: "crm-button",
@@ -3177,42 +3194,42 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
               }, "Save")) : h("", !0)
             ])
           ])
-        ])) : (c(), m("main", hr, [
-          o("span", kr, [
-            w(v(S), { icon: "tabler:database-plus" })
+        ])) : (c(), m("main", Cr, [
+          o("span", wr, [
+            C(v(S), { icon: "tabler:database-plus" })
           ]),
-          d[25] || (d[25] = o("h2", null, "No objects yet", -1)),
-          d[26] || (d[26] = o("p", null, "Define a record type and its title field to begin building this CRM.", -1)),
+          d[26] || (d[26] = o("h2", null, "No objects yet", -1)),
+          d[27] || (d[27] = o("p", null, "Define a record type and its title field to begin building this CRM.", -1)),
           t.canWrite ? (c(), m("button", {
             key: 0,
             class: "crm-button primary",
             onClick: d[5] || (d[5] = (b) => nt())
           }, [
-            w(v(S), { icon: "tabler:plus" }),
-            d[24] || (d[24] = B("New object", -1))
+            C(v(S), { icon: "tabler:plus" }),
+            d[25] || (d[25] = B("New object", -1))
           ])) : h("", !0)
         ]))
       ]),
-      l.value === "object" ? (c(), U(Hn, {
+      l.value === "object" ? (c(), U(Kn, {
         key: 0,
         object: f.value,
         busy: g.value,
         onClose: Y,
         onSave: r
-      }, null, 8, ["object", "busy"])) : l.value === "field" ? (c(), U(jo, {
+      }, null, 8, ["object", "busy"])) : l.value === "field" ? (c(), U(_o, {
         key: 1,
         field: y.value,
         objects: s.value.objects,
-        selected: a.value,
-        "attachment-providers": O.value,
+        selected: i.value,
+        "attachment-providers": M.value,
         busy: g.value,
         onClose: Y,
-        onSave: M
-      }, null, 8, ["field", "objects", "selected", "attachment-providers", "busy"])) : l.value === "pipeline" ? (c(), U(Mo, {
+        onSave: O
+      }, null, 8, ["field", "objects", "selected", "attachment-providers", "busy"])) : l.value === "pipeline" ? (c(), U(To, {
         key: 2,
         pipeline: N.value,
-        "object-label": D.value?.label || "CRM",
-        selected: a.value,
+        "object-label": z.value?.label || "CRM",
+        selected: i.value,
         busy: g.value,
         onClose: Y,
         onSave: $t
@@ -3221,7 +3238,8 @@ const Bn = { class: "crm-dialog-head" }, An = { class: "crm-dialog-body crm-form
   }
 });
 export {
-  jr as _,
-  wt as s
+  _r as _,
+  wt as a,
+  te as s
 };
-//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-D1Pn_2lt.js.map
+//# sourceMappingURL=CrmSettings.vue_vue_type_script_setup_true_lang-mA-fJUhp.js.map

@@ -239,6 +239,9 @@ end
 
 function M.update_record(args: unknown): (UnknownMap?, error?)
     return execute(args, function(component_id: string, input: UnknownMap): (unknown?, error?)
+        if input.set == nil and input.unset == nil then
+            return nil, errors.new({ kind = errors.INVALID, message = "provide set or unset" })
+        end
         local record_id = trim(input.record_id)
         local set, unset = given(input.set), given(input.unset)
         -- Nothing to set or unset changes nothing, and is not written; a missing

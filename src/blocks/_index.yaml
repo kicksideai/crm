@@ -44,7 +44,7 @@ entries:
               minLength: 1
               title: CRM
               picker: wc-component-picker
-              class: crm
+              class: workspace.crm
               value_field: id
         output:
           type: object

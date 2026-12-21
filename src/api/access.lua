@@ -72,6 +72,15 @@ function M.require_write(crm_id: string): (number?, ErrorBody?)
     return nil, nil
 end
 
+function M.require_delete(crm_id: string): (number?, ErrorBody?)
+    if security.can("access", types.SCHEMA_MUTATION_GATE) ~= true then
+        return http.STATUS.FORBIDDEN, denied("CRM schema administration access denied")
+    end
+    local ok, err = reader.require_access(crm_id, component.ACCESS.DELETE)
+    if not ok then return http.STATUS.FORBIDDEN, denied(tostring(err)) end
+    return nil, nil
+end
+
 function M.require_schema_admin(): (number?, ErrorBody?)
     if security.can("access", types.SCHEMA_MUTATION_GATE) == true then return nil, nil end
     return http.STATUS.FORBIDDEN, denied("CRM schema administration access denied")
@@ -80,6 +89,11 @@ end
 function M.can_write(crm_id: string): boolean
     local ok = writer.require_access(crm_id, component.ACCESS.WRITE)
     return ok == true
+end
+
+function M.can_delete(crm_id: string): boolean
+    local status = M.require_delete(crm_id)
+    return status == nil
 end
 
 function M.bootstrap_payload(crm_id: string): (unknown?, error?)
@@ -93,6 +107,7 @@ function M.bootstrap_payload(crm_id: string): (unknown?, error?)
         crm_id = crm_id,
         workspace_label = label,
         can_write = M.can_write(crm_id),
+        can_delete = M.can_delete(crm_id),
         objects = bootstrap.objects,
         attributes = bootstrap.attributes,
         pipelines = bootstrap.pipelines,

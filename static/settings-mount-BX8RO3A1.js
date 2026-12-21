@@ -1,8 +1,8 @@
 import { u as g, P as y } from "./wc-runtime-Be-ICKk2.js";
-import { defineComponent as C, ref as r, computed as k, onMounted as b, openBlock as n, createElementBlock as l, createVNode as m, unref as d, createTextVNode as w, createElementVNode as i, toDisplayString as M, createBlock as R } from "vue";
+import { defineComponent as C, ref as r, computed as k, onMounted as b, openBlock as n, createElementBlock as l, createVNode as m, unref as d, createTextVNode as M, createElementVNode as i, toDisplayString as w, createBlock as R } from "vue";
+import { b as N, e as P } from "./crm-model-BzTJ-kfP.js";
 import { Icon as p } from "@iconify/vue";
-import { b as N, m as P } from "./crm-model-BAtPi1Pd.js";
-import { _ as V } from "./CrmSettings.vue_vue_type_script_setup_true_lang-D1Pn_2lt.js";
+import { _ as V } from "./CrmSettings.vue_vue_type_script_setup_true_lang-mA-fJUhp.js";
 const x = { class: "crm-admin-root" }, B = {
   key: 0,
   class: "crm-state full"
@@ -38,12 +38,12 @@ const x = { class: "crm-admin-root" }, B = {
           icon: "tabler:loader-2",
           class: "spin"
         }),
-        o[1] || (o[1] = w(" Opening CRM administration…", -1))
+        o[1] || (o[1] = M(" Opening CRM administration…", -1))
       ])) : a.value ? (n(), l("div", I, [
         m(d(p), { icon: "tabler:alert-circle" }),
         i("div", null, [
           o[2] || (o[2] = i("strong", null, "CRM administration could not load", -1)),
-          i("span", null, M(a.value), 1)
+          i("span", null, w(a.value), 1)
         ]),
         i("button", {
           class: "crm-button",
@@ -65,4 +65,4 @@ const x = { class: "crm-admin-root" }, B = {
 export {
   j as mountConfig
 };
-//# sourceMappingURL=settings-mount-DLWLUqIF.js.map
+//# sourceMappingURL=settings-mount-BX8RO3A1.js.map

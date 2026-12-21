@@ -3,12 +3,14 @@
 --   { kind: "record",  record_id }
 --   { kind: "board",   collection_id }
 --   { kind: "timeline", record_id?, limit?, cursor? } -- response carries next_cursor
+--   { kind: "current" } -- answers once the read model covers every committed event
 -- One endpoint backs every UI layout (table/board/timeline) over the read model.
 local http = require("http")
 local api_access = require("api_access")
 local http_errors = require("http_errors")
 local json = require("json")
 local reader = require("reader")
+local writer = require("writer")
 
 local M = {}
 local QUERY_KINDS = {
@@ -22,6 +24,7 @@ local QUERY_KINDS = {
     references = true,
     inbound_references = true,
     merge_reviews = true,
+    current = true,
 }
 
 local function write(res: http.Response, status: number, body: unknown)
@@ -62,6 +65,17 @@ function M.query()
     local kind = type(body.kind) == "string" and body.kind or ""
     if not QUERY_KINDS[kind] then
         write(res, http.STATUS.BAD_REQUEST, { success = false, error = "unknown CRM query kind: " .. kind })
+        return
+    end
+    if kind == "current" then
+        local covered, wait_err = writer.catch_up_read_model(crm_id)
+        if wait_err or not covered then
+            local message = errors.is(wait_err, errors.TIMEOUT) and "The CRM is still catching up. Try again in a moment."
+                or tostring(wait_err)
+            write(res, http_errors.classify(wait_err), { success = false, error = message })
+            return
+        end
+        res:write_json({ success = true, kind = kind, data = covered })
         return
     end
     local data, err, next_cursor = reader.query(crm_id, body)
