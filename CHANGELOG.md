@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.25](https://github.com/kicksideai/crm/compare/crm-v0.6.24...crm-v0.6.25) (2026-12-21)
+
+
+### Bug Fixes
+
+* **crm:** a person without a CRM workspace sees the shared empty state ([#84](https://github.com/kicksideai/crm/issues/84)) ([af2886b](https://github.com/kicksideai/crm/commit/af2886b1cd3f700999d0df13cb1a986863de8ac5))
+
 ## [0.6.24](https://github.com/kicksideai/crm/compare/crm-v0.6.23...crm-v0.6.24) (2026-12-20)
 
 
