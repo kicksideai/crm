@@ -1,7 +1,7 @@
 organization: kickside
 module: crm
 type: plugin
-description: Object-neutral CRM infrastructure for KickSide. Business modules declare typed object and relation tables; CRM supplies transactional schema editing, native search, imports, events, Blocks, agent tools, APIs, and maintained web components.
+description: "Keep contacts, deals or any other business records in tables and boards."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/crm
 homepage: https://wippy.ai
