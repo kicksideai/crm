@@ -166,6 +166,30 @@ local function define()
             test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })[1].count), 1)
         end)
 
+        test.it("refuses a request outside its declared shape before writing anything", function()
+            local crm_id, execute = setup()
+            local alias = { alias_type = "email", alias_value = "identity@example.test" }
+            for _, row in ipairs({
+                { "match must be an object", { match = 5 } },
+                { "match.alias_type must be a string", { match = { alias_type = 5, alias_value = "a@example.test" } } },
+                { "match.alias_value must be a string or number", { match = { alias_type = "email", alias_value = true } } },
+                { "object_type must be a string", { object_type = 5 } },
+                { "record_id must be a string", { record_id = 5 } },
+                { "values must be an object", { values = "text" } },
+                { "values must be an object", { values = { "text" } } },
+            }) do
+                local request: Map = { crm_id = crm_id, object_type = "entity", match = alias }
+                for key, value in pairs(row[2]) do request[key] = value end
+                local result, err = execute:call("kickside.crm.resolution:resolve", request)
+                test.is_nil(result)
+                test.not_nil(err, row[1])
+                test.is_true(errors.is(err, errors.INVALID), tostring(err))
+                test.is_true(tostring(err):find(row[1], 1, true) ~= nil, tostring(err))
+            end
+            test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_crm_alias_reservation WHERE crm_id = $1", { crm_id })[1].count), 0)
+            test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })[1].count), 0)
+        end)
+
         test.it("refuses a duplicate create whose record no longer exists", function()
             local crm_id, execute = setup()
             local _, err = resolve(execute, crm_id, "entity:missing")
