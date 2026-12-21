@@ -23,7 +23,7 @@ entries:
     source: file://download.lua
     modules: [funcs, json, security, time]
     imports:
-      asset_copy: kickside.crm.files:asset_copy
+      attachment_identity: kickside.crm.files:attachment_identity
       component: kickside.component:component
       writer: kickside.crm.command:writer
       files: kickside.crm.files:files
@@ -32,6 +32,11 @@ entries:
       upload_tokens: kickside.uploads.persist:upload_tokens
       execution_identity: kickside.execution:execution_identity
 
+  - name: attachment_identity
+    kind: library.lua
+    source: file://attachment_identity.lua
+    modules: [uuid]
+
   - name: asset_copy
     kind: library.lua
     source: file://asset_copy.lua
@@ -39,10 +44,8 @@ entries:
     imports:
       files: kickside.crm.files:files
       file_assets: kickside.crm.persist:file_assets
-      upload_query_repo: kickside.uploads.persist:upload_query_repo
-      uploads_resources: kickside.uploads.binding:uploads_resources
-      artifact_content_repo: kickside.uploads.persist:artifact_content_repo
-      uploads: kickside.uploads:uploads
+      attachment_identity: kickside.crm.files:attachment_identity
+      component_assets: kickside.uploads:component_assets
       attachment_ingest: kickside.uploads:attachment_ingest
 
   - name: copy_completed_asset
@@ -52,7 +55,10 @@ entries:
     method: run
     security:
       actor: { id: system:kickside.crm.files.asset_copy }
-      policies: [kickside.crm.files:asset_db_access]
+      policies:
+        - kickside.crm.files:asset_db_access
+        - kickside.uploads.security:asset_db_access
+        - kickside.crm.files:asset_copy_action
     imports:
       asset_copy: kickside.crm.files:asset_copy
 
@@ -64,7 +70,12 @@ entries:
     modules: [funcs, sql, time]
     security:
       actor: { id: system:kickside.crm.files.asset_retention }
-      policies: [kickside.crm.files:asset_db_access, kickside.crm.files:asset_reap_call, kickside.crm.files:asset_reap_action]
+      policies:
+        - kickside.crm.files:asset_db_access
+        - kickside.uploads.security:asset_db_access
+        - kickside.crm.files:asset_copy_action
+        - kickside.crm.files:asset_reap_call
+        - kickside.crm.files:asset_reap_action
     imports:
       asset_copy: kickside.crm.files:asset_copy
       file_assets: kickside.crm.persist:file_assets
@@ -72,7 +83,17 @@ entries:
   - name: asset_db_access
     kind: security.policy
     meta: { private: true, service_only: true }
-    policy: { resources: '*', actions: [db.get], effect: allow }
+    policy: { resources: app:db, actions: [db.get], effect: allow }
+
+  - name: asset_copy_action
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: [uploads.asset.copy]
+      effect: allow
+      conditions:
+        - { field: meta.impl_id, operator: eq, value: "kickside.crm.binding:crm" }
 
   - name: asset_reap_call
     kind: security.policy

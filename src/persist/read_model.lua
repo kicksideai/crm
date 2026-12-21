@@ -386,6 +386,7 @@ type ReferenceRow = {
     ref_id: unknown,
     from_ref: unknown,
     edge_type: unknown,
+    attachment_provenance: unknown,
     to_ref: unknown,
     attrs: unknown,
     active: unknown,
@@ -415,7 +416,7 @@ local function reference_rows(crm_id: string, column: string, value: string, inc
     local page_offset = math.max(0, math.floor(tonumber(offset) or 0))
     params[#params + 1] = bounded
     params[#params + 1] = page_offset
-    local rows, query_err = db:query("SELECT ref_id, from_ref, edge_type, to_ref, attrs, active, source, updated_at FROM kickside_crm_ref WHERE "
+    local rows, query_err = db:query("SELECT ref_id, from_ref, edge_type, to_ref, attrs, active, source, updated_at, attachment_provenance FROM kickside_crm_ref WHERE "
         .. where .. " ORDER BY edge_type, updated_at DESC, to_ref, ref_id LIMIT $"
         .. tostring(#params - 1) .. " OFFSET $" .. tostring(#params), params)
     db:release()

@@ -849,23 +849,30 @@ local function project_reference(db: Executor, crm_id: string, body: UnknownMap,
     local from, target = from_ref :: string, to_ref :: string
     local attachment = edge_type == "attachment" and from:sub(1, 4) == "crm:" and target:sub(1, 5) == "file:"
     local guarded = attachment and schema ~= nil and type(body.attachment_guard) == "table"
+    local provenance: string? = nil
     if guarded then
-        local matches, match_err = attachment_matches(db, crm_id, schema :: storage.Schema, from, body.attachment_guard :: UnknownMap)
+        local guard = body.attachment_guard :: UnknownMap
+        local matches, match_err = attachment_matches(db, crm_id, schema :: storage.Schema, from, guard)
         if not matches or match_err then return match_err end
+        provenance = optional_string(guard.provenance)
+    elseif attachment and type(body.attrs) == "table" and body.attrs.status == "pending" then
+        -- Older download events projected their pending edge before ingestion.
+        provenance = "legacy"
     end
     if linked then
         local updated, link_err = db:execute([[
             INSERT INTO kickside_crm_ref
-                (crm_id, ref_id, from_ref, edge_type, to_ref, attrs, active, source, updated_at)
-            VALUES ($1, $2, $3, $4, $5, COALESCE($6, '{}'), $7, $8, $9)
+                (crm_id, ref_id, from_ref, edge_type, to_ref, attrs, active, source, attachment_provenance, updated_at)
+            VALUES ($1, $2, $3, $4, $5, COALESCE($6, '{}'), $7, $8, $9, $10)
             ON CONFLICT (crm_id, from_ref, edge_type, to_ref) DO UPDATE SET
                 ref_id = excluded.ref_id,
                 attrs = COALESCE($6, kickside_crm_ref.attrs),
                 active = excluded.active,
                 source = COALESCE(excluded.source, kickside_crm_ref.source),
-                updated_at = excluded.updated_at
+                updated_at = excluded.updated_at,
+                attachment_provenance = COALESCE(kickside_crm_ref.attachment_provenance, excluded.attachment_provenance)
         ]] .. (guarded and " WHERE kickside_crm_ref.active" or ""), {
-            crm_id, ref_identity(from, edge_type :: string, target), from, edge_type, target, attrs, body.active ~= false, source, at })
+            crm_id, ref_identity(from, edge_type :: string, target), from, edge_type, target, attrs, body.active ~= false, source, provenance, at })
         if link_err or not attachment or tonumber(updated.rows_affected) == 0 then return link_err end
         if body.active ~= false then return file_assets.reference(db, crm_id, target) end
         return file_assets.unreference(db, crm_id, target)
