@@ -108,6 +108,11 @@ local function define_tests()
             test.not_nil(preview)
             local typed_preview = preview :: Preview
             test.eq(typed_preview.priority, "high")
+            local arm, arm_err = registry.get("kickside.crm.resolution:merge_arm")
+            test.is_nil(arm_err)
+            local ids: { [string]: string } = { dataflow_id = "df:block-contract", signal_id = "signal:block-contract" }
+            local route = tostring(map((arm :: any).meta).answer_route):gsub("{([%w_]+)}", ids)
+            test.eq(route, "/inbox/" .. tostring((typed_preview :: any).id))
             local metadata = map(typed_preview.metadata)
             test.eq(metadata.dataflow_id, "df:block-contract")
             test.eq(metadata.signal_id, "signal:block-contract")
