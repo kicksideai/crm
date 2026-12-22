@@ -275,6 +275,34 @@ entries:
     - name: kickside.core.threads:user_security_scope
       value: app:user
 
+  - name: dep.kickside.sync
+    kind: ns.dependency
+    version: "*"
+    meta:
+      comment: Data Sync -- the suites deliver through a real sync into the CRM sink.
+    component: kickside/sync
+    parameters:
+      - { name: kickside.sync:ui_server, value: app:gateway }
+
+  - name: dep.kickside.automation
+    kind: ns.dependency
+    version: "*"
+    component: kickside/automation
+    parameters:
+      - { name: kickside.automation:target_db, value: app:db }
+      - { name: kickside.automation:api_router, value: app:api }
+      - { name: kickside.automation:ui_server, value: app:gateway }
+      - { name: kickside.automation:process_host, value: app:processes }
+
+  - name: dep.kickside.transform
+    kind: ns.dependency
+    version: "*"
+    component: kickside/transform
+    parameters:
+      - { name: kickside.transform:api_router, value: app:api }
+      - { name: kickside.transform:ui_server, value: app:gateway }
+      - { name: kickside.transform.security:user_security_scope, value: app:user }
+
   - name: dep.kickside.inbox
     kind: ns.dependency
     version: '*'
@@ -710,6 +738,62 @@ entries:
       types: kickside.crm:types
       storage: kickside.crm.persist:repo
       fixture: app:crm_sink_fixture
+
+  - name: crm_sink_match_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: kickside_crm
+      group: CRM
+      comment: CRM writable sink logs an activity on the record that carries an address.
+    source: file://crm_sink_match_test.lua
+    method: run
+    modules: [sql, uuid]
+    imports:
+      types: kickside.crm:types
+      test: wippy.test:test
+      fixture: app:crm_sink_fixture
+
+  - name: crm_sync_match_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: kickside_crm
+      group: CRM
+      comment: Data Sync logs a meeting on a person the CRM learns about after the first check.
+    source: file://crm_sync_match_test.lua
+    method: run
+    modules: [json, time, uuid]
+    imports:
+      test: wippy.test:test
+      fixture: app:crm_sink_fixture
+
+  - name: sync_meetings_pull
+    kind: function.lua
+    meta:
+      type: test_helper
+      comment: Answers every check with one unchanged meeting.
+    source: file://crm_sync_source.lua
+    method: pull
+
+  - name: sync_meetings_source
+    kind: contract.binding
+    meta:
+      title: Test Meetings
+    contracts:
+      - contract: kickside.data:pullable
+        methods:
+          pull: app:sync_meetings_pull
+
+  - name: sync_meetings
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Test Meetings
+      comment: A pullable collection of one meeting.
+    binding: app:sync_meetings_source
+    config_schema:
+      address: { type: string }
 
   - name: crm_sink_fixture
     kind: library.lua

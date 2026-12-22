@@ -16,6 +16,7 @@ entries:
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
       clearing: kickside.crm.domain:clearing
+      aliases: kickside.crm.resolution:aliases
 
   - name: sink_commands
     kind: library.lua
@@ -70,6 +71,7 @@ entries:
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
       clearing: kickside.crm.domain:clearing
+      aliases: kickside.crm.resolution:aliases
     security:
       policies:
         - kickside.crm:secret_key_access
@@ -89,6 +91,7 @@ entries:
       sink_commands: kickside.crm.sink:sink_commands
       sink_receipts: kickside.crm.persist:sink_receipts
       clearing: kickside.crm.domain:clearing
+      aliases: kickside.crm.resolution:aliases
 
   - name: crm_sink
     kind: contract.binding
@@ -156,7 +159,14 @@ entries:
         "type": "object",
         "properties": {
           "kind": { "type": "string", "enum": ["record", "activity", "relation", "reference", "membership"] },
-          "object_type": { "type": "string", "description": "CRM object type for record writes." },
+          "object_type": { "type": "string", "description": "CRM object type for record writes. For an activity only with match: the type of the record it names." },
+          "match": {
+            "type": "object",
+            "description": "Activity upsert in place of record_id: the alias of an existing record, such as a person's email. Nothing is written while no record carries it.",
+            "properties": { "alias_type": { "type": "string" }, "alias_value": { "type": ["string", "number"] } },
+            "required": ["alias_type", "alias_value"],
+            "additionalProperties": false
+          },
           "record_id": { "type": "string", "description": "CRM record id. For relation writes, this is the source record." },
           "values": { "type": "object", "description": "Initial record values for record upsert/create." },
           "set": { "type": "object", "description": "Typed values to assign during an update." },

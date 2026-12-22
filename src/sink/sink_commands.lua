@@ -58,11 +58,12 @@ function M.validate_provenance(input: UnknownMap): (Provenance?, string?)
 end
 
 local COMMON_INPUT = { kind = true, provenance = true }
+-- An activity names its record by id, or by object_type and match.
 local KIND_INPUT = {
     record = { object_type = true, record_id = true, values = true, set = true,
         set_if_absent = true, append_unique = true, unset = true, merged_record_ids = true },
     relation = { object_type = true, record_id = true, attr = true, reference = true, relation = true },
-    activity = { activity_id = true, record_id = true, participant_record_id = true, activity_type = true, occurred_at = true,
+    activity = { activity_id = true, record_id = true, object_type = true, match = true, participant_record_id = true, activity_type = true, occurred_at = true,
         due_at = true, done = true, payload = true, source = true, external_id = true, correlation_key = true,
         direction = true, duration_sec = true, outcome = true, recording_url = true, has_transcript = true },
     reference = { from_ref = true, edge_type = true, to_ref = true, attrs = true, active = true },
@@ -80,6 +81,24 @@ function M.validate_shape(config: UnknownMap, input: UnknownMap): string?
         if not COMMON_INPUT[key] and not allowed[key] then return "unknown input field for " .. kind .. ": " .. tostring(key) end
     end
     return nil
+end
+
+type Match = { object_type: string, alias_type: string, alias_value: unknown }
+
+-- The alias an activity names its record by, or nil when it names the id.
+function M.activity_match(input: UnknownMap): (Match?, string?)
+    if trim(input.kind) ~= "activity" then return nil, nil end
+    if input.match == nil then
+        return nil, input.object_type ~= nil and "an activity takes input.object_type only with input.match" or nil
+    end
+    if trim(input.record_id) ~= "" then return nil, "an activity names its record by input.record_id or by input.match" end
+    local match = type(input.match) == "table" and input.match :: UnknownMap or {}
+    local object_type, alias_type = trim(input.object_type), trim(match.alias_type)
+    local value = match.alias_value
+    if object_type == "" or alias_type == "" or value == nil or value == "" then
+        return nil, "input.match requires input.object_type, match.alias_type and match.alias_value"
+    end
+    return { object_type = object_type, alias_type = alias_type, alias_value = value }, nil
 end
 
 -- The records an upserted record absorbs: ids of records its source merged into
@@ -279,7 +298,7 @@ function M.command_for(operation: string, input: UnknownMap,
         local record_id = trim(input.record_id)
         local activity_type = trim(input.activity_type)
         if activity_id == "" or record_id == "" or activity_type == "" then
-            return nil, nil, nil, "activity writes require input.activity_id, input.record_id, and input.activity_type"
+            return nil, nil, nil, "activity writes require input.activity_id, input.record_id or input.match, and input.activity_type"
         end
         local body: UnknownMap = {
             activity_id = activity_id,

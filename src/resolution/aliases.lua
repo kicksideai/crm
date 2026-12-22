@@ -259,6 +259,24 @@ function M.alias_attrs(crm_id: string, object_type: string, alias_type: string):
     return result, nil
 end
 
+-- The record of object_type that carries the alias. The primary key of the alias
+-- index admits one record per alias; an alias type the object does not declare
+-- is refused, because no record could ever carry it.
+function M.internal_match(db: Executor, crm_id: string, object_type: string, alias_type: string, value: unknown): (string?, error?)
+    local schema, err = storage.load_schema(db, crm_id)
+    if not schema then return nil, err end
+    local definitions
+    definitions, err = alias_definitions(schema, object_type)
+    if not definitions then return nil, err end
+    for _, definition in ipairs(definitions) do
+        if definition.alias_type == alias_type then
+            return M.internal_lookup(db, crm_id, object_type, alias_type, value)
+        end
+    end
+    return nil, errors.new({ kind = errors.INVALID,
+        message = "CRM object " .. object_type .. " declares no " .. alias_type .. " alias" })
+end
+
 local function is_empty(value: unknown): boolean
     return value == nil or type(value) == "string" and trim(value) == ""
 end
