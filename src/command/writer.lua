@@ -512,7 +512,11 @@ function M.record_dependency_key(crm_id: string, record_id: string): string
     return validation.record_dependency_key(crm_id, record_id)
 end
 
-function M.append(crm_id: string, commands: unknown): (boolean?, error?, UnknownMap?, unknown?)
+-- own_identity: the calling library built the commands' external identities
+-- itself, so they hold for a person as they do for a machine runtime.
+type AppendOptions = { own_identity: boolean? }
+
+function M.append(crm_id: string, commands: unknown, options: AppendOptions?): (boolean?, error?, UnknownMap?, unknown?)
     if type(crm_id) ~= "string" or crm_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "crm_id required" }) end
     if type(commands) ~= "table" or #commands == 0 then return nil, errors.new({ kind = errors.INVALID, message = "commands array required" }) end
 
@@ -529,8 +533,9 @@ function M.append(crm_id: string, commands: unknown): (boolean?, error?, Unknown
     local safe_commands = copy(commands) :: { Command }
     local actor_context = runtime_actor_context()
     if not actor_context then
+        local own_identity = options ~= nil and options.own_identity == true
         for _, command in ipairs(safe_commands) do
-            command.external = nil
+            if not own_identity then command.external = nil end
             command.trace_context = nil
         end
     end

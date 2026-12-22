@@ -203,7 +203,7 @@ function M.resolve(crm_id: string, input: unknown): (ResolveResult?, error?)
     -- `payload.set.<field>` fails on it.
     local result: unknown = nil
     if creating or next(values) ~= nil or #unset > 0 then
-        local ok, append_err, appended = writer.append(crm_id, { command })
+        local ok, append_err, appended = writer.append(crm_id, { command }, { own_identity = true })
         if not ok then return nil, append_err end
         result = appended
     end
