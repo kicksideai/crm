@@ -190,6 +190,32 @@ local function define()
             test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })[1].count), 0)
         end)
 
+        test.it("tells one of two people finding or creating at once that the record was created", function()
+            local crm_id, execute = setup()
+            local person = execute:with_context({ runtime_type = "" })
+            local told: { string } = {}
+            local events: { number } = {}
+            for round = 1, 8 do
+                local request = { crm_id = crm_id, object_type = "entity",
+                    match = { alias_type = "email", alias_value = "pair" .. round .. "@example.test" }, values = { name = "Pair" } }
+                local first = assert(person:async("kickside.crm.resolution:resolve", request))
+                local second = assert(person:async("kickside.crm.resolution:resolve", request))
+                local created = 0
+                for _, pending in ipairs({ first, second }) do
+                    local _, open = pending:response():receive()
+                    test.is_true(open)
+                    local payload, err = pending:result()
+                    test.is_nil(err, tostring(err))
+                    if assert(payload):data().created then created = created + 1 end
+                end
+                told[#told + 1] = tostring(created)
+                events[#events + 1] = tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1 AND type = $2",
+                    { crm_id, types.EVENTS.RECORD_CREATED })[1].count)
+            end
+            test.eq(table.concat(told, " "), "1 1 1 1 1 1 1 1")
+            test.eq(table.concat(events, " "), "1 2 3 4 5 6 7 8")
+        end)
+
         test.it("refuses a duplicate create whose record no longer exists", function()
             local crm_id, execute = setup()
             local _, err = resolve(execute, crm_id, "entity:missing")
