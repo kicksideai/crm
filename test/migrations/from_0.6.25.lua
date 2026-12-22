@@ -3,8 +3,8 @@
 -- covers: kickside.crm.migrations:13_attachment_provenance
 local sql = require("sql")
 
--- UUIDv5(DNS, "crm-1\0rec-1\0google\0att-1\01")
-local DOWNLOAD_UPLOAD_ID = "62dc13a1-ef83-52e0-8548-dc762c19e08f"
+-- UUIDv5(DNS, "crm-1\x00rec-1\x00google\x00att-1\x001")
+local DOWNLOAD_UPLOAD_ID = "a44900a4-2250-5704-9dbf-4b984dbb94d3"
 local LEGACY_UPLOAD_ID = "11111111-1111-4111-8111-111111111111"
 
 local function exec(db, query, params)
