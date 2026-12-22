@@ -119,6 +119,12 @@ shared external ID. Colliding external IDs, correlation keys, or activity IDs
 fold into the surviving activity; absorbed identities remain lookup aliases.
 Use the same correlation key only for observations of the same event.
 
+An activity upsert names its record by `record_id`, or by `object_type` and
+`match` with the alias of a record the CRM holds, for example
+`{ alias_type: "email", alias_value: "sam@client.test" }`. Without such a record
+the sink answers `noop`, creates nothing and keeps no receipt, so a later
+delivery finds a person added in the meantime.
+
 Relation upserts with a missing source or target record, and memberships with
 a missing record, return `dependency_missing` with `retriable: true`,
 `scope: "item"`, and a record `dependency_key`. Validation rejects these writes

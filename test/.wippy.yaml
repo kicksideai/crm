@@ -19,6 +19,9 @@ workspace:
     kickside/inbox: ../../kickside/platform/inbox
     kickside/jobs: ../../kickside/core/jobs
     kickside/settings: ../../kickside/platform/settings
+    kickside/sync: ../../kickside/platform/sync
+    kickside/automation: ../../kickside/platform/automation
+    kickside/transform: ../../kickside/platform/transform
     kickside/users: ../../kickside/platform/users
     kickside/widgets: ../../kickside/platform/widgets
     kickside/security: ../../kickside/platform/security

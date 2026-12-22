@@ -9,6 +9,7 @@ local writer = require("writer")
 local commands = require("sink_commands")
 local sink_receipts = require("sink_receipts")
 local clearing = require("clearing")
+local aliases = require("aliases")
 
 local M = {}
 
@@ -352,6 +353,8 @@ function M.write(req: unknown): UnknownMap
     if provenance_err then return validation_error(provenance_err) end
     local merged_ids, merged_err = commands.merged_record_ids(operation, input)
     if not merged_ids then return validation_error(merged_err :: string) end
+    local match, match_err = commands.activity_match(input)
+    if match_err then return validation_error(match_err) end
     local allowed, access_err = writer.require_access(crm_id, component.ACCESS.WRITE)
     if not allowed then return response_error("permission_denied", access_err, false, "item") end
     local digest, digest_err = payload_hash(config, input, operation, request.dest_ref)
@@ -386,6 +389,16 @@ function M.write(req: unknown): UnknownMap
         if key ~= "provenance" then command_input[key] = value end
     end
     command_input._crm_id = crm_id
+    if match and operation == "upsert" then
+        local db, db_err = open_db()
+        if not db then return response_error("provider_unavailable", db_err, true, "provider") end
+        local record_id, lookup_err = aliases.internal_match(db, crm_id, match.object_type, match.alias_type, match.alias_value)
+        db:release()
+        if lookup_err then return append_failure(lookup_err) end
+        -- No receipt is kept, so the delivery finds a record that arrives later.
+        if not record_id then return { success = true, result = "noop" } end
+        command_input.record_id = record_id
+    end
     if operation == "upsert" and trim(input.kind) == "record" then
         local values, values_err = commands.mapped_fields(config, input.values, "values")
         if not values then return validation_error(values_err :: string) end
