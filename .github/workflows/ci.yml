@@ -51,6 +51,11 @@ jobs:
       with:
         version: 0.3.66a
         hub-url: https://hub.wippy.ai
+    - name: Check repository contracts
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        node --test scripts/repo-contracts.test.mjs
+    - uses: kicksideai/.github/actions/repo-rules@0f1002eb9f99ecb1e44a9b937cafa7c7a3798c97
     - name: Materialize locked UI Kit for license provenance
       run: make -C . ui-kit
     - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
