@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Data Sync logs a meeting on the person the CRM knows by address. A person who
 -- joins the CRM later gets it on the next check, though the source item is the same.
 local json = require("json")

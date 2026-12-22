@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Harness-only pullable source: one meeting, the same on every check, with the
 -- person whose address the config names.
 local function pull(args: any): (any, any)

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- An activity delivery can name its record by an address the CRM knows instead
 -- of by id. A source that knows people by address logs activity on the people
 -- the CRM holds and on nobody else.
