@@ -1,3 +1,4 @@
+local component = require("component")
 local aliases = require("aliases")
 local reader = require("reader")
 local writer = require("writer")
@@ -97,12 +98,49 @@ local function appended_seq(result: AppendResult?): number?
     return result and result.max_seq or nil
 end
 
-function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
+local function invalid(message: string): error
+    return errors.new({ kind = errors.INVALID, message = message })
+end
+
+-- A request arrives from untyped callers: each field is read at its declared
+-- shape. The values of `values` are judged by the CRM's applied schema.
+local function request(args: unknown): (ResolveArgs?, error?)
+    if type(args) ~= "table" then return nil, invalid("request must be an object") end
+    local input = args :: { [string]: unknown }
+    for _, field in ipairs({ "object_type", "record_id" }) do
+        if input[field] ~= nil and type(input[field]) ~= "string" then
+            return nil, invalid(field .. " must be a string")
+        end
+    end
+    if input.match ~= nil then
+        if type(input.match) ~= "table" then return nil, invalid("match must be an object") end
+        local match = input.match :: { [string]: unknown }
+        if match.alias_type ~= nil and type(match.alias_type) ~= "string" then
+            return nil, invalid("match.alias_type must be a string")
+        end
+        local value = match.alias_value
+        if value ~= nil and type(value) ~= "string" and type(value) ~= "number" then
+            return nil, invalid("match.alias_value must be a string or number")
+        end
+    end
+    if input.values ~= nil then
+        if type(input.values) ~= "table" then return nil, invalid("values must be an object") end
+        for key in pairs(input.values :: { [unknown]: unknown }) do
+            if type(key) ~= "string" then return nil, invalid("values must be an object") end
+        end
+    end
+    return input :: ResolveArgs, nil
+end
+
+function M.resolve(crm_id: string, input: unknown): (ResolveResult?, error?)
     crm_id = trim(crm_id)
     if crm_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "crm_id required" }) end
 
-    local allowed, access_err = writer.require_access(crm_id, (require("component").ACCESS.WRITE :: integer))
+    local allowed, access_err = writer.require_access(crm_id, (component.ACCESS.WRITE :: integer))
     if not allowed then return nil, access_err end
+
+    local args, shape_err = request(input)
+    if not args then return nil, shape_err end
 
     local object_type = trim(args.object_type)
     if object_type == "" then return nil, errors.new({ kind = errors.INVALID, message = "object_type required" }) end
@@ -110,9 +148,7 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
     local alias_type = trim(match.alias_type)
     local alias_value = match.alias_value
     if alias_type == "" then return nil, errors.new({ kind = errors.INVALID, message = "match.alias_type required" }) end
-    if type(alias_value) ~= "string" and type(alias_value) ~= "number" then
-        return nil, errors.new({ kind = errors.INVALID, message = "match.alias_value must be a string or number" })
-    end
+    if alias_value == nil then return nil, invalid("match.alias_value must be a string or number") end
 
     local attributes, config_err = alias_attributes(crm_id, object_type, alias_type)
     if config_err then return nil, config_err end
@@ -167,7 +203,7 @@ function M.resolve(crm_id: string, args: ResolveArgs): (ResolveResult?, error?)
     -- `payload.set.<field>` fails on it.
     local result: unknown = nil
     if creating or next(values) ~= nil or #unset > 0 then
-        local ok, append_err, appended = writer.append(crm_id, { command })
+        local ok, append_err, appended = writer.append(crm_id, { command }, { own_identity = true })
         if not ok then return nil, append_err end
         result = appended
     end

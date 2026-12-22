@@ -166,6 +166,56 @@ local function define()
             test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })[1].count), 1)
         end)
 
+        test.it("refuses a request outside its declared shape before writing anything", function()
+            local crm_id, execute = setup()
+            local alias = { alias_type = "email", alias_value = "identity@example.test" }
+            for _, row in ipairs({
+                { "match must be an object", { match = 5 } },
+                { "match.alias_type must be a string", { match = { alias_type = 5, alias_value = "a@example.test" } } },
+                { "match.alias_value must be a string or number", { match = { alias_type = "email", alias_value = true } } },
+                { "object_type must be a string", { object_type = 5 } },
+                { "record_id must be a string", { record_id = 5 } },
+                { "values must be an object", { values = "text" } },
+                { "values must be an object", { values = { "text" } } },
+            }) do
+                local request: Map = { crm_id = crm_id, object_type = "entity", match = alias }
+                for key, value in pairs(row[2]) do request[key] = value end
+                local result, err = execute:call("kickside.crm.resolution:resolve", request)
+                test.is_nil(result)
+                test.not_nil(err, row[1])
+                test.is_true(errors.is(err, errors.INVALID), tostring(err))
+                test.is_true(tostring(err):find(row[1], 1, true) ~= nil, tostring(err))
+            end
+            test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_crm_alias_reservation WHERE crm_id = $1", { crm_id })[1].count), 0)
+            test.eq(tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1", { crm_id })[1].count), 0)
+        end)
+
+        test.it("tells one of two people finding or creating at once that the record was created", function()
+            local crm_id, execute = setup()
+            local person = execute:with_context({ runtime_type = "" })
+            local told: { string } = {}
+            local events: { number } = {}
+            for round = 1, 8 do
+                local request = { crm_id = crm_id, object_type = "entity",
+                    match = { alias_type = "email", alias_value = "pair" .. round .. "@example.test" }, values = { name = "Pair" } }
+                local first = assert(person:async("kickside.crm.resolution:resolve", request))
+                local second = assert(person:async("kickside.crm.resolution:resolve", request))
+                local created = 0
+                for _, pending in ipairs({ first, second }) do
+                    local _, open = pending:response():receive()
+                    test.is_true(open)
+                    local payload, err = pending:result()
+                    test.is_nil(err, tostring(err))
+                    if assert(payload):data().created then created = created + 1 end
+                end
+                told[#told + 1] = tostring(created)
+                events[#events + 1] = tonumber(query("SELECT COUNT(*) AS count FROM kickside_event WHERE thread_id = $1 AND type = $2",
+                    { crm_id, types.EVENTS.RECORD_CREATED })[1].count)
+            end
+            test.eq(table.concat(told, " "), "1 1 1 1 1 1 1 1")
+            test.eq(table.concat(events, " "), "1 2 3 4 5 6 7 8")
+        end)
+
         test.it("refuses a duplicate create whose record no longer exists", function()
             local crm_id, execute = setup()
             local _, err = resolve(execute, crm_id, "entity:missing")
