@@ -19,6 +19,11 @@ const LANE_PAGE = 30
 // The columns every record carries whatever the schema declares, which a view may
 // therefore sort on without declaring them as fields.
 const SORTABLE_SYSTEM_ATTRS = ['updated_at', 'created_at', 'record_id']
+const SYSTEM_SORT_LABELS: Record<string, string> = {
+  updated_at: 'Updated',
+  created_at: 'Created',
+  record_id: 'Record ID',
+}
 
 const props = withDefaults(defineProps<{ crmId: string; object: CrmObject; objects: CrmObject[]; attributes: CrmAttribute[]; pipelines: CrmPipeline[]; views: CrmView[]; canWrite?: boolean; revision?: number }>(), { canWrite: true, revision: 0 })
 const emit = defineEmits<{ navigate: [route: string] }>()
@@ -79,6 +84,12 @@ const countLabel = computed(() => {
   return isNarrowed.value ? `${total.value} of ${grandTotal.value} ${word(total.value)}` : `${grandTotal.value} ${word(grandTotal.value)}`
 })
 const rangeLabel = computed(() => `${shown.value ? 1 : 0}–${shown.value} of ${total.value}`)
+const sortLabel = computed(() => {
+  const attr = sort.value.attr
+  if (!attr) return ''
+  return fieldMap.value[attr]?.label || SYSTEM_SORT_LABELS[attr] || attr
+})
+const showViewsBar = computed(() => objectViews.value.length > 0 || saveViewOpen.value)
 
 interface ObjectViewState { columns?: string[]; sort?: { attr: string; dir: 'asc' | 'desc' }; views?: CrmView[] }
 function stateFor(): ObjectViewState {
@@ -312,10 +323,10 @@ onMounted(async () => { await loadProfile(); await load() })
   <section class="crm-page">
     <header class="crm-page-head">
       <div class="crm-page-title"><span class="crm-eyebrow">Records</span><h1>{{ object.label }}</h1></div>
-      <div class="crm-page-actions">
+      <div class="crm-page-tools">
         <label v-if="layout !== 'board'" class="crm-search crm-command"><Icon icon="tabler:search" /><input v-model="command" type="search" :placeholder="`Search ${object.label.toLowerCase()} · attr:value…`" aria-label="Search and scope" /><kbd v-if="tokenFilters.length" class="crm-command-scoped" title="Typed scope tokens are applied as filters">{{ tokenFilters.length }} scoped</kbd></label>
         <CrmFilterBar v-if="layout !== 'board'" v-model="conditions" :crm-id="crmId" :fields="fields" />
-        <span class="crm-count" :title="countLabel">{{ countLabel }}</span>
+        <button v-if="!showViewsBar" type="button" class="crm-icon-button" title="Save view" aria-label="Save view" @click="saveViewOpen = true"><Icon icon="tabler:bookmark-plus" /></button>
         <div v-if="layout === 'table'" class="crm-colpicker" @focusout="columnsFocusOut">
           <button class="crm-icon-button" :class="{ active: columnsOpen }" title="Columns" aria-label="Columns" :aria-expanded="columnsOpen" :aria-controls="columnsMenuId" @click="columnsOpen = !columnsOpen"><Icon icon="tabler:columns-3" /></button>
           <div v-if="columnsOpen" :id="columnsMenuId" class="crm-colmenu" role="group" aria-label="Visible columns">
@@ -328,10 +339,13 @@ onMounted(async () => { await loadProfile(); await load() })
           <button v-if="pipeline" :class="{ active: layout === 'board' }" aria-label="Board view" :aria-pressed="layout === 'board'" @click="layout = 'board'"><Icon icon="tabler:layout-kanban" /></button>
           <button :class="{ active: layout === 'timeline' }" aria-label="Timeline view" :aria-pressed="layout === 'timeline'" @click="layout = 'timeline'"><Icon icon="tabler:timeline-event" /></button>
         </div>
+      </div>
+      <div class="crm-page-primary">
+        <span class="crm-count" :title="countLabel">{{ countLabel }}</span>
         <button v-if="canWrite" class="crm-button primary" @click="createOpen = true"><Icon icon="tabler:plus" />New {{ objectName(object) }}</button>
       </div>
     </header>
-    <div class="crm-viewsbar" role="tablist" aria-label="Saved views">
+    <div v-if="showViewsBar" class="crm-viewsbar" role="tablist" aria-label="Saved views">
       <button class="crm-vtab" :class="{ active: !activeViewId }" role="tab" :aria-selected="!activeViewId" @click="resetView">All {{ object.label.toLowerCase() }}</button>
       <button v-for="view in objectViews" :key="view.view_id" class="crm-vtab" :class="{ active: activeViewId === view.view_id }" role="tab" :aria-selected="activeViewId === view.view_id" @click="applyView(view)">{{ view.name }}</button>
       <div class="crm-vtab-save">
@@ -356,7 +370,7 @@ onMounted(async () => { await loadProfile(); await load() })
         <span class="crm-mono">{{ rangeLabel }}</span>
         <button v-if="hasMore" class="crm-button" :disabled="loadingMore" @click="loadMore"><Icon v-if="loadingMore" icon="tabler:loader-2" class="spin" />Load {{ Math.min(PAGE, total - shown) }} more</button>
         <span class="crm-grow" />
-        <span class="crm-foot-meta">sorted by <span class="crm-mono">{{ sort.attr }} {{ sort.dir }}</span></span>
+        <span v-if="sortLabel" class="crm-foot-meta">sorted by <span class="crm-mono">{{ sortLabel }} {{ sort.dir }}</span></span>
       </footer>
     </template>
     <div v-else-if="layout === 'board' && pipeline" class="crm-board">
