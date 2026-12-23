@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.26](https://github.com/kicksideai/crm/compare/crm-v0.6.25...crm-v0.6.26) (2026-12-23)
+
+
+### Features
+
+* **crm:** a run that waits for a duplicate review leads to its Inbox item ([#90](https://github.com/kicksideai/crm/issues/90)) ([5250183](https://github.com/kicksideai/crm/commit/52501830b8169801ecc63705a7b330fb3cc66f4b))
+* **sink:** log an activity on the record that carries an alias ([7b1d016](https://github.com/kicksideai/crm/commit/7b1d0165b13c77e2326df1a86780da113a8dd8ae))
+* **sink:** log an activity on the record that carries an alias ([f951fce](https://github.com/kicksideai/crm/commit/f951fce31ee94b16d59b3bd180626167c9878849))
+
+
+### Bug Fixes
+
+* **crm:** compact records header, hide empty views strip, fix narrow layout and empty sort label ([#100](https://github.com/kicksideai/crm/issues/100)) ([5aef506](https://github.com/kicksideai/crm/commit/5aef5062853889e756f2e969f7def98ee7be85be))
+* **crm:** find-or-create refuses a malformed request and reports one creation ([5e6e25c](https://github.com/kicksideai/crm/commit/5e6e25c6992da91a8bedf345f52feb499e5e1912))
+* **crm:** one of two concurrent find-or-creates appends the record ([9b737ce](https://github.com/kicksideai/crm/commit/9b737ce95c5fb8ebe3aa1bc1a249e984e5c8c5da))
+* **crm:** resolve refuses a malformed request before writing ([d9dc25d](https://github.com/kicksideai/crm/commit/d9dc25d9a36bc8ee1aa097874ca7a3980980eacf))
+* **crm:** use Uploads asset copies and persist attachment provenance ([f6f853c](https://github.com/kicksideai/crm/commit/f6f853c4386cb5aa04067cba64d3265497e2b8e8))
+* each module's description says what a person can do with it ([#88](https://github.com/kicksideai/crm/issues/88)) ([fc3ae64](https://github.com/kicksideai/crm/commit/fc3ae64d479629b1bf4c4bd9d06098335f3c5a09))
+
 ## [0.6.25](https://github.com/kicksideai/crm/compare/crm-v0.6.24...crm-v0.6.25) (2026-12-21)
 
 
