@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.27](https://github.com/kicksideai/crm/compare/crm-v0.6.26...crm-v0.6.27) (2026-12-24)
+
+
+### Features
+
+* **crm:** ask before activity delete and schema apply tools run ([#85](https://github.com/kicksideai/crm/issues/85)) ([8d34b78](https://github.com/kicksideai/crm/commit/8d34b7857aa88b39f08fc785d913c1e3b0c60dda))
+
+
+### Bug Fixes
+
+* **crm:** wire user-facing Hub README and add contract guard ([#101](https://github.com/kicksideai/crm/issues/101)) ([d307c34](https://github.com/kicksideai/crm/commit/d307c34348d0a96b42266fa23ba238c4c547365e))
+* **ui:** severity text reads in both themes ([#89](https://github.com/kicksideai/crm/issues/89)) ([868d7c2](https://github.com/kicksideai/crm/commit/868d7c24af8f033ba975cb92eb46c2da436410bb))
+
 ## [0.6.26](https://github.com/kicksideai/crm/compare/crm-v0.6.25...crm-v0.6.26) (2026-12-23)
 
 
