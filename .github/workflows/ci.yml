@@ -59,6 +59,8 @@ jobs:
     - uses: kicksideai/.github/actions/legal-check@84995cf45e906d30492cc4a91d0760b6ffb4644e
       with:
         base: ${{ github.event.pull_request.base.sha }}
+    - name: Check text colours
+      uses: kicksideai/.github/actions/text-inks@84995cf45e906d30492cc4a91d0760b6ffb4644e
   modules:
     name: ${{ matrix.module }} / ${{ matrix.engine }}
     if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.head.repo.full_name == github.repository }}

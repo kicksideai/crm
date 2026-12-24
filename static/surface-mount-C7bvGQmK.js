@@ -1,7 +1,7 @@
 import { u as pa, a as ha, P as ga } from "./wc-runtime-Be-ICKk2.js";
-import { defineComponent as ie, openBlock as n, createElementBlock as o, createElementVNode as a, createVNode as S, unref as p, toDisplayString as d, renderSlot as ka, createTextVNode as K, createCommentVNode as A, createBlock as te, createSlots as _a, withCtx as lt, normalizeClass as ee, ref as T, computed as j, watch as me, onMounted as De, Fragment as D, renderList as q, withDirectives as Ue, vModelSelect as $a, withKeys as Xe, withModifiers as He, vModelText as et, useId as Et, reactive as wa, onBeforeUnmount as Ot, resolveDynamicComponent as Dt, normalizeStyle as Ca } from "vue";
+import { defineComponent as ie, openBlock as n, createElementBlock as o, createElementVNode as a, normalizeClass as J, createVNode as S, unref as p, toDisplayString as d, renderSlot as ka, createTextVNode as K, createCommentVNode as A, createBlock as te, createSlots as $a, withCtx as lt, ref as T, computed as j, watch as me, onMounted as De, Fragment as D, renderList as q, withDirectives as Ue, vModelSelect as _a, withKeys as Xe, withModifiers as He, vModelText as et, useId as Et, reactive as wa, onBeforeUnmount as Ot, resolveDynamicComponent as Dt, normalizeStyle as Ca } from "vue";
 import { host as ae, loadByTagName as ja, api as wt, on as Ct } from "@wippy-fe/proxy";
-import { c as Bt, m as Ft, r as rt, h as se, a as Sa, d as Ne, o as Ve, f as Le, g as ot, i as st, j as Pt, s as qt, k as Ia, l as Wt, n as Ra, t as it, p as xa, q as Ma, u as Va, v as pe, w as $e, x as Ee, y as jt, z as Aa, A as St, B as tt, e as oe, C as It, D as Me, E as Ta, F as ze, G as Na, H as La, I as Ke, J as Ea, K as Oa, L as Rt, M as Da, N as Ba, O as Fa, P as Ut, Q as ct, R as Pa, S as qa, T as Wa, U as Ua, V as za, W as Ka, b as xt, X as Mt, Y as Ya, Z as Ha } from "./crm-model-BzTJ-kfP.js";
+import { c as Bt, m as Ft, r as rt, h as se, a as Sa, d as Ne, o as Ve, f as Le, g as ot, i as st, j as Pt, s as qt, k as Ia, l as Wt, n as Ra, t as it, p as xa, q as Ma, u as Va, v as pe, w as _e, x as Ee, y as jt, z as Aa, A as St, B as tt, e as oe, C as It, D as Me, E as Ta, F as ze, G as Na, H as La, I as Ke, J as Ea, K as Oa, L as Rt, M as Da, N as Ba, O as Fa, P as Ut, Q as ct, R as Pa, S as qa, T as Wa, U as Ua, V as za, W as Ka, b as xt, X as Mt, Y as Ya, Z as Ha } from "./crm-model-BzTJ-kfP.js";
 import { Icon as x } from "@iconify/vue";
 import { s as Ga, a as Qa, _ as Ja } from "./CrmSettings.vue_vue_type_script_setup_true_lang-mA-fJUhp.js";
 import { _ as Za } from "./RecordPickerControl.vue_vue_type_script_setup_true_lang-Cp2ZB_p5.js";
@@ -41,29 +41,35 @@ function rn(e, s) {
   const t = ln(e, s);
   return t && t.event !== "component.meta.changed" ? t : null;
 }
-const on = { class: "kx-empty" }, sn = { class: "kx-empty-ico" }, cn = { class: "kx-empty-title" }, un = {
+const on = ["role"], sn = { class: "kx-empty-title" }, cn = {
   key: 0,
   class: "kx-empty-sub"
-}, dn = /* @__PURE__ */ ie({
+}, un = /* @__PURE__ */ ie({
   __name: "EmptyState",
   props: {
     icon: {},
     title: {},
     hint: {},
     cta: {},
-    ctaIcon: {}
+    ctaIcon: {},
+    tone: {}
   },
   emits: ["cta"],
   setup(e) {
-    return (s, t) => (n(), o("div", on, [
-      a("div", sn, [
+    return (s, t) => (n(), o("div", {
+      class: "kx-empty",
+      role: e.tone === "error" ? "alert" : void 0
+    }, [
+      a("div", {
+        class: J(["kx-empty-ico", e.tone])
+      }, [
         S(p(x), {
           icon: e.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
-      ]),
-      a("div", cn, d(e.title), 1),
-      e.hint || s.$slots.hint ? (n(), o("p", un, [
+      ], 2),
+      a("div", sn, d(e.title), 1),
+      e.hint || s.$slots.hint ? (n(), o("p", cn, [
         ka(s.$slots, "hint", {}, () => [
           K(d(e.hint), 1)
         ])
@@ -72,23 +78,23 @@ const on = { class: "kx-empty" }, sn = { class: "kx-empty-ico" }, cn = { class: 
         key: 1,
         label: e.cta,
         onClick: t[0] || (t[0] = (l) => s.$emit("cta"))
-      }, _a({ _: 2 }, [
+      }, $a({ _: 2 }, [
         e.ctaIcon ? {
           name: "icon",
           fn: lt(({ class: l }) => [
             S(p(x), {
               icon: e.ctaIcon,
-              class: ee(l),
+              class: J(l),
               "aria-hidden": "true"
             }, null, 8, ["icon", "class"])
           ]),
           key: "0"
         } : void 0
       ]), 1032, ["label"])) : A("", !0)
-    ]));
+    ], 8, on));
   }
 });
-function vn(e, s) {
+function dn(e, s) {
   let t, l = 0;
   function r() {
     t = void 0, l = 0, e();
@@ -103,22 +109,22 @@ function vn(e, s) {
     }
   };
 }
-const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "crm-brand-mark" }, yn = { class: "crm-rail-scope" }, pn = {
+const vn = { class: "crm-rail" }, mn = { class: "crm-brand" }, bn = { class: "crm-brand-mark" }, fn = { class: "crm-rail-scope" }, yn = {
   class: "crm-rail-nav",
   "aria-label": "CRM objects"
-}, hn = ["onClick"], gn = {
+}, pn = ["onClick"], hn = {
   key: 0,
   class: "crm-rail-count"
-}, kn = {
+}, gn = {
   class: "crm-rail-nav",
   "aria-label": "CRM queues"
-}, _n = {
+}, kn = {
   key: 0,
   class: "crm-rail-badge"
 }, $n = {
   class: "crm-rail-nav",
   "aria-label": "CRM data model"
-}, wn = /* @__PURE__ */ ie({
+}, _n = /* @__PURE__ */ ie({
   __name: "CrmSidebar",
   props: {
     crmId: {},
@@ -146,19 +152,19 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
       for (const y of g) y && (c[y[0]] = y[1]);
       r.value = c;
     }
-    async function $() {
+    async function _() {
       try {
         i.value = (await Ft(t.crmId, { limit: 1 })).total;
       } catch {
         i.value = 0;
       }
     }
-    function _() {
-      N(), $();
+    function $() {
+      N(), _();
     }
-    return me(() => [t.crmId, t.objects, t.revision], _), De(_), (g, c) => (n(), o("aside", mn, [
-      a("div", bn, [
-        a("span", fn, [
+    return me(() => [t.crmId, t.objects, t.revision], $), De($), (g, c) => (n(), o("aside", vn, [
+      a("div", mn, [
+        a("span", bn, [
           S(p(x), {
             icon: "tabler:address-book",
             "aria-hidden": "true"
@@ -169,17 +175,17 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
           a("small", null, "Workbench")
         ], -1))
       ]),
-      a("div", yn, [
+      a("div", fn, [
         a("span", null, [
           c[4] || (c[4] = K("Workspace ", -1)),
           a("strong", null, d(e.workspaceLabel || "CRM"), 1)
         ])
       ]),
       c[8] || (c[8] = a("div", { class: "crm-rail-label" }, "Objects", -1)),
-      a("nav", pn, [
+      a("nav", yn, [
         (n(!0), o(D, null, q(e.objects, (y) => (n(), o("button", {
           key: y.type,
-          class: ee({ active: h.value === "records" && e.activeObject === y.type }),
+          class: J({ active: h.value === "records" && e.activeObject === y.type }),
           onClick: (m) => l("navigate", y.type)
         }, [
           S(p(x), {
@@ -187,8 +193,8 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
             "aria-hidden": "true"
           }, null, 8, ["icon"]),
           a("span", null, d(y.label || y.type), 1),
-          r.value[y.type] !== void 0 ? (n(), o("b", gn, d(k(r.value[y.type])), 1)) : A("", !0)
-        ], 10, hn))), 128)),
+          r.value[y.type] !== void 0 ? (n(), o("b", hn, d(k(r.value[y.type])), 1)) : A("", !0)
+        ], 10, pn))), 128)),
         e.canWrite ? (n(), o("button", {
           key: 0,
           class: "crm-rail-add",
@@ -202,9 +208,9 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
         ])) : A("", !0)
       ]),
       c[9] || (c[9] = a("div", { class: "crm-rail-label" }, "Queues", -1)),
-      a("nav", kn, [
+      a("nav", gn, [
         a("button", {
-          class: ee({ active: h.value === "review" }),
+          class: J({ active: h.value === "review" }),
           onClick: c[1] || (c[1] = (y) => l("navigate", "review"))
         }, [
           S(p(x), {
@@ -212,13 +218,13 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
             "aria-hidden": "true"
           }),
           c[6] || (c[6] = a("span", null, "Needs review", -1)),
-          i.value ? (n(), o("b", _n, d(i.value), 1)) : A("", !0)
+          i.value ? (n(), o("b", kn, d(i.value), 1)) : A("", !0)
         ], 2)
       ]),
       c[10] || (c[10] = a("div", { class: "crm-rail-label" }, "Model", -1)),
       a("nav", $n, [
         a("button", {
-          class: ee({ active: h.value === "model" }),
+          class: J({ active: h.value === "model" }),
           onClick: c[2] || (c[2] = (y) => l("navigate", "model"))
         }, [
           S(p(x), {
@@ -242,7 +248,7 @@ const mn = { class: "crm-rail" }, bn = { class: "crm-brand" }, fn = { class: "cr
 function qe(e) {
   return `${e.kind}\0${e.type}\0${e.id}`;
 }
-function Cn(e) {
+function wn(e) {
   return { kind: e.kind, type: e.type, id: e.id };
 }
 function at(e, s, t, l, r) {
@@ -252,7 +258,7 @@ function at(e, s, t, l, r) {
       record_id: s,
       object_type: t,
       attr: l.attr,
-      reference: Cn(r),
+      reference: wn(r),
       ...l.config?.relation ? { relation: l.config.relation } : {}
     }
   };
@@ -264,7 +270,7 @@ function nt(e, s) {
   for (const i of l) t.has(i) || t.set(i, []);
   return { scalars: r, relations: t };
 }
-function jn(e, s, t, l) {
+function Cn(e, s, t, l) {
   const r = nt(t, l), i = [{ type: we.recordCreated, body: { record_id: e, object_type: s, values: r.scalars } }];
   for (const h of t)
     if (h.data_type === "relation")
@@ -272,12 +278,12 @@ function jn(e, s, t, l) {
         i.push(at(we.relationLinked, e, s, h, k));
   return i;
 }
-function Sn(e, s, t, l, r) {
-  const i = nt(t, l), h = nt(t, r), k = {}, N = [], $ = /* @__PURE__ */ new Set([...Object.keys(i.scalars), ...Object.keys(h.scalars)]);
-  for (const g of $)
+function jn(e, s, t, l, r) {
+  const i = nt(t, l), h = nt(t, r), k = {}, N = [], _ = /* @__PURE__ */ new Set([...Object.keys(i.scalars), ...Object.keys(h.scalars)]);
+  for (const g of _)
     JSON.stringify(i.scalars[g]) !== JSON.stringify(h.scalars[g]) && (h.scalars[g] === void 0 ? N.push(g) : k[g] = h.scalars[g]);
-  const _ = [];
-  (Object.keys(k).length || N.length) && _.push({
+  const $ = [];
+  (Object.keys(k).length || N.length) && $.push({
     type: we.recordUpdated,
     body: { record_id: e, object_type: s, ...Object.keys(k).length ? { set: k } : {}, ...N.length ? { unset: N } : {} }
   });
@@ -285,11 +291,11 @@ function Sn(e, s, t, l, r) {
     if (g.data_type !== "relation") continue;
     const c = i.relations.get(g.attr) || [], y = h.relations.get(g.attr) || [], m = new Set(c.map(qe)), f = new Set(y.map(qe));
     for (const M of c)
-      f.has(qe(M)) || _.push(at(we.relationUnlinked, e, s, g, M));
+      f.has(qe(M)) || $.push(at(we.relationUnlinked, e, s, g, M));
     for (const M of y)
-      m.has(qe(M)) || _.push(at(we.relationLinked, e, s, g, M));
+      m.has(qe(M)) || $.push(at(we.relationLinked, e, s, g, M));
   }
-  return _;
+  return $;
 }
 const he = {
   eq: { label: "is", arity: "one" },
@@ -306,33 +312,33 @@ const he = {
   is_empty: { label: "is empty", arity: "none" },
   is_set: { label: "is set", arity: "none" }
 };
-function In(e) {
+function Sn(e) {
   return !0;
 }
 function zt(e) {
-  return e.filter(In);
+  return e.filter(Sn);
 }
-const _e = ["is_set", "is_empty"];
+const $e = ["is_set", "is_empty"];
 function Kt(e) {
   switch (e) {
     case "number":
     case "currency":
-      return ["eq", "neq", "gt", "gte", "lt", "lte", "between", ..._e];
+      return ["eq", "neq", "gt", "gte", "lt", "lte", "between", ...$e];
     case "date":
-      return ["before", "after", "between", ..._e];
+      return ["before", "after", "between", ...$e];
     case "boolean":
-      return ["eq", ..._e];
+      return ["eq", ...$e];
     case "select":
-      return ["eq", "any_of", "neq", ..._e];
+      return ["eq", "any_of", "neq", ...$e];
     case "multi_select":
-      return ["any_of", "eq", ..._e];
+      return ["any_of", "eq", ...$e];
     case "relation":
-      return ["eq", ..._e];
+      return ["eq", ...$e];
     default:
-      return ["contains", "eq", "neq", ..._e];
+      return ["contains", "eq", "neq", ...$e];
   }
 }
-function Rn(e) {
+function In(e) {
   return Kt(e)[0];
 }
 function Ye(e, s) {
@@ -346,10 +352,10 @@ function ut(e, s) {
   return he[s].arity === "list" ? [] : e === "boolean" ? !0 : "";
 }
 function At(e) {
-  const s = Rn(e.data_type);
+  const s = In(e.data_type);
   return { id: Yt(), attr: e.attr, op: s, value: ut(e.data_type, s) };
 }
-function xn(e, s, t) {
+function Rn(e, s, t) {
   const l = t?.data_type || "text";
   return { ...e, op: s, value: ut(l, s), value2: void 0 };
 }
@@ -368,10 +374,10 @@ function be(e, s) {
   }
   return s === "boolean" ? typeof e == "boolean" ? e : String(e) === "true" : e;
 }
-function Mn(e) {
+function xn(e) {
   return e === null || ["string", "number", "boolean"].includes(typeof e);
 }
-function Vn(e, s) {
+function Mn(e, s) {
   const t = [];
   for (const l of e) {
     if (!Ht(l)) continue;
@@ -393,7 +399,7 @@ function Vn(e, s) {
   }
   return t;
 }
-function An(e, s) {
+function Vn(e, s) {
   if (!Array.isArray(e)) return [];
   const t = [];
   for (const l of e) {
@@ -406,23 +412,23 @@ function An(e, s) {
     else if (h === "list") {
       if (!Array.isArray(l.value)) throw new Error("Saved-view list filter requires an array");
       const N = l.value;
-      k.value = N.map(($) => be($, i)).filter(Mn);
+      k.value = N.map((_) => be(_, i)).filter(xn);
     } else h === "one" && (k.value = be(l.value, i));
     t.push(k);
   }
   return t;
 }
-function Tn(e, s) {
+function An(e, s) {
   const t = e.toLowerCase();
   return zt(s).find(
     (l) => l.attr.toLowerCase() === t || (l.label || "").toLowerCase() === t || se(l.attr).toLowerCase() === t
   );
 }
-function Nn(e, s) {
+function Tn(e, s) {
   const t = [], l = [];
   for (const r of String(e || "").split(/\s+/)) {
     if (!r) continue;
-    const i = /^([A-Za-z][\w]*):(.+)$/.exec(r), h = i ? Tn(i[1], s) : void 0;
+    const i = /^([A-Za-z][\w]*):(.+)$/.exec(r), h = i ? An(i[1], s) : void 0;
     i && h ? t.push({ attr: h.attr, op: "eq", value: be(i[2], h.data_type) }) : l.push(r);
   }
   return { filters: t, text: l.join(" ") };
@@ -430,18 +436,18 @@ function Nn(e, s) {
 function We(e, s) {
   return e == null || e === "" ? "" : typeof e == "boolean" ? e ? "Yes" : "No" : s?.data_type === "relation" ? Sa(String(e)) : String(e);
 }
-function Ln(e, s) {
+function Nn(e, s) {
   const t = he[e.op], l = s?.label || se(e.attr);
   return t ? t.arity === "none" ? { field: l, op: t.label, value: "" } : t.arity === "two" ? { field: l, op: t.label, value: `${We(e.value, s)} – ${We(e.value2, s)}` } : t.arity === "list" ? { field: l, op: t.label, value: (Array.isArray(e.value) ? e.value : []).map((r) => We(r, s)).join(", ") } : { field: l, op: t.label, value: We(e.value, s) } : { field: l, op: e.op, value: "" };
 }
-const En = { class: "crm-reference-input" }, On = {
+const Ln = { class: "crm-reference-input" }, En = {
   key: 0,
   class: "crm-reference-values",
   "aria-label": "Selected references"
-}, Dn = ["aria-label", "onClick"], Bn = {
+}, On = ["aria-label", "onClick"], Dn = {
   key: 2,
   class: "crm-reference-compose"
-}, Fn = ["disabled"], Pn = ["value"], qn = ["disabled", "placeholder", "aria-label", "onKeyup"], Wn = ["disabled"], Gt = /* @__PURE__ */ ie({
+}, Bn = ["disabled"], Fn = ["value"], Pn = ["disabled", "placeholder", "aria-label", "onKeyup"], qn = ["disabled"], Gt = /* @__PURE__ */ ie({
   __name: "ReferenceInput",
   props: {
     crmId: {},
@@ -453,8 +459,8 @@ const En = { class: "crm-reference-input" }, On = {
   },
   emits: ["update:modelValue"],
   setup(e, { emit: s }) {
-    const t = e, l = s, r = j(() => rt(t.modelValue)), i = T(""), h = T(""), k = j(() => t.target.kind === "principal" ? t.target.kinds || [] : []), N = j(() => t.target.kind === "component" ? String(t.target.class || "") : ""), $ = j(() => N.value || h.value || k.value[0] || "");
-    function _(m) {
+    const t = e, l = s, r = j(() => rt(t.modelValue)), i = T(""), h = T(""), k = j(() => t.target.kind === "principal" ? t.target.kinds || [] : []), N = j(() => t.target.kind === "component" ? String(t.target.class || "") : ""), _ = j(() => N.value || h.value || k.value[0] || "");
+    function $(m) {
       if (t.cardinality === "many") {
         const f = r.value.filter((M) => !(M.kind === m.kind && M.type === m.type && M.id === m.id));
         l("update:modelValue", [...f, m]);
@@ -466,18 +472,18 @@ const En = { class: "crm-reference-input" }, On = {
         return;
       }
       const f = String(t.target.object_type || m.object_type);
-      _({ kind: "record", type: f, id: m.record_id, label: Ne(m, Ve(t.attributes || [], f)) });
+      $({ kind: "record", type: f, id: m.record_id, label: Ne(m, Ve(t.attributes || [], f)) });
     }
     function c() {
-      const m = i.value.trim(), f = $.value.trim();
-      !m || !f || t.target.kind === "record" || (_({ kind: t.target.kind, type: f, id: m }), i.value = "");
+      const m = i.value.trim(), f = _.value.trim();
+      !m || !f || t.target.kind === "record" || ($({ kind: t.target.kind, type: f, id: m }), i.value = "");
     }
     function y(m) {
       const f = r.value.filter((M, E) => E !== m);
       l("update:modelValue", t.cardinality === "many" ? f : void 0);
     }
-    return (m, f) => (n(), o("div", En, [
-      r.value.length ? (n(), o("div", On, [
+    return (m, f) => (n(), o("div", Ln, [
+      r.value.length ? (n(), o("div", En, [
         (n(!0), o(D, null, q(r.value, (M, E) => (n(), o("span", {
           key: `${M.kind}:${M.type}:${M.id}`,
           class: "crm-reference-chip"
@@ -491,7 +497,7 @@ const En = { class: "crm-reference-input" }, On = {
             onClick: (O) => y(E)
           }, [
             S(p(x), { icon: "tabler:x" })
-          ], 8, Dn))
+          ], 8, On))
         ]))), 128))
       ])) : A("", !0),
       e.target.kind === "record" && (e.cardinality === "many" || !r.value.length) ? (n(), te(Za, {
@@ -503,7 +509,7 @@ const En = { class: "crm-reference-input" }, On = {
         "model-value": e.cardinality === "one" ? r.value[0]?.id : "",
         placeholder: `Search ${p(se)(e.target.object_type || "records")}…`,
         onSelect: g
-      }, null, 8, ["crm-id", "object-type", "attributes", "disabled", "model-value", "placeholder"])) : e.target.kind !== "record" && (e.cardinality === "many" || !r.value.length) ? (n(), o("div", Bn, [
+      }, null, 8, ["crm-id", "object-type", "attributes", "disabled", "model-value", "placeholder"])) : e.target.kind !== "record" && (e.cardinality === "many" || !r.value.length) ? (n(), o("div", Dn, [
         e.target.kind === "principal" && k.value.length > 1 ? Ue((n(), o("select", {
           key: 0,
           "onUpdate:modelValue": f[0] || (f[0] = (M) => h.value = M),
@@ -515,9 +521,9 @@ const En = { class: "crm-reference-input" }, On = {
           (n(!0), o(D, null, q(k.value, (M) => (n(), o("option", {
             key: M,
             value: M
-          }, d(p(se)(M)), 9, Pn))), 128))
-        ], 8, Fn)), [
-          [$a, h.value]
+          }, d(p(se)(M)), 9, Fn))), 128))
+        ], 8, Bn)), [
+          [_a, h.value]
         ]) : A("", !0),
         Ue(a("input", {
           "onUpdate:modelValue": f[1] || (f[1] = (M) => i.value = M),
@@ -526,34 +532,34 @@ const En = { class: "crm-reference-input" }, On = {
           placeholder: e.target.kind === "component" ? "Component ID" : "Directory ID",
           "aria-label": e.target.kind === "component" ? "Component ID" : "Directory ID",
           onKeyup: Xe(He(c, ["prevent"]), ["enter"])
-        }, null, 40, qn), [
+        }, null, 40, Pn), [
           [et, i.value]
         ]),
         a("button", {
           type: "button",
           class: "crm-button",
-          disabled: e.disabled || !i.value.trim() || !$.value,
+          disabled: e.disabled || !i.value.trim() || !_.value,
           onClick: c
         }, [
           S(p(x), { icon: "tabler:plus" }),
           f[3] || (f[3] = K("Add", -1))
-        ], 8, Wn)
+        ], 8, qn)
       ])) : A("", !0)
     ]));
   }
-}), Un = { class: "crm-filterbar" }, zn = ["aria-expanded", "aria-controls"], Kn = {
+}), Wn = { class: "crm-filterbar" }, Un = ["aria-expanded", "aria-controls"], zn = {
   key: 0,
   class: "crm-filter-count"
-}, Yn = ["id"], Hn = {
+}, Kn = ["id"], Yn = {
   key: 0,
   class: "crm-filter-empty"
-}, Gn = ["value", "onChange"], Qn = ["value"], Jn = ["value", "onChange"], Zn = ["value"], Xn = {
+}, Hn = ["value", "onChange"], Gn = ["value"], Qn = ["value", "onChange"], Jn = ["value"], Zn = {
   key: 0,
   class: "crm-filter-novalue"
-}, el = ["value", "onChange"], tl = ["value", "onChange"], al = ["value"], nl = ["onChange"], ll = ["value", "selected"], rl = ["type", "value", "onInput"], ol = ["type", "value", "onInput"], sl = ["type", "value", "onInput"], il = ["onClick"], cl = { class: "crm-filter-actions" }, ul = { class: "crm-filter-chips" }, dl = ["onClick"], vl = { class: "crm-filter-chip-field" }, ml = { class: "crm-filter-chip-op" }, bl = {
+}, Xn = ["value", "onChange"], el = ["value", "onChange"], tl = ["value"], al = ["onChange"], nl = ["value", "selected"], ll = ["type", "value", "onInput"], rl = ["type", "value", "onInput"], ol = ["type", "value", "onInput"], sl = ["onClick"], il = { class: "crm-filter-actions" }, cl = { class: "crm-filter-chips" }, ul = ["onClick"], dl = { class: "crm-filter-chip-field" }, vl = { class: "crm-filter-chip-op" }, ml = {
   key: 0,
   class: "crm-filter-chip-value"
-}, fl = /* @__PURE__ */ ie({
+}, bl = /* @__PURE__ */ ie({
   __name: "CrmFilterBar",
   props: {
     crmId: {},
@@ -563,23 +569,23 @@ const En = { class: "crm-reference-input" }, On = {
   emits: ["update:modelValue"],
   setup(e, { emit: s }) {
     const t = e, l = s, r = T(!1), i = Et(), h = j(() => zt(t.fields)), k = j(() => t.modelValue.filter(Ht)), N = j(() => k.value.length);
-    function $(V) {
+    function _(V) {
       return Ye(t.fields, V.attr);
     }
-    function _(V) {
-      return Kt($(V)?.data_type || "text");
+    function $(V) {
+      return Kt(_(V)?.data_type || "text");
     }
     function g(V) {
-      return $(V)?.config?.choices || [];
+      return _(V)?.config?.choices || [];
     }
     function c(V) {
       return Array.isArray(V) ? V.map(String) : [];
     }
     function y(V) {
-      return Ln(V, $(V));
+      return Nn(V, _(V));
     }
     function m(V) {
-      const R = $(V)?.data_type || "text", w = he[V.op].arity;
+      const R = _(V)?.data_type || "text", w = he[V.op].arity;
       return w === "none" ? "none" : R === "boolean" ? "bool" : R === "select" || R === "multi_select" ? w === "list" ? "choices-multi" : "choices-single" : R === "relation" ? "relation" : R === "number" || R === "currency" ? w === "two" ? "number-range" : "number" : R === "date" ? w === "two" ? "date-range" : "date" : "text";
     }
     function f(V) {
@@ -596,7 +602,7 @@ const En = { class: "crm-reference-input" }, On = {
     }
     function O(V, R) {
       const w = t.modelValue.find((L) => L.id === V);
-      w && M(V, xn(w, R, $(w)));
+      w && M(V, Rn(w, R, _(w)));
     }
     function W(V, R) {
       M(V, { value: R });
@@ -604,7 +610,7 @@ const En = { class: "crm-reference-input" }, On = {
     function H(V, R) {
       M(V, { value2: R });
     }
-    function J(V, R) {
+    function Z(V, R) {
       const w = R.target;
       M(V, { value: [...w.selectedOptions].map((L) => L.value) });
     }
@@ -615,27 +621,27 @@ const En = { class: "crm-reference-input" }, On = {
     function Y(V) {
       f(t.modelValue.filter((R) => R.id !== V));
     }
-    function Z() {
+    function X() {
       f([]);
     }
     function z(V, R) {
       V.currentTarget.contains(V.relatedTarget) || R();
     }
-    return (V, R) => (n(), o("div", Un, [
+    return (V, R) => (n(), o("div", Wn, [
       a("div", {
         class: "crm-filter-add",
         onFocusout: R[1] || (R[1] = (w) => z(w, () => r.value = !1))
       }, [
         a("button", {
-          class: ee(["crm-button", { active: r.value || N.value > 0 }]),
+          class: J(["crm-button", { active: r.value || N.value > 0 }]),
           "aria-expanded": r.value,
           "aria-controls": p(i),
           onClick: R[0] || (R[0] = (w) => r.value = !r.value)
         }, [
           S(p(x), { icon: "tabler:filter" }),
           R[2] || (R[2] = K("Filter", -1)),
-          N.value ? (n(), o("b", Kn, d(N.value), 1)) : A("", !0)
-        ], 10, zn),
+          N.value ? (n(), o("b", zn, d(N.value), 1)) : A("", !0)
+        ], 10, Un),
         r.value ? (n(), o("div", {
           key: 0,
           id: p(i),
@@ -643,7 +649,7 @@ const En = { class: "crm-reference-input" }, On = {
           role: "group",
           "aria-label": "Filter conditions"
         }, [
-          e.modelValue.length ? A("", !0) : (n(), o("div", Hn, "No conditions yet.")),
+          e.modelValue.length ? A("", !0) : (n(), o("div", Yn, "No conditions yet.")),
           (n(!0), o(D, null, q(e.modelValue, (w) => (n(), o("div", {
             key: w.id,
             class: "crm-filter-row"
@@ -657,20 +663,20 @@ const En = { class: "crm-reference-input" }, On = {
               (n(!0), o(D, null, q(h.value, (L) => (n(), o("option", {
                 key: L.attr,
                 value: L.attr
-              }, d(L.label || p(se)(L.attr)), 9, Qn))), 128))
-            ], 40, Gn),
+              }, d(L.label || p(se)(L.attr)), 9, Gn))), 128))
+            ], 40, Hn),
             a("select", {
               class: "crm-input",
               value: w.op,
               "aria-label": "Filter operator",
               onChange: (L) => O(w.id, L.target.value)
             }, [
-              (n(!0), o(D, null, q(_(w), (L) => (n(), o("option", {
+              (n(!0), o(D, null, q($(w), (L) => (n(), o("option", {
                 key: L,
                 value: L
-              }, d(p(he)[L].label), 9, Zn))), 128))
-            ], 40, Jn),
-            m(w) === "none" ? (n(), o("span", Xn)) : m(w) === "bool" ? (n(), o("select", {
+              }, d(p(he)[L].label), 9, Jn))), 128))
+            ], 40, Qn),
+            m(w) === "none" ? (n(), o("span", Zn)) : m(w) === "bool" ? (n(), o("select", {
               key: 1,
               class: "crm-input",
               value: String(w.value === !0),
@@ -679,7 +685,7 @@ const En = { class: "crm-reference-input" }, On = {
             }, [...R[3] || (R[3] = [
               a("option", { value: "true" }, "Yes", -1),
               a("option", { value: "false" }, "No", -1)
-            ])], 40, el)) : m(w) === "choices-single" ? (n(), o("select", {
+            ])], 40, Xn)) : m(w) === "choices-single" ? (n(), o("select", {
               key: 2,
               class: "crm-input",
               value: String(w.value ?? ""),
@@ -693,24 +699,24 @@ const En = { class: "crm-reference-input" }, On = {
               (n(!0), o(D, null, q(g(w), (L) => (n(), o("option", {
                 key: L,
                 value: L
-              }, d(L), 9, al))), 128))
-            ], 40, tl)) : m(w) === "choices-multi" ? (n(), o("select", {
+              }, d(L), 9, tl))), 128))
+            ], 40, el)) : m(w) === "choices-multi" ? (n(), o("select", {
               key: 3,
               class: "crm-input crm-multi",
               multiple: "",
               "aria-label": "Filter values",
-              onChange: (L) => J(w.id, L)
+              onChange: (L) => Z(w.id, L)
             }, [
               (n(!0), o(D, null, q(g(w), (L) => (n(), o("option", {
                 key: L,
                 value: L,
                 selected: c(w.value).includes(L)
-              }, d(L), 9, ll))), 128))
-            ], 40, nl)) : m(w) === "relation" && p(Le)($(w)) ? (n(), te(Gt, {
+              }, d(L), 9, nl))), 128))
+            ], 40, al)) : m(w) === "relation" && p(Le)(_(w)) ? (n(), te(Gt, {
               key: 4,
               class: "crm-filter-relation",
               "crm-id": e.crmId,
-              target: p(Le)($(w)),
+              target: p(Le)(_(w)),
               cardinality: "one",
               "model-value": w.value,
               attributes: e.fields,
@@ -722,7 +728,7 @@ const En = { class: "crm-reference-input" }, On = {
                 value: w.value ?? "",
                 "aria-label": "Filter range start",
                 onInput: (L) => W(w.id, L.target.value)
-              }, null, 40, rl),
+              }, null, 40, ll),
               R[5] || (R[5] = a("span", { class: "crm-filter-dash" }, "–", -1)),
               a("input", {
                 class: "crm-input",
@@ -730,7 +736,7 @@ const En = { class: "crm-reference-input" }, On = {
                 value: w.value2 ?? "",
                 "aria-label": "Filter range end",
                 onInput: (L) => H(w.id, L.target.value)
-              }, null, 40, ol)
+              }, null, 40, rl)
             ], 64)) : (n(), o("input", {
               key: 6,
               class: "crm-input",
@@ -739,7 +745,7 @@ const En = { class: "crm-reference-input" }, On = {
               placeholder: "Value",
               "aria-label": "Filter value",
               onInput: (L) => W(w.id, L.target.value)
-            }, null, 40, sl)),
+            }, null, 40, ol)),
             a("button", {
               class: "crm-icon-button danger",
               title: "Remove condition",
@@ -747,9 +753,9 @@ const En = { class: "crm-reference-input" }, On = {
               onClick: (L) => Y(w.id)
             }, [
               S(p(x), { icon: "tabler:x" })
-            ], 8, il)
+            ], 8, sl)
           ]))), 128)),
-          a("div", cl, [
+          a("div", il, [
             a("button", {
               class: "crm-button",
               onClick: ne
@@ -760,52 +766,52 @@ const En = { class: "crm-reference-input" }, On = {
             e.modelValue.length ? (n(), o("button", {
               key: 0,
               class: "crm-button danger-text",
-              onClick: Z
+              onClick: X
             }, "Clear all")) : A("", !0)
           ])
-        ], 8, Yn)) : A("", !0)
+        ], 8, Kn)) : A("", !0)
       ], 32),
-      a("div", ul, [
+      a("div", cl, [
         (n(!0), o(D, null, q(k.value, (w) => (n(), o("button", {
           key: w.id,
           class: "crm-filter-chip",
           onClick: (L) => Y(w.id)
         }, [
-          a("span", vl, d(y(w).field), 1),
-          a("span", ml, d(y(w).op), 1),
-          y(w).value ? (n(), o("span", bl, d(y(w).value), 1)) : A("", !0),
+          a("span", dl, d(y(w).field), 1),
+          a("span", vl, d(y(w).op), 1),
+          y(w).value ? (n(), o("span", ml, d(y(w).value), 1)) : A("", !0),
           S(p(x), { icon: "tabler:x" })
-        ], 8, dl))), 128))
+        ], 8, ul))), 128))
       ])
     ]));
   }
-}), yl = {
+}), fl = {
   key: 0,
   class: "crm-rels"
-}, pl = ["href"], hl = ["onClick"], gl = {
+}, yl = ["href"], pl = ["onClick"], hl = {
   key: 2,
   class: "crm-rel plain"
-}, kl = {
+}, gl = {
   key: 1,
   class: "crm-muted"
-}, _l = {
+}, kl = {
   key: 1,
   class: "crm-muted",
   "aria-hidden": "true"
 }, $l = {
   key: 2,
   class: "crm-struct"
-}, wl = { class: "crm-struct-grid" }, Cl = {
+}, _l = { class: "crm-struct-grid" }, wl = {
   key: 0,
   class: "crm-flag"
-}, jl = {
+}, Cl = {
   key: 1,
   class: "crm-flag-blank",
   "aria-hidden": "true"
-}, Sl = {
+}, jl = {
   key: 4,
   class: "crm-chips"
-}, Il = ["href"], Rl = ["href"], Oe = /* @__PURE__ */ ie({
+}, Sl = ["href"], Il = ["href"], Oe = /* @__PURE__ */ ie({
   __name: "ValueDisplay",
   props: {
     value: { type: [String, Number, Boolean, null, Array, Object], default: void 0 },
@@ -815,11 +821,11 @@ const En = { class: "crm-reference-input" }, On = {
   },
   emits: ["navigate"],
   setup(e, { emit: s }) {
-    const t = e, l = s, r = j(() => t.attribute?.data_type === "relation"), i = j(() => r.value ? ot(t.value, t.names, Le(t.attribute)) : []), h = j(() => t.attribute?.data_type === "boolean"), k = j(() => st(t.value, t.attribute)), N = j(() => Array.isArray(t.value) && t.value.every((y) => y === null || typeof y != "object")), $ = j(() => Pt(t.value, t.attribute)), _ = j(() => $.value ? qt(t.value) : []), g = j(() => {
-      const y = `${_.value.length} field${_.value.length === 1 ? "" : "s"}`, m = t.attribute?.label?.trim();
+    const t = e, l = s, r = j(() => t.attribute?.data_type === "relation"), i = j(() => r.value ? ot(t.value, t.names, Le(t.attribute)) : []), h = j(() => t.attribute?.data_type === "boolean"), k = j(() => st(t.value, t.attribute)), N = j(() => Array.isArray(t.value) && t.value.every((y) => y === null || typeof y != "object")), _ = j(() => Pt(t.value, t.attribute)), $ = j(() => _.value ? qt(t.value) : []), g = j(() => {
+      const y = `${$.value.length} field${$.value.length === 1 ? "" : "s"}`, m = t.attribute?.label?.trim();
       return m ? `${m} — ${y}` : y;
     }), c = j(() => (!r.value && N.value ? t.value : t.attribute?.data_type === "select" && t.value ? [t.value] : []).map((m) => ({ key: String(m), label: Ia(m) })));
-    return (y, m) => r.value ? (n(), o("span", yl, [
+    return (y, m) => r.value ? (n(), o("span", fl, [
       i.value.length ? (n(!0), o(D, { key: 0 }, q(i.value, (f) => (n(), o(D, {
         key: `${f.kind}:${f.type}:${f.id}`
       }, [
@@ -829,17 +835,17 @@ const En = { class: "crm-reference-input" }, On = {
           href: f.href,
           target: "_blank",
           rel: "noopener"
-        }, d(f.label), 9, pl)) : f.route ? (n(), o("button", {
+        }, d(f.label), 9, yl)) : f.route ? (n(), o("button", {
           key: 1,
           type: "button",
           class: "crm-rel",
           onClick: He((M) => l("navigate", f.route), ["stop"])
-        }, d(f.label), 9, hl)) : (n(), o("span", gl, d(f.label), 1))
-      ], 64))), 128)) : (n(), o("span", kl, "—"))
-    ])) : $.value && e.compact ? (n(), o("span", _l, "—")) : $.value ? (n(), o("details", $l, [
+        }, d(f.label), 9, pl)) : (n(), o("span", hl, d(f.label), 1))
+      ], 64))), 128)) : (n(), o("span", gl, "—"))
+    ])) : _.value && e.compact ? (n(), o("span", kl, "—")) : _.value ? (n(), o("details", $l, [
       a("summary", null, d(g.value), 1),
-      a("dl", wl, [
-        (n(!0), o(D, null, q(_.value, (f) => (n(), o("div", {
+      a("dl", _l, [
+        (n(!0), o(D, null, q($.value, (f) => (n(), o("div", {
           key: f.label
         }, [
           a("dt", null, d(f.label), 1),
@@ -847,8 +853,8 @@ const En = { class: "crm-reference-input" }, On = {
         ]))), 128))
       ])
     ])) : h.value && e.compact ? (n(), o(D, { key: 3 }, [
-      e.value === !0 ? (n(), o("span", Cl, d(e.attribute?.label || "Yes"), 1)) : (n(), o("span", jl))
-    ], 64)) : c.value.length ? (n(), o("span", Sl, [
+      e.value === !0 ? (n(), o("span", wl, d(e.attribute?.label || "Yes"), 1)) : (n(), o("span", Cl))
+    ], 64)) : c.value.length ? (n(), o("span", jl, [
       (n(!0), o(D, null, q(c.value, (f) => (n(), o("span", {
         key: f.key,
         class: "crm-chip"
@@ -857,37 +863,37 @@ const En = { class: "crm-reference-input" }, On = {
       key: 5,
       class: "crm-link",
       href: `mailto:${e.value}`
-    }, d(k.value), 9, Il)) : e.attribute?.data_type === "url" && e.value ? (n(), o("a", {
+    }, d(k.value), 9, Sl)) : e.attribute?.data_type === "url" && e.value ? (n(), o("a", {
       key: 6,
       class: "crm-link",
       href: String(e.value),
       target: "_blank",
       rel: "noopener"
-    }, d(k.value), 9, Rl)) : h.value && typeof e.value == "boolean" ? (n(), o("span", {
+    }, d(k.value), 9, Il)) : h.value && typeof e.value == "boolean" ? (n(), o("span", {
       key: 7,
-      class: ee(["crm-boolean", { on: e.value === !0 }])
+      class: J(["crm-boolean", { on: e.value === !0 }])
     }, [
       m[0] || (m[0] = a("span", null, null, -1)),
       K(d(k.value), 1)
     ], 2)) : (n(), o("span", {
       key: 8,
-      class: ee({ "crm-muted": k.value === "—", "crm-value-compact": e.compact })
+      class: J({ "crm-muted": k.value === "—", "crm-value-compact": e.compact })
     }, d(k.value), 3));
   }
-}), xl = { class: "crm-field" }, Ml = { class: "crm-field-label" }, Vl = {
+}), Rl = { class: "crm-field" }, xl = { class: "crm-field-label" }, Ml = {
   key: 0,
   "aria-label": "required"
-}, Al = {
+}, Vl = {
   key: 0,
   class: "crm-field-help"
-}, Tl = ["value", "disabled"], Nl = ["value"], Ll = ["value", "disabled"], El = ["value"], Ol = {
+}, Al = ["value", "disabled"], Tl = ["value"], Nl = ["value", "disabled"], Ll = ["value"], El = {
   key: 3,
   class: "crm-switch"
-}, Dl = ["checked", "disabled"], Bl = {
+}, Ol = ["checked", "disabled"], Dl = {
   key: 5,
   class: "crm-inline-error",
   role: "alert"
-}, Fl = ["type", "value", "required", "min", "max", "minlength", "maxlength", "pattern", "disabled"], Pl = /* @__PURE__ */ ie({
+}, Bl = ["type", "value", "required", "min", "max", "minlength", "maxlength", "pattern", "disabled"], Fl = /* @__PURE__ */ ie({
   __name: "FieldInput",
   props: {
     crmId: {},
@@ -899,21 +905,21 @@ const En = { class: "crm-reference-input" }, On = {
   emits: ["update:modelValue"],
   setup(e, { emit: s }) {
     const t = e, l = s, r = j(() => t.attribute.config || {});
-    function i(_) {
-      const g = _.target;
+    function i($) {
+      const g = $.target;
       t.attribute.data_type === "number" || t.attribute.data_type === "currency" ? l("update:modelValue", g.value === "" ? void 0 : Number(g.value)) : t.attribute.data_type === "datetime" ? l("update:modelValue", g.value === "" ? void 0 : `${g.value}:00`) : l("update:modelValue", g.value);
     }
-    function h(_) {
-      const g = _.target;
+    function h($) {
+      const g = $.target;
       l("update:modelValue", [...g.selectedOptions].map((c) => c.value));
     }
-    const k = j(() => Le(t.attribute)), N = j(() => t.attribute.data_type === "email" ? "email" : t.attribute.data_type === "url" ? "url" : t.attribute.data_type === "date" ? "date" : t.attribute.data_type === "time" ? "time" : t.attribute.data_type === "datetime" ? "datetime-local" : t.attribute.data_type === "number" || t.attribute.data_type === "currency" ? "number" : "text"), $ = j(() => t.attribute.data_type === "datetime" && typeof t.modelValue == "string" ? t.modelValue.slice(0, 16) : t.modelValue ?? "");
-    return (_, g) => (n(), o("label", xl, [
-      a("span", Ml, [
+    const k = j(() => Le(t.attribute)), N = j(() => t.attribute.data_type === "email" ? "email" : t.attribute.data_type === "url" ? "url" : t.attribute.data_type === "date" ? "date" : t.attribute.data_type === "time" ? "time" : t.attribute.data_type === "datetime" ? "datetime-local" : t.attribute.data_type === "number" || t.attribute.data_type === "currency" ? "number" : "text"), _ = j(() => t.attribute.data_type === "datetime" && typeof t.modelValue == "string" ? t.modelValue.slice(0, 16) : t.modelValue ?? "");
+    return ($, g) => (n(), o("label", Rl, [
+      a("span", xl, [
         K(d(e.attribute.label || e.attribute.attr), 1),
-        r.value.required ? (n(), o("b", Vl, "*")) : A("", !0)
+        r.value.required ? (n(), o("b", Ml, "*")) : A("", !0)
       ]),
-      r.value.help || r.value.description ? (n(), o("span", Al, d(r.value.help || r.value.description), 1)) : A("", !0),
+      r.value.help || r.value.description ? (n(), o("span", Vl, d(r.value.help || r.value.description), 1)) : A("", !0),
       e.attribute.data_type === "select" ? (n(), o("select", {
         key: 1,
         class: "crm-input",
@@ -925,8 +931,8 @@ const En = { class: "crm-reference-input" }, On = {
         (n(!0), o(D, null, q(r.value.choices || [], (c) => (n(), o("option", {
           key: c,
           value: c
-        }, d(c), 9, Nl))), 128))
-      ], 40, Tl)) : e.attribute.data_type === "multi_select" ? (n(), o("select", {
+        }, d(c), 9, Tl))), 128))
+      ], 40, Al)) : e.attribute.data_type === "multi_select" ? (n(), o("select", {
         key: 2,
         class: "crm-input crm-multi",
         multiple: "",
@@ -937,14 +943,14 @@ const En = { class: "crm-reference-input" }, On = {
         (n(!0), o(D, null, q(r.value.choices || [], (c) => (n(), o("option", {
           key: c,
           value: c
-        }, d(c), 9, El))), 128))
-      ], 40, Ll)) : e.attribute.data_type === "boolean" ? (n(), o("label", Ol, [
+        }, d(c), 9, Ll))), 128))
+      ], 40, Nl)) : e.attribute.data_type === "boolean" ? (n(), o("label", El, [
         a("input", {
           type: "checkbox",
           checked: e.modelValue === !0,
           disabled: e.disabled,
           onChange: g[0] || (g[0] = (c) => l("update:modelValue", c.target.checked))
-        }, null, 40, Dl),
+        }, null, 40, Ol),
         g[3] || (g[3] = a("span", null, null, -1)),
         a("em", null, d(e.modelValue === !0 ? "Yes" : "No"), 1)
       ])) : e.attribute.data_type === "relation" && k.value ? (n(), te(Gt, {
@@ -956,11 +962,11 @@ const En = { class: "crm-reference-input" }, On = {
         attributes: e.attributes,
         disabled: e.disabled,
         "onUpdate:modelValue": g[1] || (g[1] = (c) => l("update:modelValue", c))
-      }, null, 8, ["crm-id", "target", "cardinality", "model-value", "attributes", "disabled"])) : e.attribute.data_type === "relation" ? (n(), o("span", Bl, "This relation has no typed target.")) : (n(), o("input", {
+      }, null, 8, ["crm-id", "target", "cardinality", "model-value", "attributes", "disabled"])) : e.attribute.data_type === "relation" ? (n(), o("span", Dl, "This relation has no typed target.")) : (n(), o("input", {
         key: 6,
         class: "crm-input",
         type: N.value,
-        value: $.value,
+        value: _.value,
         placeholder: "",
         required: r.value.required,
         min: r.value.min,
@@ -970,14 +976,14 @@ const En = { class: "crm-reference-input" }, On = {
         pattern: r.value.pattern,
         disabled: e.disabled,
         onInput: i
-      }, null, 40, Fl))
+      }, null, 40, Bl))
     ]));
   }
-}), ql = { class: "crm-dialog-head" }, Wl = {
+}), Pl = { class: "crm-dialog-head" }, ql = {
   key: 0,
   class: "crm-inline-error",
   role: "alert"
-}, Ul = { class: "crm-dialog-foot" }, zl = ["disabled"], Kl = ["disabled"], Qt = /* @__PURE__ */ ie({
+}, Wl = { class: "crm-dialog-foot" }, Ul = ["disabled"], zl = ["disabled"], Qt = /* @__PURE__ */ ie({
   __name: "RecordEditor",
   props: {
     crmId: {},
@@ -990,10 +996,10 @@ const En = { class: "crm-reference-input" }, On = {
   emits: ["close", "save"],
   setup(e, { emit: s }) {
     const t = e, l = s, r = wa({ ...t.record?.values || {} }), i = T(""), h = () => l("close"), k = { content: { class: "crm-dialog-content" } }, N = j(() => t.attributes.filter((g) => Wt(g).form !== !1));
-    function $(g, c) {
+    function _(g, c) {
       c === void 0 || c === "" ? delete r[g] : r[g] = c;
     }
-    function _() {
+    function $() {
       const g = N.value.find((c) => c.config?.required && (r[c.attr] === void 0 || r[c.attr] === ""));
       if (g) {
         i.value = `${g.label || g.attr} is required.`;
@@ -1014,7 +1020,7 @@ const En = { class: "crm-reference-input" }, On = {
       })
     }, {
       default: lt(() => [
-        a("header", ql, [
+        a("header", Pl, [
           a("div", null, [
             a("h2", null, d(e.title), 1),
             c[1] || (c[1] = a("p", null, "Fields follow this object’s CRM schema.", -1))
@@ -1030,87 +1036,87 @@ const En = { class: "crm-reference-input" }, On = {
         ]),
         a("form", {
           class: "crm-dialog-body crm-form-grid crm-record-form",
-          onSubmit: He(_, ["prevent"])
+          onSubmit: He($, ["prevent"])
         }, [
-          (n(!0), o(D, null, q(N.value, (y) => (n(), te(Pl, {
+          (n(!0), o(D, null, q(N.value, (y) => (n(), te(Fl, {
             key: y.attr,
-            class: ee(`crm-field-span-${p(Ra)(y)}`),
+            class: J(`crm-field-span-${p(Ra)(y)}`),
             "crm-id": e.crmId,
             attribute: y,
             attributes: e.schema,
             "model-value": r[y.attr],
-            "onUpdate:modelValue": (m) => $(y.attr, m)
+            "onUpdate:modelValue": (m) => _(y.attr, m)
           }, null, 8, ["class", "crm-id", "attribute", "attributes", "model-value", "onUpdate:modelValue"]))), 128))
         ], 32),
-        i.value ? (n(), o("div", Wl, d(i.value), 1)) : A("", !0),
-        a("footer", Ul, [
+        i.value ? (n(), o("div", ql, d(i.value), 1)) : A("", !0),
+        a("footer", Wl, [
           a("button", {
             type: "button",
             class: "crm-button",
             disabled: e.saving,
             onClick: h
-          }, "Cancel", 8, zl),
+          }, "Cancel", 8, Ul),
           a("button", {
             type: "button",
             class: "crm-button primary",
             disabled: e.saving,
-            onClick: _
+            onClick: $
           }, [
             S(p(x), {
               icon: e.saving ? "tabler:loader-2" : "tabler:check",
-              class: ee({ spin: e.saving })
+              class: J({ spin: e.saving })
             }, null, 8, ["icon", "class"]),
             K(d(e.saving ? "Saving…" : "Save"), 1)
-          ], 8, Kl)
+          ], 8, zl)
         ])
       ]),
       _: 1
     }, 8, ["aria-label"]));
   }
-}), Yl = { class: "crm-page" }, Hl = { class: "crm-page-head" }, Gl = { class: "crm-page-title" }, Ql = { class: "crm-page-tools" }, Jl = {
+}), Kl = { class: "crm-page" }, Yl = { class: "crm-page-head" }, Hl = { class: "crm-page-title" }, Gl = { class: "crm-page-tools" }, Ql = {
   key: 0,
   class: "crm-search crm-command"
-}, Zl = ["placeholder"], Xl = {
+}, Jl = ["placeholder"], Zl = {
   key: 0,
   class: "crm-command-scoped",
   title: "Typed scope tokens are applied as filters"
-}, er = ["aria-expanded", "aria-controls"], tr = ["id"], ar = ["checked", "disabled", "onChange"], nr = {
+}, Xl = ["aria-expanded", "aria-controls"], er = ["id"], tr = ["checked", "disabled", "onChange"], ar = {
   class: "crm-segment",
   "aria-label": "View layout"
-}, lr = ["aria-pressed"], rr = ["aria-pressed"], or = ["aria-pressed"], sr = { class: "crm-page-primary" }, ir = ["title"], cr = {
+}, nr = ["aria-pressed"], lr = ["aria-pressed"], rr = ["aria-pressed"], or = { class: "crm-page-primary" }, sr = ["title"], ir = {
   key: 0,
   class: "crm-viewsbar",
   role: "tablist",
   "aria-label": "Saved views"
-}, ur = ["aria-selected"], dr = ["aria-selected", "onClick"], vr = { class: "crm-vtab-save" }, mr = ["disabled"], br = {
+}, cr = ["aria-selected"], ur = ["aria-selected", "onClick"], dr = { class: "crm-vtab-save" }, vr = ["disabled"], mr = {
   key: 1,
   class: "crm-state"
-}, fr = {
+}, br = {
   key: 2,
   class: "crm-state error",
   role: "alert"
-}, yr = { class: "crm-table-wrap" }, pr = { class: "crm-table" }, hr = ["onClick"], gr = ["onClick"], kr = { class: "crm-avatar" }, _r = {
+}, fr = { class: "crm-table-wrap" }, yr = { class: "crm-table" }, pr = ["onClick"], hr = ["onClick"], gr = { class: "crm-avatar" }, kr = {
   key: 1,
   class: "crm-cell"
-}, $r = ["aria-label", "onClick"], wr = {
+}, $r = ["aria-label", "onClick"], _r = {
   key: 0,
   class: "crm-empty"
-}, Cr = { class: "crm-empty-icon" }, jr = {
+}, wr = { class: "crm-empty-icon" }, Cr = {
   key: 0,
   class: "crm-gridfoot"
-}, Sr = { class: "crm-mono" }, Ir = ["disabled"], Rr = {
+}, jr = { class: "crm-mono" }, Sr = ["disabled"], Ir = {
   key: 1,
   class: "crm-foot-meta"
-}, xr = { class: "crm-mono" }, Mr = {
+}, Rr = { class: "crm-mono" }, xr = {
   key: 4,
   class: "crm-board"
-}, Vr = ["onDrop"], Ar = { class: "crm-board-cards" }, Tr = ["draggable", "onDragstart", "onClick"], Nr = { class: "crm-avatar" }, Lr = { key: 0 }, Er = { key: 0 }, Or = ["onClick"], Dr = {
+}, Mr = ["onDrop"], Vr = { class: "crm-board-cards" }, Ar = ["draggable", "onDragstart", "onClick"], Tr = { class: "crm-avatar" }, Nr = { key: 0 }, Lr = { key: 0 }, Er = ["onClick"], Or = {
   key: 5,
   class: "crm-feed"
-}, Br = { class: "crm-activity-icon" }, Fr = ["onClick"], Pr = ["datetime"], qr = {
+}, Dr = { class: "crm-activity-icon" }, Br = ["onClick"], Fr = ["datetime"], Pr = {
   key: 0,
   class: "crm-empty"
-}, Wr = { class: "crm-empty-icon" }, xe = 50, Je = 30, Ur = /* @__PURE__ */ ie({
+}, qr = { class: "crm-empty-icon" }, xe = 50, Je = 30, Wr = /* @__PURE__ */ ie({
   __name: "RecordsView",
   props: {
     crmId: {},
@@ -1128,21 +1134,21 @@ const En = { class: "crm-reference-input" }, On = {
       updated_at: "Updated",
       created_at: "Created",
       record_id: "Record ID"
-    }, r = e, i = s, h = T([]), k = T({}), N = T([]), $ = T({}), _ = T("table"), g = T(""), c = T(""), y = T([]), m = T(!0), f = T(!1), M = T(""), E = T(!1), O = T(!1), W = T(!1), H = Et(), J = T(!1), ne = T(""), Y = T(""), Z = T([]), z = T({ attr: "", dir: "asc" }), V = T([]), R = T(0), w = T(0), L = T(0);
+    }, r = e, i = s, h = T([]), k = T({}), N = T([]), _ = T({}), $ = T("table"), g = T(""), c = T(""), y = T([]), m = T(!0), f = T(!1), M = T(""), E = T(!1), O = T(!1), W = T(!1), H = Et(), Z = T(!1), ne = T(""), Y = T(""), X = T([]), z = T({ attr: "", dir: "asc" }), V = T([]), R = T(0), w = T(0), L = T(0);
     let P = {};
-    const C = j(() => Ve(r.attributes, r.object.type)), F = j(() => it(C.value)), ve = j(() => xa(C.value)), Ce = j(() => [...r.views.filter((v) => v.object_type === r.object.type), ...Z.value]), re = j(() => [...Vn(V.value, C.value), ...y.value]), X = j(() => Ma(r.pipelines, r.object)), je = j(() => Object.fromEntries(C.value.map((v) => [v.attr, v]))), Se = j(() => new Set(C.value.map((v) => v.attr))), Fe = j(() => r.views.find((v) => v.object_type === r.object.type && (v.layout === "table" || !v.layout) && Array.isArray(v.spec?.columns) && (v.spec?.columns?.length || 0) > 0)), U = j(() => {
+    const C = j(() => Ve(r.attributes, r.object.type)), F = j(() => it(C.value)), ve = j(() => xa(C.value)), Ce = j(() => [...r.views.filter((v) => v.object_type === r.object.type), ...X.value]), re = j(() => [...Mn(V.value, C.value), ...y.value]), ee = j(() => Ma(r.pipelines, r.object)), je = j(() => Object.fromEntries(C.value.map((v) => [v.attr, v]))), Se = j(() => new Set(C.value.map((v) => v.attr))), Fe = j(() => r.views.find((v) => v.object_type === r.object.type && (v.layout === "table" || !v.layout) && Array.isArray(v.spec?.columns) && (v.spec?.columns?.length || 0) > 0)), U = j(() => {
       const v = Fe.value?.spec?.columns?.filter((u) => Se.value.has(u));
       return v && v.length ? v : Va(C.value);
     }), I = T(null), Q = j(() => {
       const v = I.value ? I.value.filter((u) => Se.value.has(u)) : [];
       return v.length ? v : U.value;
-    }), fe = j(() => Object.fromEntries(h.value.map((v) => [v.record_id, v]))), Ie = j(() => re.value.length > 0 || c.value.trim() !== ""), Re = j(() => h.value.length), mt = j(() => Re.value < R.value), aa = j(() => Object.values($.value).reduce((v, u) => v + u.total, 0)), bt = j(() => {
+    }), fe = j(() => Object.fromEntries(h.value.map((v) => [v.record_id, v]))), Ie = j(() => re.value.length > 0 || c.value.trim() !== ""), Re = j(() => h.value.length), mt = j(() => Re.value < R.value), aa = j(() => Object.values(_.value).reduce((v, u) => v + u.total, 0)), bt = j(() => {
       const v = (u) => u === 1 ? pe(r.object).toLowerCase() : r.object.label.toLowerCase();
-      return _.value === "board" ? `${aa.value} in ${X.value?.label || "pipeline"}` : Ie.value ? `${R.value} of ${w.value} ${v(R.value)}` : `${w.value} ${v(w.value)}`;
+      return $.value === "board" ? `${aa.value} in ${ee.value?.label || "pipeline"}` : Ie.value ? `${R.value} of ${w.value} ${v(R.value)}` : `${w.value} ${v(w.value)}`;
     }), na = j(() => `${Re.value ? 1 : 0}–${Re.value} of ${R.value}`), ft = j(() => {
       const v = z.value.attr;
       return v ? je.value[v]?.label || l[v] || v : "";
-    }), yt = j(() => Ce.value.length > 0 || J.value);
+    }), yt = j(() => Ce.value.length > 0 || Z.value);
     function pt() {
       const u = (P[r.crmId] || {})[r.object.type];
       return u && typeof u == "object" ? u : {};
@@ -1200,7 +1206,7 @@ const En = { class: "crm-reference-input" }, On = {
         ]);
         h.value = b.rows, R.value = b.total, w.value = B, N.value = G, L.value = Math.max(0, b.rows.length - xe), M.value = "";
         const de = {};
-        await Pe(b.rows, de), k.value = de, _.value === "board" && await kt();
+        await Pe(b.rows, de), k.value = de, $.value === "board" && await kt();
       } catch (b) {
         v.background || (M.value = oe(b, `${r.object.label} could not load.`));
       } finally {
@@ -1224,23 +1230,23 @@ const En = { class: "crm-reference-input" }, On = {
       }
     }
     async function kt() {
-      if (!X.value) {
-        $.value = {};
+      if (!ee.value) {
+        _.value = {};
         return;
       }
-      const v = await It(r.crmId, X.value.collection_id, { limit: Je, offset: 0 }), u = Object.values(v).flatMap((ce) => ce.records.map((ke) => ke.record_id)), b = u.length ? await Me(r.crmId, u) : [], B = Object.fromEntries(b.map((ce) => [ce.record_id, ce])), G = {};
-      for (const ce of jt(X.value)) {
+      const v = await It(r.crmId, ee.value.collection_id, { limit: Je, offset: 0 }), u = Object.values(v).flatMap((ce) => ce.records.map((ke) => ke.record_id)), b = u.length ? await Me(r.crmId, u) : [], B = Object.fromEntries(b.map((ce) => [ce.record_id, ce])), G = {};
+      for (const ce of jt(ee.value)) {
         const ke = v[ce.stage_id] || { records: [], total: 0 };
         G[ce.stage_id] = { rows: ke.records.map((ye) => B[ye.record_id]).filter(Boolean), total: ke.total };
       }
       const de = { ...k.value };
-      await Pe(b, de), $.value = G, k.value = de;
+      await Pe(b, de), _.value = G, k.value = de;
     }
     async function sa(v) {
-      const u = $.value[v.stage_id];
-      if (!X.value || !u || u.rows.length >= u.total) return;
-      const b = await It(r.crmId, X.value.collection_id, { limit: Je, offset: u.rows.length }), B = (b[v.stage_id]?.records || []).map((ye) => ye.record_id), G = B.length ? await Me(r.crmId, B) : [], de = Object.fromEntries(G.map((ye) => [ye.record_id, ye])), ce = B.map((ye) => de[ye]).filter(Boolean), ke = { ...k.value };
-      await Pe(ce, ke), $.value = { ...$.value, [v.stage_id]: { rows: [...u.rows, ...ce], total: b[v.stage_id]?.total || u.total } }, k.value = ke;
+      const u = _.value[v.stage_id];
+      if (!ee.value || !u || u.rows.length >= u.total) return;
+      const b = await It(r.crmId, ee.value.collection_id, { limit: Je, offset: u.rows.length }), B = (b[v.stage_id]?.records || []).map((ye) => ye.record_id), G = B.length ? await Me(r.crmId, B) : [], de = Object.fromEntries(G.map((ye) => [ye.record_id, ye])), ce = B.map((ye) => de[ye]).filter(Boolean), ke = { ...k.value };
+      await Pe(ce, ke), _.value = { ..._.value, [v.stage_id]: { rows: [...u.rows, ...ce], total: b[v.stage_id]?.total || u.total } }, k.value = ke;
     }
     function ia(v) {
       z.value = { attr: v, dir: z.value.attr === v && z.value.dir === "asc" ? "desc" : "asc" }, ht({ sort: z.value }), ue();
@@ -1249,7 +1255,7 @@ const En = { class: "crm-reference-input" }, On = {
       O.value = !0;
       const u = Ta(r.object.type);
       try {
-        await ze(r.crmId, jn(u, r.object.type, C.value, v)), ae.toast({ severity: "success", summary: `${pe(r.object)} created`, detail: Ne({ record_id: u, values: v }, C.value) }), E.value = !1, await ue(), i("navigate", $e(r.object.type, u));
+        await ze(r.crmId, Cn(u, r.object.type, C.value, v)), ae.toast({ severity: "success", summary: `${pe(r.object)} created`, detail: Ne({ record_id: u, values: v }, C.value) }), E.value = !1, await ue(), i("navigate", _e(r.object.type, u));
       } catch (b) {
         ae.toast({ severity: "error", summary: "Could not create record", detail: oe(b, "CRM write failed.") });
       } finally {
@@ -1257,11 +1263,11 @@ const En = { class: "crm-reference-input" }, On = {
       }
     }
     async function ua(v, u) {
-      if (!X.value) return;
-      const b = Object.entries($.value).find(([, B]) => B.rows.some((G) => G.record_id === v.record_id))?.[0];
+      if (!ee.value) return;
+      const b = Object.entries(_.value).find(([, B]) => B.rows.some((G) => G.record_id === v.record_id))?.[0];
       if (b !== u.stage_id)
         try {
-          await ze(r.crmId, [{ type: we.membershipSet, body: { collection_id: X.value.collection_id, record_id: v.record_id, stage_id: u.stage_id, position: ($.value[u.stage_id]?.total || 0) + 1, ...b ? { from_stage_id: b } : {} } }]), ae.toast({ severity: "success", summary: "Stage updated", detail: ge(v) }), await ue();
+          await ze(r.crmId, [{ type: we.membershipSet, body: { collection_id: ee.value.collection_id, record_id: v.record_id, stage_id: u.stage_id, position: (_.value[u.stage_id]?.total || 0) + 1, ...b ? { from_stage_id: b } : {} } }]), ae.toast({ severity: "success", summary: "Stage updated", detail: ge(v) }), await ue();
         } catch (B) {
           ae.toast({ severity: "error", summary: "Could not move record", detail: oe(B, "CRM write failed.") });
         }
@@ -1270,49 +1276,49 @@ const En = { class: "crm-reference-input" }, On = {
       return String(v.payload?.title || v.activity_type || "Activity");
     }
     function va(v) {
-      Y.value = v.view_id, g.value = "", y.value = [], c.value = "", V.value = v.layout === "board" ? [] : An(v.spec?.filters, C.value);
+      Y.value = v.view_id, g.value = "", y.value = [], c.value = "", V.value = v.layout === "board" ? [] : Vn(v.spec?.filters, C.value);
       const u = Array.isArray(v.spec?.columns) ? v.spec.columns.filter((b) => Se.value.has(b)) : [];
-      u.length && (I.value = u.slice(), Ge({ columns: u })), v.spec?.sort?.attr && (z.value = { attr: v.spec.sort.attr, dir: v.spec.sort.dir === "desc" ? "desc" : "asc" }), v.layout === "board" && X.value ? _.value = "board" : v.layout === "timeline" ? _.value = "timeline" : _.value = "table", ue();
+      u.length && (I.value = u.slice(), Ge({ columns: u })), v.spec?.sort?.attr && (z.value = { attr: v.spec.sort.attr, dir: v.spec.sort.dir === "desc" ? "desc" : "asc" }), v.layout === "board" && ee.value ? $.value = "board" : v.layout === "timeline" ? $.value = "timeline" : $.value = "table", ue();
     }
     function ma() {
       Y.value = "", V.value = [], g.value = "", y.value = [], c.value = "", ue();
     }
-    function _t() {
+    function $t() {
       const v = ne.value.trim();
-      v && (ba(v), ne.value = "", J.value = !1);
+      v && (ba(v), ne.value = "", Z.value = !1);
     }
     async function ba(v) {
-      const u = `private:${r.object.type}:${Na(v) || "view"}`, b = _.value === "board" ? { columns: Q.value, sort: z.value } : { filters: re.value, columns: Q.value, sort: z.value }, B = { view_id: u, object_type: r.object.type, name: v, layout: _.value, spec: b };
-      _.value === "board" && X.value && (B.collection_id = X.value.collection_id);
+      const u = `private:${r.object.type}:${Na(v) || "view"}`, b = $.value === "board" ? { columns: Q.value, sort: z.value } : { filters: re.value, columns: Q.value, sort: z.value }, B = { view_id: u, object_type: r.object.type, name: v, layout: $.value, spec: b };
+      $.value === "board" && ee.value && (B.collection_id = ee.value.collection_id);
       try {
-        const G = [...Z.value.filter((de) => de.view_id !== u), B];
-        Z.value = G, await Ge({ views: G }), ae.toast({ severity: "success", summary: "View saved", detail: v });
+        const G = [...X.value.filter((de) => de.view_id !== u), B];
+        X.value = G, await Ge({ views: G }), ae.toast({ severity: "success", summary: "View saved", detail: v });
       } catch (G) {
         ae.toast({ severity: "error", summary: "Could not save view", detail: oe(G, "CRM write failed.") });
       }
     }
-    async function $t() {
+    async function _t() {
       try {
         P = await La();
       } catch (b) {
         P = {}, ae.toast({ severity: "error", summary: "Could not load view preferences", detail: oe(b, "Profile read failed.") });
       }
       const v = pt();
-      Z.value = Array.isArray(v.views) ? v.views.filter((b) => b && b.object_type === r.object.type && b.view_id.startsWith(`private:${r.object.type}:`)) : [], Array.isArray(v.columns) && v.columns.length && (I.value = v.columns.slice());
+      X.value = Array.isArray(v.views) ? v.views.filter((b) => b && b.object_type === r.object.type && b.view_id.startsWith(`private:${r.object.type}:`)) : [], Array.isArray(v.columns) && v.columns.length && (I.value = v.columns.slice());
       const u = Fe.value?.spec?.sort;
       v.sort?.attr ? z.value = { attr: v.sort.attr, dir: v.sort.dir === "desc" ? "desc" : "asc" } : u?.attr && (Se.value.has(u.attr) || t.includes(u.attr)) ? z.value = { attr: u.attr, dir: u.dir === "desc" ? "desc" : "asc" } : z.value = { attr: F.value?.attr || "", dir: "asc" };
     }
     function fa() {
-      const { filters: v, text: u } = Nn(g.value, C.value);
+      const { filters: v, text: u } = Tn(g.value, C.value);
       y.value = v, c.value = u;
     }
     function ya() {
       fa(), ue();
     }
-    me(() => _.value, (v) => {
+    me(() => $.value, (v) => {
       v === "board" && kt();
     }), me(() => r.object.type, async () => {
-      _.value = "table", g.value = "", c.value = "", y.value = [], W.value = !1, V.value = [], I.value = null, Y.value = "", await $t(), await ue();
+      $.value = "table", g.value = "", c.value = "", y.value = [], W.value = !1, V.value = [], I.value = null, Y.value = "", await _t(), await ue();
     }), me(() => JSON.stringify(re.value), () => ue()), me(() => r.revision, () => {
       ue({ background: !0 });
     });
@@ -1322,27 +1328,27 @@ const En = { class: "crm-reference-input" }, On = {
     }), Ot(() => {
       Ae && clearTimeout(Ae);
     }), De(async () => {
-      await $t(), await ue();
-    }), (v, u) => (n(), o("section", Yl, [
-      a("header", Hl, [
-        a("div", Gl, [
+      await _t(), await ue();
+    }), (v, u) => (n(), o("section", Kl, [
+      a("header", Yl, [
+        a("div", Hl, [
           u[17] || (u[17] = a("span", { class: "crm-eyebrow" }, "Records", -1)),
           a("h1", null, d(e.object.label), 1)
         ]),
-        a("div", Ql, [
-          _.value !== "board" ? (n(), o("label", Jl, [
+        a("div", Gl, [
+          $.value !== "board" ? (n(), o("label", Ql, [
             S(p(x), { icon: "tabler:search" }),
             Ue(a("input", {
               "onUpdate:modelValue": u[0] || (u[0] = (b) => g.value = b),
               type: "search",
               placeholder: `Search ${e.object.label.toLowerCase()} · attr:value…`,
               "aria-label": "Search and scope"
-            }, null, 8, Zl), [
+            }, null, 8, Jl), [
               [et, g.value]
             ]),
-            y.value.length ? (n(), o("kbd", Xl, d(y.value.length) + " scoped", 1)) : A("", !0)
+            y.value.length ? (n(), o("kbd", Zl, d(y.value.length) + " scoped", 1)) : A("", !0)
           ])) : A("", !0),
-          _.value !== "board" ? (n(), te(fl, {
+          $.value !== "board" ? (n(), te(bl, {
             key: 1,
             modelValue: V.value,
             "onUpdate:modelValue": u[1] || (u[1] = (b) => V.value = b),
@@ -1355,17 +1361,17 @@ const En = { class: "crm-reference-input" }, On = {
             class: "crm-icon-button",
             title: "Save view",
             "aria-label": "Save view",
-            onClick: u[2] || (u[2] = (b) => J.value = !0)
+            onClick: u[2] || (u[2] = (b) => Z.value = !0)
           }, [
             S(p(x), { icon: "tabler:bookmark-plus" })
           ])),
-          _.value === "table" ? (n(), o("div", {
+          $.value === "table" ? (n(), o("div", {
             key: 3,
             class: "crm-colpicker",
             onFocusout: ra
           }, [
             a("button", {
-              class: ee(["crm-icon-button", { active: W.value }]),
+              class: J(["crm-icon-button", { active: W.value }]),
               title: "Columns",
               "aria-label": "Columns",
               "aria-expanded": W.value,
@@ -1373,7 +1379,7 @@ const En = { class: "crm-reference-input" }, On = {
               onClick: u[3] || (u[3] = (b) => W.value = !W.value)
             }, [
               S(p(x), { icon: "tabler:columns-3" })
-            ], 10, er),
+            ], 10, Xl),
             W.value ? (n(), o("div", {
               key: 0,
               id: p(H),
@@ -1391,44 +1397,44 @@ const En = { class: "crm-reference-input" }, On = {
                   checked: Q.value.includes(b.attr),
                   disabled: b.attr === F.value?.attr,
                   onChange: (B) => la(b.attr)
-                }, null, 40, ar),
+                }, null, 40, tr),
                 a("span", null, d(b.label || b.attr), 1)
               ]))), 128))
-            ], 8, tr)) : A("", !0)
+            ], 8, er)) : A("", !0)
           ], 32)) : A("", !0),
-          a("div", nr, [
+          a("div", ar, [
             a("button", {
-              class: ee({ active: _.value === "table" }),
+              class: J({ active: $.value === "table" }),
               "aria-label": "Table view",
-              "aria-pressed": _.value === "table",
-              onClick: u[4] || (u[4] = (b) => _.value = "table")
+              "aria-pressed": $.value === "table",
+              onClick: u[4] || (u[4] = (b) => $.value = "table")
             }, [
               S(p(x), { icon: "tabler:table" })
-            ], 10, lr),
-            X.value ? (n(), o("button", {
+            ], 10, nr),
+            ee.value ? (n(), o("button", {
               key: 0,
-              class: ee({ active: _.value === "board" }),
+              class: J({ active: $.value === "board" }),
               "aria-label": "Board view",
-              "aria-pressed": _.value === "board",
-              onClick: u[5] || (u[5] = (b) => _.value = "board")
+              "aria-pressed": $.value === "board",
+              onClick: u[5] || (u[5] = (b) => $.value = "board")
             }, [
               S(p(x), { icon: "tabler:layout-kanban" })
-            ], 10, rr)) : A("", !0),
+            ], 10, lr)) : A("", !0),
             a("button", {
-              class: ee({ active: _.value === "timeline" }),
+              class: J({ active: $.value === "timeline" }),
               "aria-label": "Timeline view",
-              "aria-pressed": _.value === "timeline",
-              onClick: u[6] || (u[6] = (b) => _.value = "timeline")
+              "aria-pressed": $.value === "timeline",
+              onClick: u[6] || (u[6] = (b) => $.value = "timeline")
             }, [
               S(p(x), { icon: "tabler:timeline-event" })
-            ], 10, or)
+            ], 10, rr)
           ])
         ]),
-        a("div", sr, [
+        a("div", or, [
           a("span", {
             class: "crm-count",
             title: bt.value
-          }, d(bt.value), 9, ir),
+          }, d(bt.value), 9, sr),
           e.canWrite ? (n(), o("button", {
             key: 0,
             class: "crm-button primary",
@@ -1439,30 +1445,30 @@ const En = { class: "crm-reference-input" }, On = {
           ])) : A("", !0)
         ])
       ]),
-      yt.value ? (n(), o("div", cr, [
+      yt.value ? (n(), o("div", ir, [
         a("button", {
-          class: ee(["crm-vtab", { active: !Y.value }]),
+          class: J(["crm-vtab", { active: !Y.value }]),
           role: "tab",
           "aria-selected": !Y.value,
           onClick: ma
-        }, "All " + d(e.object.label.toLowerCase()), 11, ur),
+        }, "All " + d(e.object.label.toLowerCase()), 11, cr),
         (n(!0), o(D, null, q(Ce.value, (b) => (n(), o("button", {
           key: b.view_id,
-          class: ee(["crm-vtab", { active: Y.value === b.view_id }]),
+          class: J(["crm-vtab", { active: Y.value === b.view_id }]),
           role: "tab",
           "aria-selected": Y.value === b.view_id,
           onClick: (B) => va(b)
-        }, d(b.name), 11, dr))), 128)),
-        a("div", vr, [
-          J.value ? (n(), o(D, { key: 1 }, [
+        }, d(b.name), 11, ur))), 128)),
+        a("div", dr, [
+          Z.value ? (n(), o(D, { key: 1 }, [
             Ue(a("input", {
               "onUpdate:modelValue": u[9] || (u[9] = (b) => ne.value = b),
               class: "crm-input",
               placeholder: "Name this view",
               "aria-label": "View name",
               onKeyup: [
-                Xe(_t, ["enter"]),
-                u[10] || (u[10] = Xe((b) => J.value = !1, ["esc"]))
+                Xe($t, ["enter"]),
+                u[10] || (u[10] = Xe((b) => Z.value = !1, ["esc"]))
               ]
             }, null, 544), [
               [et, ne.value]
@@ -1470,32 +1476,32 @@ const En = { class: "crm-reference-input" }, On = {
             a("button", {
               class: "crm-button primary small",
               disabled: !ne.value.trim(),
-              onClick: _t
+              onClick: $t
             }, [
               S(p(x), { icon: "tabler:device-floppy" }),
               u[20] || (u[20] = K("Save", -1))
-            ], 8, mr),
+            ], 8, vr),
             a("button", {
               class: "crm-button small",
-              onClick: u[11] || (u[11] = (b) => J.value = !1)
+              onClick: u[11] || (u[11] = (b) => Z.value = !1)
             }, "Cancel")
           ], 64)) : (n(), o("button", {
             key: 0,
             class: "crm-vtab add",
-            onClick: u[8] || (u[8] = (b) => J.value = !0)
+            onClick: u[8] || (u[8] = (b) => Z.value = !0)
           }, [
             S(p(x), { icon: "tabler:plus" }),
             u[19] || (u[19] = K("Save view", -1))
           ]))
         ])
       ])) : A("", !0),
-      m.value ? (n(), o("div", br, [
+      m.value ? (n(), o("div", mr, [
         S(p(x), {
           icon: "tabler:loader-2",
           class: "spin"
         }),
         K(" Loading " + d(e.object.label.toLowerCase()) + "…", 1)
-      ])) : M.value ? (n(), o("div", fr, [
+      ])) : M.value ? (n(), o("div", br, [
         S(p(x), { icon: "tabler:alert-circle" }),
         a("div", null, [
           a("strong", null, d(e.object.label) + " could not load", 1),
@@ -1505,9 +1511,9 @@ const En = { class: "crm-reference-input" }, On = {
           class: "crm-button",
           onClick: u[12] || (u[12] = (b) => ue())
         }, "Try again")
-      ])) : _.value === "table" ? (n(), o(D, { key: 3 }, [
-        a("div", yr, [
-          a("table", pr, [
+      ])) : $.value === "table" ? (n(), o(D, { key: 3 }, [
+        a("div", fr, [
+          a("table", yr, [
             a("thead", null, [
               a("tr", null, [
                 (n(!0), o(D, null, q(Q.value, (b) => (n(), o("th", { key: b }, [
@@ -1519,7 +1525,7 @@ const En = { class: "crm-reference-input" }, On = {
                       key: 0,
                       icon: z.value.dir === "asc" ? "tabler:chevron-up" : "tabler:chevron-down"
                     }, null, 8, ["icon"])) : A("", !0)
-                  ], 8, hr)
+                  ], 8, pr)
                 ]))), 128)),
                 u[21] || (u[21] = a("th", { "aria-label": "Open" }, null, -1))
               ])
@@ -1533,11 +1539,11 @@ const En = { class: "crm-reference-input" }, On = {
                     key: 0,
                     type: "button",
                     class: "crm-name-cell crm-row-link",
-                    onClick: (G) => i("navigate", p($e)(e.object.type, b.record_id))
+                    onClick: (G) => i("navigate", p(_e)(e.object.type, b.record_id))
                   }, [
-                    a("span", kr, d(p(Ee)(ge(b))), 1),
+                    a("span", gr, d(p(Ee)(ge(b))), 1),
                     a("strong", null, d(ge(b)), 1)
-                  ], 8, gr)) : (n(), o("span", _r, [
+                  ], 8, hr)) : (n(), o("span", kr, [
                     S(Oe, {
                       value: b.values[B],
                       attribute: je.value[B],
@@ -1552,7 +1558,7 @@ const En = { class: "crm-reference-input" }, On = {
                     type: "button",
                     class: "crm-row-open",
                     "aria-label": `Open ${ge(b)}`,
-                    onClick: (B) => i("navigate", p($e)(e.object.type, b.record_id))
+                    onClick: (B) => i("navigate", p(_e)(e.object.type, b.record_id))
                   }, [
                     S(p(x), {
                       icon: "tabler:chevron-right",
@@ -1563,8 +1569,8 @@ const En = { class: "crm-reference-input" }, On = {
               ]))), 128))
             ])
           ]),
-          h.value.length ? A("", !0) : (n(), o("div", wr, [
-            a("span", Cr, [
+          h.value.length ? A("", !0) : (n(), o("div", _r, [
+            a("span", wr, [
               S(p(x), { icon: "tabler:address-book-off" })
             ]),
             a("h2", null, d(Ie.value ? "No matching records" : `No ${e.object.label.toLowerCase()} yet`), 1),
@@ -1579,8 +1585,8 @@ const En = { class: "crm-reference-input" }, On = {
             ])) : A("", !0)
           ]))
         ]),
-        h.value.length ? (n(), o("footer", jr, [
-          a("span", Sr, d(na.value), 1),
+        h.value.length ? (n(), o("footer", Cr, [
+          a("span", jr, d(na.value), 1),
           mt.value ? (n(), o("button", {
             key: 0,
             class: "crm-button",
@@ -1593,15 +1599,15 @@ const En = { class: "crm-reference-input" }, On = {
               class: "spin"
             })) : A("", !0),
             K("Load " + d(Math.min(xe, R.value - Re.value)) + " more", 1)
-          ], 8, Ir)) : A("", !0),
+          ], 8, Sr)) : A("", !0),
           u[23] || (u[23] = a("span", { class: "crm-grow" }, null, -1)),
-          ft.value ? (n(), o("span", Rr, [
+          ft.value ? (n(), o("span", Ir, [
             u[22] || (u[22] = K("sorted by ", -1)),
-            a("span", xr, d(ft.value) + " " + d(z.value.dir), 1)
+            a("span", Rr, d(ft.value) + " " + d(z.value.dir), 1)
           ])) : A("", !0)
         ])) : A("", !0)
-      ], 64)) : _.value === "board" && X.value ? (n(), o("div", Mr, [
-        (n(!0), o(D, null, q(p(jt)(X.value), (b) => (n(), o("section", {
+      ], 64)) : $.value === "board" && ee.value ? (n(), o("div", xr, [
+        (n(!0), o(D, null, q(p(jt)(ee.value), (b) => (n(), o("section", {
           key: b.stage_id,
           class: "crm-board-column",
           onDragover: u[15] || (u[15] = He(() => {
@@ -1610,35 +1616,35 @@ const En = { class: "crm-reference-input" }, On = {
         }, [
           a("header", null, [
             a("span", null, d(b.label), 1),
-            a("b", null, d($.value[b.stage_id]?.total ?? 0), 1)
+            a("b", null, d(_.value[b.stage_id]?.total ?? 0), 1)
           ]),
-          a("div", Ar, [
-            (n(!0), o(D, null, q($.value[b.stage_id]?.rows || [], (B) => (n(), o("button", {
+          a("div", Vr, [
+            (n(!0), o(D, null, q(_.value[b.stage_id]?.rows || [], (B) => (n(), o("button", {
               key: B.record_id,
               class: "crm-board-card",
               draggable: e.canWrite,
               onDragstart: (G) => e.canWrite && G.dataTransfer?.setData("text/plain", B.record_id),
-              onClick: (G) => i("navigate", p($e)(e.object.type, B.record_id))
+              onClick: (G) => i("navigate", p(_e)(e.object.type, B.record_id))
             }, [
-              a("span", Nr, d(p(Ee)(ge(B))), 1),
+              a("span", Tr, d(p(Ee)(ge(B))), 1),
               a("span", null, [
                 a("strong", null, d(ge(B)), 1),
-                gt(B) ? (n(), o("small", Lr, d(gt(B)), 1)) : A("", !0)
+                gt(B) ? (n(), o("small", Nr, d(gt(B)), 1)) : A("", !0)
               ])
-            ], 40, Tr))), 128)),
-            ($.value[b.stage_id]?.rows || []).length ? ($.value[b.stage_id]?.total ?? 0) > ($.value[b.stage_id]?.rows.length ?? 0) ? (n(), o("button", {
+            ], 40, Ar))), 128)),
+            (_.value[b.stage_id]?.rows || []).length ? (_.value[b.stage_id]?.total ?? 0) > (_.value[b.stage_id]?.rows.length ?? 0) ? (n(), o("button", {
               key: 1,
               class: "crm-button ghost small crm-lane-more",
               onClick: (B) => sa(b)
-            }, "Load " + d(Math.min(Je, ($.value[b.stage_id]?.total ?? 0) - ($.value[b.stage_id]?.rows.length ?? 0))) + " more", 9, Or)) : A("", !0) : (n(), o("p", Er, "No records in " + d(b.label), 1))
+            }, "Load " + d(Math.min(Je, (_.value[b.stage_id]?.total ?? 0) - (_.value[b.stage_id]?.rows.length ?? 0))) + " more", 9, Er)) : A("", !0) : (n(), o("p", Lr, "No records in " + d(b.label), 1))
           ])
-        ], 40, Vr))), 128))
-      ])) : (n(), o("div", Dr, [
+        ], 40, Mr))), 128))
+      ])) : (n(), o("div", Or, [
         (n(!0), o(D, null, q(N.value, (b) => (n(), o("article", {
           key: b.activity_id,
           class: "crm-feed-item"
         }, [
-          a("span", Br, [
+          a("span", Dr, [
             S(p(x), {
               icon: b.activity_type === "call" ? "tabler:phone" : b.activity_type === "email" ? "tabler:mail" : b.activity_type === "meeting" ? "tabler:calendar" : "tabler:note"
             }, null, 8, ["icon"])
@@ -1648,17 +1654,17 @@ const En = { class: "crm-reference-input" }, On = {
             a("p", null, [
               b.record_id && fe.value[b.record_id] ? (n(), o("button", {
                 key: 0,
-                onClick: (B) => i("navigate", p($e)(e.object.type, b.record_id))
-              }, d(ge(fe.value[b.record_id], b.record_id)), 9, Fr)) : A("", !0),
+                onClick: (B) => i("navigate", p(_e)(e.object.type, b.record_id))
+              }, d(ge(fe.value[b.record_id], b.record_id)), 9, Br)) : A("", !0),
               a("span", null, d(b.activity_type), 1)
             ])
           ]),
           a("time", {
             datetime: b.occurred_at
-          }, d(p(Aa)(b.occurred_at)), 9, Pr)
+          }, d(p(Aa)(b.occurred_at)), 9, Fr)
         ]))), 128)),
-        N.value.length ? A("", !0) : (n(), o("div", qr, [
-          a("span", Wr, [
+        N.value.length ? A("", !0) : (n(), o("div", Pr, [
+          a("span", qr, [
             S(p(x), { icon: "tabler:timeline-event" })
           ]),
           u[24] || (u[24] = a("h2", null, "No activity yet", -1)),
@@ -1677,42 +1683,42 @@ const En = { class: "crm-reference-input" }, On = {
       }, null, 8, ["crm-id", "title", "attributes", "schema", "saving"])) : A("", !0)
     ]));
   }
-}), zr = 8e3, Tt = /* @__PURE__ */ new Map();
-function Kr(e) {
+}), Ur = 8e3, Tt = /* @__PURE__ */ new Map();
+function zr(e) {
   if (customElements.get(e)) return Promise.resolve();
   const s = Tt.get(e);
   if (s) return s;
-  const t = Promise.resolve().then(() => ja(e, { timeoutMs: zr })).then(() => {
+  const t = Promise.resolve().then(() => ja(e, { timeoutMs: Ur })).then(() => {
   }).catch((l) => {
     console.warn(`CRM record panel <${e}> is unavailable.`, l);
   });
   return Tt.set(e, t), t;
 }
-const Yr = {
+const Kr = {
   meeting: "Meeting",
   call: "Call",
   email: "Email",
   note: "Note",
   task: "Task"
-}, Hr = {
+}, Yr = {
   meeting: "tabler:calendar-event",
   call: "tabler:phone",
   email: "tabler:mail",
   note: "tabler:note",
   task: "tabler:checkbox"
-}, Gr = {
+}, Hr = {
   in: "Inbound",
   inbound: "Inbound",
   out: "Outbound",
   outbound: "Outbound"
-}, Qr = {
+}, Gr = {
   scheduled: "Scheduled",
   completed: "Completed",
   rescheduled: "Rescheduled",
   no_show: "No show",
   canceled: "Canceled",
   cancelled: "Canceled"
-}, Jr = "meeting";
+}, Qr = "meeting";
 function le(e) {
   return typeof e == "string" ? e.trim() : "";
 }
@@ -1720,20 +1726,20 @@ function Be(e) {
   return le(e).toLowerCase();
 }
 function dt(e) {
-  return Yr[Be(e)] || se(le(e)) || "Activity";
+  return Kr[Be(e)] || se(le(e)) || "Activity";
+}
+function Jr(e) {
+  return Yr[Be(e)] || "tabler:point";
 }
 function Zr(e) {
-  return Hr[Be(e)] || "tabler:point";
+  const s = Be(e);
+  return s ? Hr[s] || se(s) : "";
 }
 function Xr(e) {
   const s = Be(e);
   return s ? Gr[s] || se(s) : "";
 }
 function eo(e) {
-  const s = Be(e);
-  return s ? Qr[s] || se(s) : "";
-}
-function to(e) {
   const s = typeof e == "number" ? e : Number.parseFloat(le(e));
   if (!Number.isFinite(s) || s <= 0) return "";
   const t = Math.round(s / 60);
@@ -1742,18 +1748,18 @@ function to(e) {
   const l = Math.floor(t / 60), r = t % 60;
   return r === 0 ? `${l} hr` : `${l} hr ${r} min`;
 }
-function ao(e) {
+function to(e) {
   return le(e.payload?.title) || dt(e.activity_type);
 }
-function no(e) {
+function ao(e) {
   const t = (le(e).split("@")[0] ?? "").split(/[._+-]+/).filter((l) => l !== "");
   return t.length ? t.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" ") : le(e);
 }
-function lo(e, s = "") {
+function no(e, s = "") {
   const t = e.payload?.attendee_emails, l = Array.isArray(t) ? t : [], r = le(s).toLowerCase(), i = /* @__PURE__ */ new Set(), h = [];
   for (const k of l) {
-    const N = le(typeof k == "string" ? k : k?.email), $ = N.toLowerCase();
-    !N || $ === r || i.has($) || (i.add($), h.push({ name: no(N), email: N }));
+    const N = le(typeof k == "string" ? k : k?.email), _ = N.toLowerCase();
+    !N || _ === r || i.has(_) || (i.add(_), h.push({ name: ao(N), email: N }));
   }
   return h;
 }
@@ -1764,9 +1770,9 @@ function Jt(e) {
   return l && t.startsWith(`${l}:`) ? t.slice(l.length + 1) : t;
 }
 function vt(e) {
-  return Be(e.activity_type) === Jr;
+  return Be(e.activity_type) === Qr;
 }
-function ro(e) {
+function lo(e) {
   const s = [];
   for (const t of e) {
     if (!vt(t)) continue;
@@ -1775,12 +1781,12 @@ function ro(e) {
   }
   return s;
 }
-function oo(e, s) {
+function ro(e, s) {
   const t = Math.max(1, Math.floor(s)), l = [];
   for (let r = 0; r < e.length; r += t) l.push(e.slice(r, r + t));
   return l;
 }
-function so(e) {
+function oo(e) {
   const s = {};
   if (!Array.isArray(e)) return s;
   for (const t of e) {
@@ -1794,41 +1800,41 @@ function so(e) {
   }
   return s;
 }
-function io(e) {
+function so(e) {
   const s = le(e);
   return s ? `/meetings/${encodeURIComponent(s)}` : "";
 }
-function co(e, s) {
+function io(e, s) {
   if (!vt(e)) return "";
   const t = Jt(e);
-  return t ? io(s[t] || "") : "";
+  return t ? so(s[t] || "") : "";
 }
-function uo(e) {
-  const s = e, t = [{ key: "type", label: dt(e.activity_type) }], l = to(s.duration_sec);
+function co(e) {
+  const s = e, t = [{ key: "type", label: dt(e.activity_type) }], l = eo(s.duration_sec);
   l && t.push({ key: "duration", label: l, icon: "tabler:clock" });
-  const r = Xr(s.direction);
+  const r = Zr(s.direction);
   r && t.push({ key: "direction", label: r, icon: "tabler:arrows-left-right" });
-  const i = eo(s.outcome);
+  const i = Xr(s.outcome);
   return i && t.push({ key: "outcome", label: i, icon: "tabler:flag" }), s.has_transcript === !0 && t.push({ key: "transcript", label: "Transcript", icon: "tabler:file-text" }), e.due_at && e.done !== !0 && t.push({ key: "due", label: "Open", icon: "tabler:hourglass" }), t;
 }
-function vo(e) {
+function uo(e) {
   const s = le(e.source);
   return s ? se(s.toLowerCase()) : "";
 }
-const mo = ["title", "attendee_emails"];
-function bo(e) {
+const vo = ["title", "attendee_emails"];
+function mo(e) {
   const s = e.payload;
   if (!Rt(s)) return [];
   const t = {};
   for (const [l, r] of Object.entries(s))
-    mo.includes(l) || r == null || r === "" || Array.isArray(r) && r.length === 0 || Rt(r) && Object.keys(r).length === 0 || (t[l] = r);
+    vo.includes(l) || r == null || r === "" || Array.isArray(r) && r.length === 0 || Rt(r) && Object.keys(r).length === 0 || (t[l] = r);
   return Object.keys(t).length ? qt(t).filter((l) => l.text !== "" && l.text !== "—") : [];
 }
 function Zt(e, s) {
   const t = le(e.record_id);
   return t && t !== le(s) ? t : "";
 }
-function fo(e) {
+function bo(e) {
   for (const s of e) {
     const t = le(s.occurred_at);
     if (t) return t;
@@ -1853,7 +1859,7 @@ function Xt(e, s = []) {
     Ze(t, l, { id: r.source.id, type: r.source.type, attr: r.attr, direction: "incoming" });
   return t;
 }
-function yo(e, s, t) {
+function fo(e, s, t) {
   const l = e.direction === "outgoing" ? t : e.type;
   return Ve(s, l).find((i) => i.attr === e.attr)?.label?.trim() || se(e.attr);
 }
@@ -1871,19 +1877,19 @@ function ea(e, s) {
   }));
 }
 const ta = 5;
-function po(e, s, t = ta) {
+function yo(e, s, t = ta) {
   const l = [];
   for (const r of ea(e, s))
     for (const i of r.rows.slice(0, t)) l.includes(i.id) || l.push(i.id);
   return l;
 }
-const ho = {
+const po = {
   key: 0,
   class: "crm-card crm-fields-card"
-}, go = { class: "crm-fields-kind" }, ko = { class: "crm-fields" }, _o = {
+}, ho = { class: "crm-fields-kind" }, go = { class: "crm-fields" }, ko = {
   key: 1,
   class: "crm-card crm-more-card"
-}, $o = { class: "crm-more-summary" }, wo = { class: "crm-fields" }, Co = /* @__PURE__ */ ie({
+}, $o = { class: "crm-more-summary" }, _o = { class: "crm-fields" }, wo = /* @__PURE__ */ ie({
   __name: "RecordFields",
   props: {
     record: {},
@@ -1897,17 +1903,17 @@ const ho = {
     function k(N) {
       return Pt(t.record.values[N.attr], N);
     }
-    return (N, $) => (n(), o(D, null, [
-      i.value.length ? (n(), o("section", ho, [
-        (n(!0), o(D, null, q(i.value, (_) => (n(), o("div", {
-          key: _.key,
+    return (N, _) => (n(), o(D, null, [
+      i.value.length ? (n(), o("section", po, [
+        (n(!0), o(D, null, q(i.value, ($) => (n(), o("div", {
+          key: $.key,
           class: "crm-fields-group"
         }, [
-          a("p", go, d(_.label), 1),
-          a("dl", ko, [
-            (n(!0), o(D, null, q(_.fields, (g) => (n(), o("div", {
+          a("p", ho, d($.label), 1),
+          a("dl", go, [
+            (n(!0), o(D, null, q($.fields, (g) => (n(), o("div", {
               key: g.attr,
-              class: ee({ stacked: k(g) })
+              class: J({ stacked: k(g) })
             }, [
               a("dt", null, d(g.label || g.attr), 1),
               a("dd", null, [
@@ -1915,14 +1921,14 @@ const ho = {
                   value: e.record.values[g.attr],
                   attribute: g,
                   names: e.names,
-                  onNavigate: $[0] || ($[0] = (c) => l("navigate", c))
+                  onNavigate: _[0] || (_[0] = (c) => l("navigate", c))
                 }, null, 8, ["value", "attribute", "names"])
               ])
             ], 2))), 128))
           ])
         ]))), 128))
       ])) : A("", !0),
-      h.value.length ? (n(), o("section", _o, [
+      h.value.length ? (n(), o("section", ko, [
         a("details", null, [
           a("summary", $o, [
             S(p(x), {
@@ -1930,21 +1936,21 @@ const ho = {
               class: "crm-more-caret",
               "aria-hidden": "true"
             }),
-            $[2] || ($[2] = a("span", null, "More fields", -1)),
+            _[2] || (_[2] = a("span", null, "More fields", -1)),
             a("small", null, d(h.value.length), 1)
           ]),
-          a("dl", wo, [
-            (n(!0), o(D, null, q(h.value, (_) => (n(), o("div", {
-              key: _.attr,
-              class: ee({ stacked: k(_) })
+          a("dl", _o, [
+            (n(!0), o(D, null, q(h.value, ($) => (n(), o("div", {
+              key: $.attr,
+              class: J({ stacked: k($) })
             }, [
-              a("dt", null, d(_.label || _.attr), 1),
+              a("dt", null, d($.label || $.attr), 1),
               a("dd", null, [
                 S(Oe, {
-                  value: e.record.values[_.attr],
-                  attribute: _,
+                  value: e.record.values[$.attr],
+                  attribute: $,
                   names: e.names,
-                  onNavigate: $[1] || ($[1] = (g) => l("navigate", g))
+                  onNavigate: _[1] || (_[1] = (g) => l("navigate", g))
                 }, null, 8, ["value", "attribute", "names"])
               ])
             ], 2))), 128))
@@ -1953,36 +1959,36 @@ const ho = {
       ])) : A("", !0)
     ], 64));
   }
-}), jo = { class: "crm-card crm-timeline-card" }, So = { class: "crm-card-head" }, Io = { key: 0 }, Ro = {
+}), Co = { class: "crm-card crm-timeline-card" }, jo = { class: "crm-card-head" }, So = { key: 0 }, Io = {
   key: 0,
   class: "crm-inline-error",
   role: "status",
   "data-test": "link-error"
-}, xo = {
+}, Ro = {
   key: 1,
   class: "crm-timeline"
-}, Mo = { class: "crm-activity-icon" }, Vo = { class: "crm-timeline-body" }, Ao = { class: "crm-timeline-head" }, To = ["datetime"], No = { class: "crm-timeline-facts" }, Lo = {
+}, xo = { class: "crm-activity-icon" }, Mo = { class: "crm-timeline-body" }, Vo = { class: "crm-timeline-head" }, Ao = ["datetime"], To = { class: "crm-timeline-facts" }, No = {
   key: 0,
   class: "crm-fact",
   "data-test": "activity-source"
-}, Eo = {
+}, Lo = {
   key: 0,
   class: "crm-timeline-people"
-}, Oo = ["title"], Do = {
+}, Eo = ["title"], Oo = {
   key: 0,
   class: "crm-muted"
-}, Bo = {
+}, Do = {
   key: 0,
   class: "crm-timeline-anchor",
   "data-test": "activity-anchor"
-}, Fo = ["onClick"], Po = { key: 1 }, qo = {
+}, Bo = ["onClick"], Fo = { key: 1 }, Po = {
   key: 1,
   class: "crm-timeline-details",
   "data-test": "activity-details"
-}, Wo = {
+}, qo = {
   key: 2,
   class: "crm-empty-copy"
-}, Uo = ["disabled"], zo = 100, Nt = 3, Ko = /* @__PURE__ */ ie({
+}, Wo = ["disabled"], Uo = 100, Nt = 3, zo = /* @__PURE__ */ ie({
   __name: "RecordActivity",
   props: {
     activities: {},
@@ -2000,45 +2006,45 @@ const ho = {
       const y = Zt(c, t.recordId);
       if (!y) return { name: "", route: "" };
       const m = t.names[y];
-      return { name: m?.name || ct(y), route: m?.type ? $e(m.type, y) : "" };
+      return { name: m?.name || ct(y), route: m?.type ? _e(m.type, y) : "" };
     }
     const N = j(() => t.activities.map((c) => {
-      const y = lo(c, t.selfEmail), m = k(c);
+      const y = no(c, t.selfEmail), m = k(c);
       return {
         id: c.activity_id,
-        title: ao(c),
-        icon: Zr(c.activity_type),
+        title: to(c),
+        icon: Jr(c.activity_type),
         occurredAt: c.occurred_at || "",
         when: Ut(c.occurred_at) || "Date unavailable",
-        facts: uo(c),
+        facts: co(c),
         people: y.slice(0, Nt),
         hidden: Math.max(0, y.length - Nt),
-        href: co(c, r.value),
-        source: vo(c),
-        details: bo(c),
+        href: io(c, r.value),
+        source: uo(c),
+        details: mo(c),
         anchorName: m.name,
         anchorRoute: m.route
       };
-    })), $ = j(() => {
+    })), _ = j(() => {
       const c = t.activities.length;
       if (!c) return "";
       const y = new Set(t.activities.map((f) => f.activity_type)), m = y.size === 1 ? dt([...y][0]).toLowerCase() : "activity";
       return m === "activity" ? `${c} ${c === 1 ? "entry" : "entries"}` : `${c} ${m}${c === 1 ? "" : "s"}`;
     });
-    async function _(c) {
+    async function $(c) {
       const y = ++h;
       i.value = "";
-      const m = ro(c);
+      const m = lo(c);
       if (!m.length || !wt) {
         r.value = {};
         return;
       }
       try {
         const f = {};
-        for (const M of oo(m, zo)) {
+        for (const M of ro(m, Uo)) {
           const { data: E } = await wt.get(`/api/v1/meetings?limit=${M.length}&external_ids=${encodeURIComponent(M.join(","))}`);
           if (E?.success !== !0) throw new Error(typeof E?.error == "string" && E.error ? E.error : "The meetings behind these calls could not be read.");
-          Object.assign(f, so(E.items));
+          Object.assign(f, oo(E.items));
         }
         if (y !== h) return;
         r.value = f;
@@ -2048,7 +2054,7 @@ const ho = {
       }
     }
     me(() => t.activities, (c) => {
-      c.some(vt) ? _(c) : (h++, r.value = {}, i.value = "");
+      c.some(vt) ? $(c) : (h++, r.value = {}, i.value = "");
     }, { immediate: !0 });
     function g(c, y) {
       if (!(y.button !== 0 || y.metaKey || y.ctrlKey || y.shiftKey || y.altKey))
@@ -2057,38 +2063,38 @@ const ho = {
         } catch {
         }
     }
-    return (c, y) => (n(), o("section", jo, [
-      a("header", So, [
+    return (c, y) => (n(), o("section", Co, [
+      a("header", jo, [
         a("div", null, [
           y[1] || (y[1] = a("h2", null, "Activity", -1)),
-          $.value ? (n(), o("p", Io, d($.value), 1)) : A("", !0)
+          _.value ? (n(), o("p", So, d(_.value), 1)) : A("", !0)
         ])
       ]),
-      i.value ? (n(), o("p", Ro, d(i.value) + " The history below is the CRM's own record, without the links that open each call. ", 1)) : A("", !0),
-      N.value.length ? (n(), o("ol", xo, [
+      i.value ? (n(), o("p", Io, d(i.value) + " The history below is the CRM's own record, without the links that open each call. ", 1)) : A("", !0),
+      N.value.length ? (n(), o("ol", Ro, [
         (n(!0), o(D, null, q(N.value, (m) => (n(), o("li", {
           key: m.id
         }, [
           (n(), te(Dt(m.href ? "a" : "div"), {
-            class: ee(["crm-timeline-row", { open: !!m.href }]),
+            class: J(["crm-timeline-row", { open: !!m.href }]),
             href: m.href || void 0,
             onClick: (f) => m.href && g(m.href, f)
           }, {
             default: lt(() => [
-              a("span", Mo, [
+              a("span", xo, [
                 S(p(x), {
                   icon: m.icon,
                   "aria-hidden": "true"
                 }, null, 8, ["icon"])
               ]),
-              a("span", Vo, [
-                a("span", Ao, [
+              a("span", Mo, [
+                a("span", Vo, [
                   a("strong", null, d(m.title), 1),
                   a("time", {
                     datetime: m.occurredAt
-                  }, d(m.when), 9, To)
+                  }, d(m.when), 9, Ao)
                 ]),
-                a("span", No, [
+                a("span", To, [
                   (n(!0), o(D, null, q(m.facts, (f) => (n(), o("span", {
                     key: f.key,
                     class: "crm-fact"
@@ -2100,7 +2106,7 @@ const ho = {
                     }, null, 8, ["icon"])) : A("", !0),
                     K(d(f.label), 1)
                   ]))), 128)),
-                  m.source ? (n(), o("span", Lo, [
+                  m.source ? (n(), o("span", No, [
                     S(p(x), {
                       icon: "tabler:plug-connected",
                       "aria-hidden": "true"
@@ -2108,12 +2114,12 @@ const ho = {
                     K(d(m.source), 1)
                   ])) : A("", !0)
                 ]),
-                m.people.length ? (n(), o("span", Eo, [
+                m.people.length ? (n(), o("span", Lo, [
                   (n(!0), o(D, null, q(m.people, (f) => (n(), o("span", {
                     key: f.email,
                     title: f.email
-                  }, d(f.name), 9, Oo))), 128)),
-                  m.hidden ? (n(), o("span", Do, "+" + d(m.hidden) + " more", 1)) : A("", !0)
+                  }, d(f.name), 9, Eo))), 128)),
+                  m.hidden ? (n(), o("span", Oo, "+" + d(m.hidden) + " more", 1)) : A("", !0)
                 ])) : A("", !0)
               ]),
               m.href ? (n(), te(p(x), {
@@ -2125,7 +2131,7 @@ const ho = {
             ]),
             _: 2
           }, 1032, ["class", "href", "onClick"])),
-          m.anchorName ? (n(), o("p", Bo, [
+          m.anchorName ? (n(), o("p", Do, [
             S(p(x), {
               icon: "tabler:corner-down-right",
               "aria-hidden": "true"
@@ -2134,9 +2140,9 @@ const ho = {
               key: 0,
               type: "button",
               onClick: (f) => l("navigate", m.anchorRoute)
-            }, d(m.anchorName), 9, Fo)) : (n(), o("span", Po, d(m.anchorName), 1))
+            }, d(m.anchorName), 9, Bo)) : (n(), o("span", Fo, d(m.anchorName), 1))
           ])) : A("", !0),
-          m.details.length ? (n(), o("details", qo, [
+          m.details.length ? (n(), o("details", Po, [
             a("summary", null, [
               S(p(x), {
                 icon: "tabler:chevron-right",
@@ -2155,20 +2161,20 @@ const ho = {
             ])
           ])) : A("", !0)
         ]))), 128))
-      ])) : (n(), o("p", Wo, "Nothing has been logged against this record yet.")),
+      ])) : (n(), o("p", qo, "Nothing has been logged against this record yet.")),
       e.hasMore ? (n(), o("button", {
         key: 3,
         class: "crm-button crm-timeline-more",
         type: "button",
         disabled: e.loadingMore,
         onClick: y[0] || (y[0] = (m) => l("more"))
-      }, d(e.loadingMore ? "Loading…" : "Show earlier activity"), 9, Uo)) : A("", !0)
+      }, d(e.loadingMore ? "Loading…" : "Show earlier activity"), 9, Wo)) : A("", !0)
     ]));
   }
-}), Yo = {
+}), Ko = {
   key: 0,
   class: "crm-card crm-related-card"
-}, Ho = { class: "crm-card-head" }, Go = { class: "crm-related-kind" }, Qo = ["onClick"], Jo = { class: "crm-avatar" }, Zo = ["onClick"], Xo = /* @__PURE__ */ ie({
+}, Yo = { class: "crm-card-head" }, Ho = { class: "crm-related-kind" }, Go = ["onClick"], Qo = { class: "crm-avatar" }, Jo = ["onClick"], Zo = /* @__PURE__ */ ie({
   __name: "RecordRelated",
   props: {
     record: {},
@@ -2188,19 +2194,19 @@ const ho = {
     function N(c) {
       return t.objects.find((y) => y.type === c)?.label || se(c);
     }
-    function $(c) {
+    function _(c) {
       return t.names[c.id]?.name || N(c.type);
     }
-    function _(c) {
-      return yo(c, t.attributes, t.objectType);
+    function $(c) {
+      return fo(c, t.attributes, t.objectType);
     }
     function g(c) {
       i.value = new Set(i.value).add(c);
       const y = h.value.find((m) => m.type === c);
       y && l("hydrate", y.rows.map((m) => m.id));
     }
-    return (c, y) => k.value ? (n(), o("section", Yo, [
-      a("header", Ho, [
+    return (c, y) => k.value ? (n(), o("section", Ko, [
+      a("header", Yo, [
         a("div", null, [
           y[0] || (y[0] = a("h2", null, "Related", -1)),
           a("p", null, d(k.value) + " connected record" + d(k.value === 1 ? "" : "s"), 1)
@@ -2210,7 +2216,7 @@ const ho = {
         key: m.type,
         class: "crm-related-group"
       }, [
-        a("p", Go, [
+        a("p", Ho, [
           K(d(m.label), 1),
           a("span", null, d(m.rows.length), 1)
         ]),
@@ -2218,53 +2224,53 @@ const ho = {
           key: `${f.direction}:${f.attr}:${f.id}`,
           class: "crm-related",
           type: "button",
-          onClick: (M) => l("navigate", p($e)(f.type, f.id))
+          onClick: (M) => l("navigate", p(_e)(f.type, f.id))
         }, [
-          a("span", Jo, d(p(Ee)($(f))), 1),
+          a("span", Qo, d(p(Ee)(_(f))), 1),
           a("span", null, [
-            a("strong", null, d($(f)), 1),
-            a("small", null, d(_(f)), 1)
+            a("strong", null, d(_(f)), 1),
+            a("small", null, d($(f)), 1)
           ]),
           S(p(x), {
             icon: "tabler:chevron-right",
             "aria-hidden": "true"
           })
-        ], 8, Qo))), 128)),
+        ], 8, Go))), 128)),
         m.hidden ? (n(), o("button", {
           key: 0,
           class: "crm-related-more",
           type: "button",
           onClick: (f) => g(m.type)
-        }, " Show " + d(m.hidden) + " more ", 9, Zo)) : A("", !0)
+        }, " Show " + d(m.hidden) + " more ", 9, Jo)) : A("", !0)
       ]))), 128))
     ])) : A("", !0);
   }
-}), es = {
+}), Xo = {
   key: 0,
   class: "crm-state"
-}, ts = {
+}, es = {
   key: 1,
   class: "crm-state error",
   role: "alert"
-}, as = {
+}, ts = {
   key: 2,
   class: "crm-state"
-}, ns = {
+}, as = {
   key: 3,
   class: "crm-record"
-}, ls = { class: "crm-record-hero" }, rs = { class: "crm-avatar large" }, os = { class: "crm-record-title" }, ss = { class: "crm-eyebrow" }, is = { class: "crm-hero-facts" }, cs = {
+}, ns = { class: "crm-record-hero" }, ls = { class: "crm-avatar large" }, rs = { class: "crm-record-title" }, os = { class: "crm-eyebrow" }, ss = { class: "crm-hero-facts" }, is = {
   key: 0,
   class: "crm-hero-fact"
-}, us = {
+}, cs = {
   key: 1,
   class: "crm-hero-fact"
-}, ds = {
+}, us = {
   key: 2,
   class: "crm-hero-fact"
-}, vs = { class: "crm-record-actions" }, ms = {
+}, ds = { class: "crm-record-actions" }, vs = {
   key: 1,
   class: "crm-pill"
-}, bs = { class: "crm-record-layout" }, fs = { class: "crm-record-main" }, ys = { class: "crm-card-head" }, ps = { class: "crm-record-side" }, Lt = 50, hs = /* @__PURE__ */ ie({
+}, ms = { class: "crm-record-layout" }, bs = { class: "crm-record-main" }, fs = { class: "crm-card-head" }, ys = { class: "crm-record-side" }, Lt = 50, ps = /* @__PURE__ */ ie({
   __name: "RecordDetail",
   props: {
     crmId: {},
@@ -2277,47 +2283,47 @@ const ho = {
   },
   emits: ["back", "navigate"],
   setup(e, { emit: s }) {
-    const t = e, l = s, r = T(null), i = T([]), h = T(Lt), k = T(!1), N = T([]), $ = T({}), _ = T(!0), g = T(!1), c = T(!1), y = T(""), m = j(() => Ve(t.attributes, t.object.type)), f = j(() => r.value ? Ne(r.value, m.value) : ct(t.recordId)), M = j(() => r.value ? Pa(m.value, r.value.values) : {}), E = j(() => Ut(fo(i.value))), O = j(() => [it(m.value)?.attr, M.value.status?.attr].filter((P) => !!P)), W = j(() => i.value.length >= h.value), H = j(() => {
+    const t = e, l = s, r = T(null), i = T([]), h = T(Lt), k = T(!1), N = T([]), _ = T({}), $ = T(!0), g = T(!1), c = T(!1), y = T(""), m = j(() => Ve(t.attributes, t.object.type)), f = j(() => r.value ? Ne(r.value, m.value) : ct(t.recordId)), M = j(() => r.value ? Pa(m.value, r.value.values) : {}), E = j(() => Ut(bo(i.value))), O = j(() => [it(m.value)?.attr, M.value.status?.attr].filter((P) => !!P)), W = j(() => i.value.length >= h.value), H = j(() => {
       const P = r.value?.values || {}, C = m.value.find((F) => F.data_type === "email" && qa(P[F.attr]));
       return C ? String(P[C.attr] ?? "") : "";
-    }), J = T(/* @__PURE__ */ new Set()), ne = j(() => N.value.filter((P) => J.value.has(P.tag)));
+    }), Z = T(/* @__PURE__ */ new Set()), ne = j(() => N.value.filter((P) => Z.value.has(P.tag)));
     async function Y(P) {
       await Promise.all(P.map(async (C) => {
-        await Kr(C.tag), customElements.get(C.tag) && J.value.add(C.tag);
+        await zr(C.tag), customElements.get(C.tag) && Z.value.add(C.tag);
       }));
     }
-    async function Z(P, C) {
-      const F = po(Xt(P, m.value), t.objects);
+    async function X(P, C) {
+      const F = yo(Xt(P, m.value), t.objects);
       for (const Ce of C) {
         const re = Zt(Ce, t.recordId);
         re && !F.includes(re) && F.push(re);
       }
       const ve = {};
-      F.length && Ke(await Me(t.crmId, F), t.object.type, ve, t.attributes), $.value = ve;
+      F.length && Ke(await Me(t.crmId, F), t.object.type, ve, t.attributes), _.value = ve;
     }
     async function z(P) {
-      const C = P.filter((F) => !$.value[F]);
+      const C = P.filter((F) => !_.value[F]);
       if (C.length)
         try {
-          const F = { ...$.value };
-          Ke(await Me(t.crmId, C), t.object.type, F, t.attributes), $.value = F;
+          const F = { ..._.value };
+          Ke(await Me(t.crmId, C), t.object.type, F, t.attributes), _.value = F;
         } catch (F) {
           ae.toast({ severity: "error", summary: "Could not read connected record names", detail: oe(F, "CRM query failed.") });
         }
     }
     async function V(P = {}) {
-      P.background || (_.value = !0, y.value = "");
+      P.background || ($.value = !0, y.value = "");
       try {
         const [C, F, ve] = await Promise.all([
           Wa(t.crmId, t.recordId),
           tt(t.crmId, t.recordId, h.value),
           Ua(t.crmId, t.object.type)
         ]);
-        r.value = C, i.value = F, N.value = ve, Y(ve), await Z(C, F), y.value = "";
+        r.value = C, i.value = F, N.value = ve, Y(ve), await X(C, F), y.value = "";
       } catch (C) {
         P.background || (y.value = oe(C, "Record could not load."));
       } finally {
-        P.background || (_.value = !1);
+        P.background || ($.value = !1);
       }
     }
     async function R() {
@@ -2325,7 +2331,7 @@ const ho = {
       k.value = !0;
       const P = h.value + Lt;
       try {
-        i.value = await tt(t.crmId, t.recordId, P), h.value = P, await Z(r.value, i.value);
+        i.value = await tt(t.crmId, t.recordId, P), h.value = P, await X(r.value, i.value);
       } catch (C) {
         ae.toast({ severity: "error", summary: "Could not load earlier activity", detail: oe(C, "CRM query failed.") });
       } finally {
@@ -2334,7 +2340,7 @@ const ho = {
     }
     async function w(P) {
       if (!r.value) return;
-      const C = Sn(t.recordId, t.object.type, m.value, r.value.values, P);
+      const C = jn(t.recordId, t.object.type, m.value, r.value.values, P);
       if (!C.length) {
         c.value = !1;
         return;
@@ -2358,13 +2364,13 @@ const ho = {
     }
     return me(() => t.revision, () => {
       V({ background: !0 });
-    }), De(() => V()), (P, C) => _.value ? (n(), o("div", es, [
+    }), De(() => V()), (P, C) => $.value ? (n(), o("div", Xo, [
       S(p(x), {
         icon: "tabler:loader-2",
         class: "spin"
       }),
       C[9] || (C[9] = K(" Loading record…", -1))
-    ])) : y.value ? (n(), o("div", ts, [
+    ])) : y.value ? (n(), o("div", es, [
       S(p(x), { icon: "tabler:alert-circle" }),
       a("div", null, [
         C[10] || (C[10] = a("strong", null, "Record could not load", -1)),
@@ -2374,8 +2380,8 @@ const ho = {
         class: "crm-button",
         onClick: C[0] || (C[0] = (F) => V())
       }, "Try again")
-    ])) : r.value ? (n(), o("article", ns, [
-      a("header", ls, [
+    ])) : r.value ? (n(), o("article", as, [
+      a("header", ns, [
         a("button", {
           class: "crm-icon-button",
           "aria-label": "Back",
@@ -2386,35 +2392,35 @@ const ho = {
             "aria-hidden": "true"
           })
         ]),
-        a("span", rs, d(p(Ee)(f.value)), 1),
-        a("div", os, [
-          a("span", ss, d(p(pe)(e.object)), 1),
+        a("span", ls, d(p(Ee)(f.value)), 1),
+        a("div", rs, [
+          a("span", os, d(p(pe)(e.object)), 1),
           a("h1", null, d(f.value), 1),
-          a("div", is, [
-            M.value.relation ? (n(), o("span", cs, [
+          a("div", ss, [
+            M.value.relation ? (n(), o("span", is, [
               a("small", null, d(M.value.relation.label || M.value.relation.attr), 1),
               S(Oe, {
                 value: r.value.values[M.value.relation.attr],
                 attribute: M.value.relation,
-                names: $.value,
+                names: _.value,
                 onNavigate: C[3] || (C[3] = (F) => l("navigate", F))
               }, null, 8, ["value", "attribute", "names"])
             ])) : A("", !0),
-            M.value.status ? (n(), o("span", us, [
+            M.value.status ? (n(), o("span", cs, [
               a("small", null, d(M.value.status.label || M.value.status.attr), 1),
               S(Oe, {
                 value: r.value.values[M.value.status.attr],
                 attribute: M.value.status,
-                names: $.value
+                names: _.value
               }, null, 8, ["value", "attribute", "names"])
             ])) : A("", !0),
-            E.value ? (n(), o("span", ds, [
+            E.value ? (n(), o("span", us, [
               C[12] || (C[12] = a("small", null, "Last touch", -1)),
               a("span", null, d(E.value), 1)
             ])) : A("", !0)
           ])
         ]),
-        a("div", vs, [
+        a("div", ds, [
           e.canWrite ? (n(), o(D, { key: 0 }, [
             a("button", {
               class: "crm-button danger-text",
@@ -2436,7 +2442,7 @@ const ho = {
               }),
               C[14] || (C[14] = K("Edit", -1))
             ])
-          ], 64)) : (n(), o("span", ms, [
+          ], 64)) : (n(), o("span", vs, [
             S(p(x), {
               icon: "tabler:eye",
               "aria-hidden": "true"
@@ -2445,21 +2451,21 @@ const ho = {
           ]))
         ])
       ]),
-      a("div", bs, [
-        a("div", fs, [
-          S(Co, {
+      a("div", ms, [
+        a("div", bs, [
+          S(wo, {
             record: r.value,
             fields: m.value,
-            names: $.value,
+            names: _.value,
             stated: O.value,
             onNavigate: C[5] || (C[5] = (F) => l("navigate", F))
           }, null, 8, ["record", "fields", "names", "stated"]),
-          S(Xo, {
+          S(Zo, {
             record: r.value,
             fields: m.value,
             attributes: e.attributes,
             objects: e.objects,
-            names: $.value,
+            names: _.value,
             "object-type": e.object.type,
             onNavigate: C[6] || (C[6] = (F) => l("navigate", F)),
             onHydrate: z
@@ -2468,7 +2474,7 @@ const ho = {
             key: F.tag,
             class: "crm-card crm-panel-card"
           }, [
-            a("header", ys, [
+            a("header", fs, [
               a("div", null, [
                 a("h2", null, d(F.title), 1)
               ])
@@ -2481,12 +2487,12 @@ const ho = {
             }, null, 8, ["record-id", "crm-id", "object-type"]))
           ]))), 128))
         ]),
-        a("div", ps, [
-          S(Ko, {
+        a("div", ys, [
+          S(zo, {
             activities: i.value,
             "self-email": H.value,
             "record-id": e.recordId,
-            names: $.value,
+            names: _.value,
             "has-more": W.value,
             "loading-more": k.value,
             onMore: R,
@@ -2505,7 +2511,7 @@ const ho = {
         onClose: C[8] || (C[8] = (F) => c.value = !1),
         onSave: w
       }, null, 8, ["crm-id", "title", "attributes", "schema", "record", "saving"])) : A("", !0)
-    ])) : (n(), o("div", as, [
+    ])) : (n(), o("div", ts, [
       S(p(x), { icon: "tabler:file-off" }),
       C[11] || (C[11] = a("div", null, [
         a("strong", null, "Record not found"),
@@ -2517,26 +2523,26 @@ const ho = {
       }, "Back to " + d(e.object.label), 1)
     ]));
   }
-}), gs = { class: "crm-page crm-review" }, ks = { class: "crm-review-bar" }, _s = { class: "crm-chip" }, $s = {
+}), hs = { class: "crm-page crm-review" }, gs = { class: "crm-review-bar" }, ks = { class: "crm-chip" }, $s = {
   key: 0,
   class: "crm-state"
-}, ws = {
+}, _s = {
   key: 1,
   class: "crm-state error",
   role: "alert"
-}, Cs = {
+}, ws = {
   key: 2,
   class: "crm-empty"
-}, js = { class: "crm-empty-icon" }, Ss = {
+}, Cs = { class: "crm-empty-icon" }, js = {
   key: 3,
   class: "crm-review-wrap"
-}, Is = {
+}, Ss = {
   key: 0,
   class: "crm-review-group"
-}, Rs = { class: "crm-card-head" }, xs = { class: "crm-merge-grid" }, Ms = { class: "crm-merge-who" }, Vs = { class: "crm-avatar small" }, As = { class: "crm-flag" }, Ts = { class: "crm-merge-id" }, Ns = { class: "crm-merge-vals" }, Ls = {
+}, Is = { class: "crm-card-head" }, Rs = { class: "crm-merge-grid" }, xs = { class: "crm-merge-who" }, Ms = { class: "crm-avatar small" }, Vs = { class: "crm-flag" }, As = { class: "crm-merge-id" }, Ts = { class: "crm-merge-vals" }, Ns = {
   key: 0,
   class: "crm-muted"
-}, Es = { class: "crm-conf-line" }, Os = ["disabled"], Ds = { class: "crm-review-foot" }, Bs = 50, Fs = /* @__PURE__ */ ie({
+}, Ls = { class: "crm-conf-line" }, Es = ["disabled"], Os = { class: "crm-review-foot" }, Ds = 50, Bs = /* @__PURE__ */ ie({
   __name: "ReviewQueue",
   props: {
     crmId: {},
@@ -2549,18 +2555,18 @@ const ho = {
       const E = t.value.length;
       return `${E} merge suggestion${E === 1 ? "" : "s"}`;
     }), N = j(() => !t.value.length);
-    function $(E) {
+    function _(E) {
       const O = l.value[E];
       return O ? Ne(O, Ve(s.attributes, O.object_type)) : ct(E);
     }
-    function _(E) {
+    function $(E) {
       const O = l.value[E];
       if (!O) return [];
-      const W = Ve(s.attributes, O.object_type), H = it(W)?.attr, J = W.filter((Y) => Y.attr !== H && za(Y) === "main" && Wt(Y).list !== !1), ne = [];
-      for (const Y of J) {
-        const Z = O.values[Y.attr];
-        if (Z == null || Z === "") continue;
-        const z = Y.data_type === "relation" ? ot(Z, void 0, Le(Y)).map((V) => V.label).join(", ") : st(Z, Y);
+      const W = Ve(s.attributes, O.object_type), H = it(W)?.attr, Z = W.filter((Y) => Y.attr !== H && za(Y) === "main" && Wt(Y).list !== !1), ne = [];
+      for (const Y of Z) {
+        const X = O.values[Y.attr];
+        if (X == null || X === "") continue;
+        const z = Y.data_type === "relation" ? ot(X, void 0, Le(Y)).map((V) => V.label).join(", ") : st(X, Y);
         if (z && z !== "—" && ne.push({ attr: Y.attr, label: Y.label, value: z }), ne.length === 4) break;
       }
       return ne;
@@ -2580,7 +2586,7 @@ const ho = {
     async function f() {
       r.value = !0, i.value = "";
       try {
-        const E = await Ft(s.crmId, { limit: Bs });
+        const E = await Ft(s.crmId, { limit: Ds });
         t.value = E.rows;
         const O = /* @__PURE__ */ new Set();
         for (const H of E.rows)
@@ -2597,13 +2603,13 @@ const ho = {
     function M() {
       ae.navigate("/inbox");
     }
-    return me(() => s.crmId, f), De(f), (E, O) => (n(), o("section", gs, [
-      a("header", ks, [
+    return me(() => s.crmId, f), De(f), (E, O) => (n(), o("section", hs, [
+      a("header", gs, [
         O[1] || (O[1] = a("div", null, [
           a("span", { class: "crm-eyebrow" }, "Queues"),
           a("h1", null, "Needs review")
         ], -1)),
-        a("span", _s, d(k.value), 1),
+        a("span", ks, d(k.value), 1),
         O[2] || (O[2] = a("span", { class: "crm-grow" }, null, -1)),
         a("button", {
           class: "crm-button",
@@ -2619,7 +2625,7 @@ const ho = {
           class: "spin"
         }),
         O[3] || (O[3] = K(" Loading review queue…", -1))
-      ])) : i.value ? (n(), o("div", ws, [
+      ])) : i.value ? (n(), o("div", _s, [
         S(p(x), { icon: "tabler:alert-circle" }),
         a("div", null, [
           O[4] || (O[4] = a("strong", null, "Review queue could not load", -1)),
@@ -2629,53 +2635,53 @@ const ho = {
           class: "crm-button",
           onClick: f
         }, "Try again")
-      ])) : N.value ? (n(), o("div", Cs, [
-        a("span", js, [
+      ])) : N.value ? (n(), o("div", ws, [
+        a("span", Cs, [
           S(p(x), { icon: "tabler:checks" })
         ]),
         O[5] || (O[5] = a("h2", null, "Nothing to review", -1)),
         O[6] || (O[6] = a("p", null, "Possible duplicate records appear here when identity resolution finds a match.", -1))
-      ])) : (n(), o("div", Ss, [
-        t.value.length ? (n(), o("section", Is, [
+      ])) : (n(), o("div", js, [
+        t.value.length ? (n(), o("section", Ss, [
           O[10] || (O[10] = a("h2", { class: "crm-review-h" }, "Merge suggestions", -1)),
           (n(!0), o(D, null, q(t.value, (W) => (n(), o("article", {
             key: `${W.left_id}:${W.right_id}`,
             class: "crm-card crm-merge"
           }, [
-            a("header", Rs, [
+            a("header", Is, [
               a("div", null, [
                 O[7] || (O[7] = a("h2", null, "Possible duplicate", -1)),
                 a("p", null, d(h.value[W.object_type] || W.object_type), 1)
               ]),
               a("span", {
-                class: ee(["crm-pill", `tone-${c(W)}`])
+                class: J(["crm-pill", `tone-${c(W)}`])
               }, d(g(W)) + "% · " + d(m(W)), 3)
             ]),
-            a("div", xs, [
+            a("div", Rs, [
               (n(!0), o(D, null, q([{ id: W.left_id, tag: "Record A" }, { id: W.right_id, tag: "Record B" }], (H) => (n(), o("div", {
                 key: H.id,
                 class: "crm-merge-col"
               }, [
-                a("div", Ms, [
-                  a("span", Vs, d(p(Ee)($(H.id))), 1),
-                  a("strong", null, d($(H.id)), 1),
-                  a("span", As, d(H.tag), 1)
+                a("div", xs, [
+                  a("span", Ms, d(p(Ee)(_(H.id))), 1),
+                  a("strong", null, d(_(H.id)), 1),
+                  a("span", Vs, d(H.tag), 1)
                 ]),
-                a("code", Ts, d(H.id), 1),
-                a("dl", Ns, [
-                  (n(!0), o(D, null, q(_(H.id), (J) => (n(), o("div", {
-                    key: J.attr
+                a("code", As, d(H.id), 1),
+                a("dl", Ts, [
+                  (n(!0), o(D, null, q($(H.id), (Z) => (n(), o("div", {
+                    key: Z.attr
                   }, [
-                    a("dt", null, d(J.label), 1),
-                    a("dd", null, d(J.value), 1)
+                    a("dt", null, d(Z.label), 1),
+                    a("dd", null, d(Z.value), 1)
                   ]))), 128)),
-                  _(H.id).length ? A("", !0) : (n(), o("p", Ls, "No hydrated field values."))
+                  $(H.id).length ? A("", !0) : (n(), o("p", Ns, "No hydrated field values."))
                 ])
               ]))), 128))
             ]),
-            a("div", Es, [
+            a("div", Ls, [
               a("span", {
-                class: ee(["crm-meter", `tone-${c(W)}`])
+                class: J(["crm-meter", `tone-${c(W)}`])
               }, [
                 a("i", {
                   style: Ca({ width: g(W) + "%" })
@@ -2690,51 +2696,51 @@ const ho = {
               }, [
                 S(p(x), { icon: "tabler:external-link" }),
                 O[8] || (O[8] = K("Resolve in inbox", -1))
-              ], 8, Os)
+              ], 8, Es)
             ])
           ]))), 128))
         ])) : A("", !0),
-        a("p", Ds, [
+        a("p", Os, [
           S(p(x), { icon: "tabler:info-circle" }),
           O[11] || (O[11] = K(" Decisions are recorded through the review inbox so the durable Block resumes correctly.", -1))
         ])
       ]))
     ]));
   }
-}), Ps = ["data-route", "data-record-id"], qs = {
+}), Fs = ["data-route", "data-record-id"], Ps = {
   key: 0,
   class: "crm-state full"
-}, Ws = {
+}, qs = {
   key: 1,
   class: "crm-chooser full",
   "aria-label": "Create your CRM workspace"
-}, Us = { class: "crm-chooser-card" }, zs = { class: "crm-chooser-mark" }, Ks = {
+}, Ws = { class: "crm-chooser-card" }, Us = { class: "crm-chooser-mark" }, zs = {
   key: 2,
   class: "crm-chooser full"
-}, Ys = {
+}, Ks = {
   key: 3,
   class: "crm-chooser full",
   role: "dialog",
   "aria-label": "Choose a CRM workspace"
-}, Hs = { class: "crm-chooser-card" }, Gs = { class: "crm-chooser-mark" }, Qs = { class: "crm-chooser-list" }, Js = ["onClick"], Zs = { class: "crm-object-icon" }, Xs = {
+}, Ys = { class: "crm-chooser-card" }, Hs = { class: "crm-chooser-mark" }, Gs = { class: "crm-chooser-list" }, Qs = ["onClick"], Js = { class: "crm-object-icon" }, Zs = {
   key: 4,
   class: "crm-state full error",
   role: "alert"
-}, ei = { class: "crm-content" }, ti = {
+}, Xs = { class: "crm-content" }, ei = {
   key: 2,
   class: "crm-state full",
   "data-test": "unresolved-record"
-}, ai = {
+}, ti = {
   key: 5,
   class: "crm-state full",
   "data-test": "unknown-object"
-}, ni = {
+}, ai = {
   key: 6,
   class: "crm-state full"
-}, li = 300, ri = 2e3, oi = 3e4, si = /* @__PURE__ */ ie({
+}, ni = 300, li = 2e3, ri = 3e4, oi = /* @__PURE__ */ ie({
   __name: "CrmSurface",
   setup(e) {
-    const s = pa(), t = ha(), l = T(null), r = T(!0), i = T(""), h = T(!1), k = T(!1), N = T(!0), $ = T(null), _ = T(""), g = T(0);
+    const s = pa(), t = ha(), l = T(null), r = T(!0), i = T(""), h = T(!1), k = T(!1), N = T(!0), _ = T(null), $ = T(""), g = T(0);
     let c, y = null, m, f = 0, M = Date.now();
     function E(U) {
       return U ? JSON.stringify([U.crm_id, U.workspace_label, U.can_write, U.objects, U.attributes, U.pipelines, U.views]) : "";
@@ -2764,11 +2770,11 @@ const ho = {
       if (U !== f) return;
       g.value++;
       const Q = Date.now();
-      Q - M < oi || (M = Q, O());
+      Q - M < ri || (M = Q, O());
     }
-    const H = vn(() => {
+    const H = dn(() => {
       W();
-    }, { quietMs: li, maxWaitMs: ri }), J = /* @__PURE__ */ new Set(["review", "model"]), ne = T(null);
+    }, { quietMs: ni, maxWaitMs: li }), Z = /* @__PURE__ */ new Set(["review", "model"]), ne = T(null);
     me(() => s.value?.route, (U) => {
       const I = String(U ?? "").replace(/^\/+|\/+$/g, "");
       y && I !== y || (ne.value = I, y = null);
@@ -2776,19 +2782,19 @@ const ho = {
     const Y = j(() => {
       const U = String(ne.value ?? s.value?.route ?? "").replace(/^\/+|\/+$/g, "");
       return U === s.value?.entryId ? "" : U;
-    }), Z = j(() => Y.value.split("/").filter(Boolean)), z = j(() => J.has(Z.value[0]) ? Z.value[0] : "records"), V = j(() => z.value === "records" ? Z.value[0] ?? "" : ""), R = j(() => {
+    }), X = j(() => Y.value.split("/").filter(Boolean)), z = j(() => Z.has(X.value[0]) ? X.value[0] : "records"), V = j(() => z.value === "records" ? X.value[0] ?? "" : ""), R = j(() => {
       const U = l.value?.objects || [];
       return z.value !== "records" || V.value === "" ? U[0] : U.find((I) => I.type === V.value);
-    }), w = j(() => V.value !== "" && (l.value?.objects || []).length > 0 && !R.value ? V.value : ""), L = j(() => R.value !== void 0 && R.value.type === V.value ? Ka(Z.value) : { kind: "none" }), P = j(() => L.value.kind === "record" ? L.value.recordId : void 0), C = j(() => L.value.kind === "unresolvable" ? L.value.segment : ""), F = j(() => String(s.value?.entryId || "").trim() || String(s.value?.componentId || "").trim()), ve = j(() => _.value || F.value), Ce = j(() => l.value?.workspace_label || "");
+    }), w = j(() => V.value !== "" && (l.value?.objects || []).length > 0 && !R.value ? V.value : ""), L = j(() => R.value !== void 0 && R.value.type === V.value ? Ka(X.value) : { kind: "none" }), P = j(() => L.value.kind === "record" ? L.value.recordId : void 0), C = j(() => L.value.kind === "unresolvable" ? L.value.segment : ""), F = j(() => String(s.value?.entryId || "").trim() || String(s.value?.componentId || "").trim()), ve = j(() => $.value || F.value), Ce = j(() => l.value?.workspace_label || "");
     function re(U) {
       const I = U.replace(/^\//, "");
       y = I, s.value?.entryId || t("navigate", { route: I }), ne.value = I, m && clearTimeout(m), m = setTimeout(() => {
         y = null;
       }, 1e3);
     }
-    async function X() {
+    async function ee() {
       const U = ++f;
-      r.value = !0, i.value = "", $.value = null, h.value = !1, c?.(), c = void 0;
+      r.value = !0, i.value = "", _.value = null, h.value = !1, c?.(), c = void 0;
       try {
         const I = await xt(ve.value);
         if (U !== f) return;
@@ -2805,36 +2811,36 @@ const ho = {
         };
       } catch (I) {
         if (U !== f) return;
-        I instanceof Ya ? ($.value = I.candidates, l.value = null) : i.value = oe(I, "CRM could not be opened.");
+        I instanceof Ya ? (_.value = I.candidates, l.value = null) : i.value = oe(I, "CRM could not be opened.");
       } finally {
         U === f && (r.value = !1);
       }
     }
     function je() {
-      _.value = "", X();
+      $.value = "", ee();
     }
     function Se(U) {
-      _.value = U.id, X();
+      $.value = U.id, ee();
     }
     function Fe(U) {
-      U.crm_id !== l.value?.crm_id && (_.value = U.crm_id, X());
+      U.crm_id !== l.value?.crm_id && ($.value = U.crm_id, ee());
     }
-    return De(X), Ot(() => {
+    return De(ee), Ot(() => {
       f++, c?.(), H.cancel(), m && clearTimeout(m);
     }), (U, I) => (n(), o("main", {
       class: "crm-app",
       "data-route": Y.value,
       "data-record-id": P.value || ""
     }, [
-      r.value ? (n(), o("div", qs, [
+      r.value ? (n(), o("div", Ps, [
         S(p(x), {
           icon: "tabler:loader-2",
           class: "spin"
         }),
         I[4] || (I[4] = K(" Opening CRM…", -1))
-      ])) : h.value && k.value ? (n(), o("section", Ws, [
-        a("div", Us, [
-          a("span", zs, [
+      ])) : h.value && k.value ? (n(), o("section", qs, [
+        a("div", Ws, [
+          a("span", Us, [
             S(p(x), {
               icon: "tabler:address-book",
               "aria-hidden": "true"
@@ -2847,15 +2853,15 @@ const ho = {
             onCreated: Se
           })
         ])
-      ])) : h.value ? (n(), o("section", Ks, [
-        S(dn, {
+      ])) : h.value ? (n(), o("section", zs, [
+        S(un, {
           icon: "tabler:address-book",
           title: "No CRM workspace is available",
           hint: "An administrator can create a CRM workspace and share it with you."
         })
-      ])) : $.value ? (n(), o("section", Ys, [
-        a("div", Hs, [
-          a("span", Gs, [
+      ])) : _.value ? (n(), o("section", Ks, [
+        a("div", Ys, [
+          a("span", Hs, [
             S(p(x), {
               icon: "tabler:versions",
               "aria-hidden": "true"
@@ -2863,12 +2869,12 @@ const ho = {
           ]),
           I[7] || (I[7] = a("h1", null, "Choose a workspace", -1)),
           I[8] || (I[8] = a("p", null, "You can reach more than one CRM. Pick which one to open.", -1)),
-          a("div", Qs, [
-            (n(!0), o(D, null, q($.value, (Q) => (n(), o("button", {
+          a("div", Gs, [
+            (n(!0), o(D, null, q(_.value, (Q) => (n(), o("button", {
               key: Q.crm_id,
               onClick: (fe) => Fe(Q)
             }, [
-              a("span", Zs, [
+              a("span", Js, [
                 S(p(x), {
                   icon: "tabler:address-book",
                   "aria-hidden": "true"
@@ -2882,10 +2888,10 @@ const ho = {
                 icon: "tabler:chevron-right",
                 "aria-hidden": "true"
               })
-            ], 8, Js))), 128))
+            ], 8, Qs))), 128))
           ])
         ])
-      ])) : i.value || !l.value ? (n(), o("div", Xs, [
+      ])) : i.value || !l.value ? (n(), o("div", Zs, [
         S(p(x), { icon: "tabler:alert-circle" }),
         a("div", null, [
           I[9] || (I[9] = a("strong", null, "CRM could not open", -1)),
@@ -2893,10 +2899,10 @@ const ho = {
         ]),
         a("button", {
           class: "crm-button",
-          onClick: X
+          onClick: ee
         }, "Try again")
       ])) : (n(), o(D, { key: 5 }, [
-        S(wn, {
+        S(_n, {
           "crm-id": l.value.crm_id,
           objects: l.value.objects,
           "active-object": R.value?.type,
@@ -2906,8 +2912,8 @@ const ho = {
           revision: g.value,
           onNavigate: re
         }, null, 8, ["crm-id", "objects", "active-object", "active-surface", "workspace-label", "can-write", "revision"]),
-        a("section", ei, [
-          z.value === "review" ? (n(), te(Fs, {
+        a("section", Xs, [
+          z.value === "review" ? (n(), te(Bs, {
             key: 0,
             "crm-id": l.value.crm_id,
             objects: l.value.objects,
@@ -2921,7 +2927,7 @@ const ho = {
             "can-delete": l.value.can_delete === !0,
             onChanged: I[0] || (I[0] = (Q) => l.value = Q),
             onDeleted: je
-          }, null, 8, ["crm-id", "initial", "can-write", "can-delete"])) : R.value && C.value ? (n(), o("div", ti, [
+          }, null, 8, ["crm-id", "initial", "can-write", "can-delete"])) : R.value && C.value ? (n(), o("div", ei, [
             S(p(x), { icon: "tabler:file-off" }),
             a("div", null, [
               I[10] || (I[10] = a("strong", null, "Record not found", -1)),
@@ -2931,7 +2937,7 @@ const ho = {
               class: "crm-button",
               onClick: I[1] || (I[1] = (Q) => re(R.value.type))
             }, "Back to " + d(R.value.label), 1)
-          ])) : R.value && P.value ? (n(), te(hs, {
+          ])) : R.value && P.value ? (n(), te(ps, {
             key: P.value,
             "crm-id": l.value.crm_id,
             "record-id": P.value,
@@ -2942,7 +2948,7 @@ const ho = {
             revision: g.value,
             onBack: I[2] || (I[2] = (Q) => re(R.value.type)),
             onNavigate: re
-          }, null, 8, ["crm-id", "record-id", "object", "objects", "attributes", "can-write", "revision"])) : R.value ? (n(), te(Ur, {
+          }, null, 8, ["crm-id", "record-id", "object", "objects", "attributes", "can-write", "revision"])) : R.value ? (n(), te(Wr, {
             key: R.value.type,
             "crm-id": l.value.crm_id,
             object: R.value,
@@ -2953,7 +2959,7 @@ const ho = {
             "can-write": N.value,
             revision: g.value,
             onNavigate: re
-          }, null, 8, ["crm-id", "object", "objects", "attributes", "pipelines", "views", "can-write", "revision"])) : w.value ? (n(), o("div", ai, [
+          }, null, 8, ["crm-id", "object", "objects", "attributes", "pipelines", "views", "can-write", "revision"])) : w.value ? (n(), o("div", ti, [
             S(p(x), { icon: "tabler:category-off" }),
             a("div", null, [
               I[11] || (I[11] = a("strong", null, "Not found", -1)),
@@ -2964,7 +2970,7 @@ const ho = {
               class: "crm-button",
               onClick: I[3] || (I[3] = (Q) => re(l.value.objects[0].type))
             }, "Back to " + d(l.value.objects[0].label), 1)) : A("", !0)
-          ])) : (n(), o("div", ni, [
+          ])) : (n(), o("div", ai, [
             S(p(x), { icon: "tabler:category-off" }),
             I[12] || (I[12] = a("div", null, [
               a("strong", null, "No CRM objects"),
@@ -2973,13 +2979,13 @@ const ho = {
           ]))
         ])
       ], 64))
-    ], 8, Ps));
+    ], 8, Fs));
   }
-}), pi = {
-  rootComponent: si,
+}), yi = {
+  rootComponent: oi,
   plugins: [ga]
 };
 export {
-  pi as mountConfig
+  yi as mountConfig
 };
-//# sourceMappingURL=surface-mount-DHkmWUdy.js.map
+//# sourceMappingURL=surface-mount-C7bvGQmK.js.map
