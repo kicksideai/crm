@@ -1,6 +1,8 @@
 /* CRM merge-review card. Tokens only (--p-*), no brand colors, no emoji. Radii:
    card 14px, buttons/inputs 8px, chips 6px. Compact for a review queue — the host
    owns the outer chrome (icon, title, priority, time); this fills the body. */
+@import "@kickside/ui-kit/kx-tokens.css";
+
 :host { display: block; color: inherit; font-family: inherit; }
 /* Reserved only while the implementation loads, so a loaded card keeps its own size.
    The card height depends on the notice content, so this is a small estimate. */
@@ -47,7 +49,7 @@
   background: color-mix(in srgb, var(--p-text-color) 8%, transparent);
 }
 .tone-high { color: var(--p-primary-color); }
-.tone-medium { color: var(--p-warn-600, var(--p-warn-500)); }
+.tone-medium { color: var(--kx-ink-warn); }
 .tone-low { color: var(--p-text-muted-color); }
 
 .cm-summary { margin: 0; font-size: 13px; line-height: 1.55; color: var(--p-text-muted-color); }
@@ -133,7 +135,7 @@
   border-radius: 10px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--p-danger-500) 30%, transparent);
 }
@@ -148,7 +150,7 @@
 .cm-warn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .cm-primary-confirm .cm-warn-row { margin-top: 0; }
 
-.cm-error { margin: 0; font-size: 12px; color: var(--p-danger-600, var(--p-danger-500)); }
+.cm-error { margin: 0; font-size: 12px; color: var(--kx-ink-danger); }
 
 .cm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cm-btn {
@@ -169,7 +171,7 @@
 .cm-btn-primary:hover { filter: brightness(1.04); }
 .cm-btn-ghost { background: transparent; border-color: var(--p-content-border-color); color: var(--p-text-color); }
 .cm-btn-ghost:hover { background: color-mix(in srgb, var(--p-text-color) 8%, transparent); }
-.cm-btn-danger-text { color: var(--p-danger-600, var(--p-danger-500)); }
+.cm-btn-danger-text { color: var(--kx-ink-danger); }
 .cm-btn-danger { background: var(--p-danger-500); color: var(--p-danger-contrast-color); }
 .cm-btn-danger:hover { filter: brightness(1.04); }
 .cm-btn:disabled { opacity: .55; cursor: not-allowed; }
