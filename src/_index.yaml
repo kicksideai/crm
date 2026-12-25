@@ -63,7 +63,6 @@ entries:
 
   - name: api_router
     kind: ns.requirement
-    default: app:api
     meta:
       value_kind: http.router
       comment: Authenticated HTTP router for CRM endpoints.
@@ -83,7 +82,6 @@ entries:
 
   - name: ui_server
     kind: ns.requirement
-    default: app:gateway
     meta:
       value_kind: http.service
       comment: HTTP server for CRM web-component assets.
@@ -92,13 +90,19 @@ entries:
 
   - name: target_db
     kind: ns.requirement
-    default: app:db
     meta:
       value_kind: db.sql
       comment: Database for CRM schema catalog, typed records, and projections.
     targets:
       - { entry: kickside.crm.migrations:01_storage_catalog, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:02_activity_reference, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:06_conditional_outcome, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:07_pending_relation, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:08_alias_create_identity, path: .meta.target_db }
       - { entry: kickside.crm.migrations:09_write_origin_retention, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:10_orphan_conditional_outcomes, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:11_merge_suggestion_record_index, path: .meta.target_db }
+      - { entry: kickside.crm.migrations:12_file_assets, path: .meta.target_db }
       - { entry: kickside.crm.migrations:13_attachment_provenance, path: .meta.target_db }
       - { entry: kickside.crm.files:asset_db_access, path: .policy.resources }
       - { entry: kickside.crm.persist:config, path: .meta.db_id }

@@ -53,7 +53,8 @@ function M.get()
 
     local payload, berr = api_access.bootstrap_payload(crm_id)
     if not payload then
-        write(res, http.STATUS.INTERNAL_ERROR, { success = false, error = tostring(berr) })
+        local err_status, err_body = api_access.error_response(berr, "CRM bootstrap failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json(payload)

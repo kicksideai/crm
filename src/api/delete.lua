@@ -6,7 +6,6 @@ local contract = require("contract")
 local security = require("security")
 local api_access = require("api_access")
 local types = require("types")
-local http_errors = require("http_errors")
 
 local M = {}
 
@@ -47,12 +46,14 @@ function M.delete()
 
     local threads, open_err = open_threads()
     if not threads then
-        write(res, http_errors.classify(open_err), { success = false, error = tostring(open_err) })
+        local err_status, err_body = api_access.error_response(open_err, "CRM delete unavailable")
+        write(res, err_status, err_body)
         return
     end
     local deleted, delete_err = threads:delete({ thread_id = crm_id })
     if delete_err or not deleted then
-        write(res, http_errors.classify(delete_err), { success = false, error = tostring(delete_err or "delete failed") })
+        local err_status, err_body = api_access.error_response(delete_err, "CRM delete failed")
+        write(res, err_status, err_body)
         return
     end
     local result = deleted :: Deleted

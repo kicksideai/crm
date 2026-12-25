@@ -1,4 +1,5 @@
 local json = require("json")
+local api_access = require("api_access")
 
 local M = {
     CONTENT = { JSON = "application/json" },
@@ -32,6 +33,7 @@ end
 
 function M.require_actor() return nil, nil end
 function M.require_write(_) return nil, nil end
+function M.error_response(err, fallback, code) return api_access.error_response(err, fallback, code) end
 
 function M.resolve(crm_id, input)
     if resolve_error then return nil, resolve_error end

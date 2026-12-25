@@ -8,13 +8,14 @@ entries:
     meta:
       comment: Shared CRM API authorization and component ACL status mapping.
     source: file://access.lua
-    modules: [http, contract, security]
+    modules: [http, contract, security, logger]
     imports:
       component: kickside.component:component
       reader: kickside.crm:crm
       writer: kickside.crm.command:writer
       types: kickside.crm:types
       locate: kickside.crm.workspace:locate
+      http_errors: kickside.contract:http_errors
 
   - name: bootstrap
     kind: function.lua
@@ -29,8 +30,7 @@ entries:
 
   - name: bootstrap.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: GET
     func: bootstrap
     path: /workspace/crm
@@ -48,8 +48,7 @@ entries:
 
   - name: create.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: POST
     func: create
     path: /workspace/crm
@@ -64,12 +63,10 @@ entries:
     imports:
       api_access: kickside.crm.api:access
       types: kickside.crm:types
-      http_errors: kickside.contract:http_errors
 
   - name: delete.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: DELETE
     func: delete
     path: /workspace/crm/{id}
@@ -87,8 +84,7 @@ entries:
 
   - name: get.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: GET
     func: get
     path: /workspace/crm/{id}
@@ -106,8 +102,7 @@ entries:
 
   - name: panels.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: GET
     func: panels
     path: /workspace/crm/{id}/panels/{object_type}
@@ -128,8 +123,7 @@ entries:
 
   - name: apply.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: POST
     func: apply
     path: /workspace/crm/{id}/apply
@@ -157,7 +151,7 @@ entries:
 
   - name: schema.get.endpoint
     kind: http.endpoint
-    meta: { router: app:api }
+    meta: {}
     method: GET
     func: schema.get
     path: /workspace/crm/{id}/schema
@@ -173,7 +167,7 @@ entries:
 
   - name: schema.apply.endpoint
     kind: http.endpoint
-    meta: { router: app:api }
+    meta: {}
     method: POST
     func: schema.apply
     path: /workspace/crm/{id}/schema
@@ -192,7 +186,7 @@ entries:
 
   - name: import_config.endpoint
     kind: http.endpoint
-    meta: { router: app:api }
+    meta: {}
     method: POST
     func: import_config
     path: /workspace/crm/{id}/config/import
@@ -210,7 +204,7 @@ entries:
 
   - name: export_config.endpoint
     kind: http.endpoint
-    meta: { router: app:api }
+    meta: {}
     method: GET
     func: export_config
     path: /workspace/crm/{id}/config/export
@@ -226,12 +220,10 @@ entries:
       api_access: kickside.crm.api:access
       reader: kickside.crm:crm
       writer: kickside.crm.command:writer
-      http_errors: kickside.contract:http_errors
 
   - name: query.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: POST
     func: query
     path: /workspace/crm/{id}/query
@@ -246,15 +238,13 @@ entries:
     imports:
       api_access: kickside.crm.api:access
       resolver: kickside.crm.resolution:resolve_lib
-      http_errors: kickside.contract:http_errors
     security:
       policies:
         - kickside.crm:secret_key_access
 
   - name: resolve.endpoint
     kind: http.endpoint
-    meta:
-      router: app:api
+    meta: {}
     method: POST
     func: resolve
     path: /workspace/crm/{id}/resolve

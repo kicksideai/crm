@@ -26,7 +26,8 @@ function M.get()
     local object_type = tostring(req:param("object_type") or "")
     local panels, err = record_panels.for_object(object_type)
     if not panels then
-        write(res, http.STATUS.INTERNAL_ERROR, { success = false, error = "CRM record-panel discovery failed: " .. tostring(err) })
+        local err_status, err_body = api_access.error_response(err, "CRM record-panel discovery failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true, panels = panels })

@@ -42,6 +42,7 @@ entries:
     modules: [registry, security]
     imports:
       test: wippy.test:test
+      api_access: kickside.crm.api:access
 
   - name: wait_for_boot
     kind: function.lua
@@ -987,6 +988,8 @@ entries:
     kind: library.lua
     source: file://query_fixture.lua
     modules: [json]
+    imports:
+      api_access: kickside.crm.api:access
 
   - name: query_handler
     kind: library.lua
@@ -997,7 +1000,6 @@ entries:
       api_access: app:query_access
       reader: app:query_reader
       writer: app:query_writer
-      http_errors: kickside.contract:http_errors
 
   - name: crm_query_api_test
     kind: function.lua
@@ -1043,6 +1045,8 @@ entries:
     kind: library.lua
     source: file://resolve_fixture.lua
     modules: [json]
+    imports:
+      api_access: kickside.crm.api:access
 
   - name: resolve_handler
     kind: library.lua
@@ -1052,7 +1056,6 @@ entries:
       http: app:resolve_http
       api_access: app:resolve_access
       resolver: app:resolve_resolver
-      http_errors: kickside.contract:http_errors
 
   - name: crm_resolve_api_test
     kind: function.lua

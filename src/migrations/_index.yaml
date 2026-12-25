@@ -8,7 +8,6 @@ entries:
       type: migration
       tags: [crm, storage, schema]
       comment: Create the canonical CRM schema catalog; component schemas are applied explicitly through the storage facade.
-      target_db: app:db
       timestamp: "2026-07-24T00:00:01Z"
     source: file://01_storage_catalog.lua
     imports:
@@ -22,7 +21,6 @@ entries:
       type: migration
       tags: [crm, storage, schema]
       comment: Add activity source-convergence columns, the activity alias index, and the generalized reference edge to the catalog created by 01.
-      target_db: app:db
       timestamp: "2026-08-12T00:00:01Z"
     source: file://02_activity_reference.lua
     imports:
@@ -35,7 +33,6 @@ entries:
       type: migration
       tags: [crm, storage, schema]
       comment: Per-attribute outcomes of conditional record writes, keyed by the delivering event's external identity; the projection fold records them so replay and readers converge on one answer.
-      target_db: app:db
       timestamp: "2026-08-25T00:00:00Z"
     source: file://06_conditional_outcome.lua
     imports:
@@ -48,7 +45,6 @@ entries:
       type: migration
       tags: [crm, storage, schema]
       comment: Park a relation edge whose source or target record is not yet materialized, and drain it once both endpoints hold, so seq-ordered associations that arrive before their records do not dead-letter the projection.
-      target_db: app:db
       timestamp: "2026-08-30T00:00:00Z"
     source: file://07_pending_relation.lua
     imports:
@@ -61,7 +57,6 @@ entries:
       type: migration
       tags: [crm, storage, schema]
       comment: Give alias claims a create identity and release proven legacy collisions without removing durable record intent.
-      target_db: app:db
       timestamp: "2026-10-21T00:00:00Z"
     source: file://08_alias_create_identity.lua
     modules: [sql]
@@ -75,7 +70,6 @@ entries:
       type: migration
       tags: [crm, storage, retention]
       comment: Index write-origin expiry on existing and fresh storage without changing retained facts.
-      target_db: app:db
       timestamp: "2026-11-09T00:00:00Z"
     source: file://09_write_origin_retention.lua
     imports:
@@ -88,7 +82,6 @@ entries:
       type: migration
       tags: [crm, storage]
       comment: Remove replay outcomes whose CRM no longer has a schema revision.
-      target_db: app:db
       timestamp: "2026-11-09T00:00:01Z"
     source: file://10_orphan_conditional_outcomes.lua
     imports:
@@ -101,7 +94,6 @@ entries:
       type: migration
       tags: [crm, storage]
       comment: Index merge review pairs by their right-hand record for bounded record-scoped reads.
-      target_db: app:db
       timestamp: "2026-11-21T00:00:00Z"
     source: file://11_merge_suggestion_record_index.lua
     imports:
@@ -114,7 +106,6 @@ entries:
       type: migration
       tags: [crm, storage, retention]
       comment: Track component-owned file copies and initialize the attachment upgrade cursor.
-      target_db: app:db
       timestamp: "2026-12-12T00:00:00Z"
     source: file://12_file_assets.lua
     imports:
@@ -127,7 +118,6 @@ entries:
       type: migration
       tags: [crm, storage]
       comment: Persist attachment download provenance on existing and future edges.
-      target_db: app:db
       timestamp: "2026-12-13T00:00:00Z"
     source: file://13_attachment_provenance.lua
     method: migrate

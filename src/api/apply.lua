@@ -44,7 +44,8 @@ function M.apply()
 
     local ok, err = writer.append(crm_id, body.commands or {})
     if not ok then
-        write(res, http.STATUS.BAD_REQUEST, { success = false, error = tostring(err) })
+        local err_status, err_body = api_access.error_response(err, "CRM update failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true })
