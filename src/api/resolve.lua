@@ -2,7 +2,6 @@
 -- layer. Body: { object_type, match: { alias_type, alias_value }, values? }.
 local http = require("http")
 local api_access = require("api_access")
-local http_errors = require("http_errors")
 local json = require("json")
 local resolver = require("resolver")
 
@@ -54,7 +53,8 @@ function M.resolve()
 
     local out, err = resolver.resolve(crm_id, body :: ResolveBody)
     if err then
-        write(res, http_errors.classify(err), { success = false, error = tostring(err) })
+        local err_status, err_body = api_access.error_response(err, "CRM resolve failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true, data = out })

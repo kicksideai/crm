@@ -42,11 +42,8 @@ function M.create()
 
     local created, create_err = create_service.create(input)
     if not created then
-        write(res, http.STATUS.BAD_REQUEST, {
-            success = false,
-            code = "crm_create_failed",
-            error = tostring(create_err),
-        })
+        local err_status, err_body = api_access.error_response(create_err, "CRM create failed", "crm_create_failed")
+        write(res, err_status, err_body)
         return
     end
 

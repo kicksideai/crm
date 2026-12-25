@@ -17,7 +17,8 @@ function M.export()
     if denied then res:set_status(denied); res:write_json(denied_body); return end
     local artifact, err = schema.export_config(crm_id, {})
     if not artifact then
-        res:set_status(http.STATUS.BAD_REQUEST); res:write_json({ success = false, error = tostring(err) }); return
+        local err_status, err_body = api_access.error_response(err, "CRM schema export failed")
+        res:set_status(err_status); res:write_json(err_body); return
     end
     res:write_json({ success = true, config = artifact })
 end

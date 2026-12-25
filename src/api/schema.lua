@@ -24,7 +24,8 @@ function M.get()
     if status then write(res, status, body); return end
     local current, err = schema.load(crm_id)
     if not current then
-        write(res, http.STATUS.BAD_REQUEST, { success = false, code = "schema_read_failed", error = tostring(err) })
+        local err_status, err_body = api_access.error_response(err, "CRM schema read failed", "schema_read_failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true, revision = current.revision, declaration = current.declaration,
@@ -52,22 +53,21 @@ function M.apply()
         write(res, http.STATUS.CONFLICT, {
             success = false,
             code = "schema_projection_lag",
-            error = "CRM schema change requires a current read model: " .. tostring(checkpoint_err),
+            error = "CRM schema change requires a current read model",
         })
         return
     end
     local result, err = mutation.apply(crm_id, input.declaration, input.expected_revision)
     if not result then
-        if errors.is(err, errors.CONFLICT) then
-            write(res, http.STATUS.CONFLICT, { success = false, code = "schema_revision_conflict", error = tostring(err) })
-        else
-            write(res, http.STATUS.BAD_REQUEST, { success = false, code = "schema_apply_failed", error = tostring(err) })
-        end
+        local code = errors.is(err, errors.CONFLICT) and "schema_revision_conflict" or "schema_apply_failed"
+        local err_status, err_body = api_access.error_response(err, "CRM schema apply failed", code)
+        write(res, err_status, err_body)
         return
     end
     local current, load_err = schema.load(crm_id)
     if not current then
-        write(res, http.STATUS.INTERNAL_ERROR, { success = false, code = "schema_read_failed", error = tostring(load_err) })
+        local err_status, err_body = api_access.error_response(load_err, "CRM schema read failed", "schema_read_failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true, changed = result.changed, revision = current.revision,

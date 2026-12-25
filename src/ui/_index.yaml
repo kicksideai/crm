@@ -7,8 +7,7 @@ namespace: kickside.crm.ui
 entries:
   - name: ui_static
     kind: http.static
-    meta:
-      server: app:gateway
+    meta: {}
     fs: kickside.crm.surface:fs
     path: /kickside-crm
     prefix: /

@@ -1,6 +1,8 @@
 local http = require("http")
+local logger = require("logger")
 local security = require("security")
 local component = require("component")
+local http_errors = require("http_errors")
 local reader = require("reader")
 local writer = require("writer")
 local types = require("types")
@@ -39,6 +41,28 @@ local function denied(message: string): ErrorBody
     return { success = false, error = message }
 end
 
+local function error_message(err: unknown, fallback: string): string
+    if type(err) == "userdata" then
+        local msg = (err :: error):message()
+        if type(msg) == "string" and msg ~= "" then return msg end
+    end
+    if type(err) == "string" and err ~= "" then return err end
+    return fallback
+end
+
+function M.error_response(err: unknown, fallback: string, code: string?): (number, ErrorBody)
+    local status, classification = http_errors.classify(err)
+    if status >= 500 then
+        logger:error(fallback, {
+            error = tostring(err),
+            kind = classification and classification.kind or nil,
+            status = status,
+        })
+        return status, { success = false, code = code, error = fallback }
+    end
+    return status, { success = false, code = code, error = error_message(err, fallback) }
+end
+
 local function workspace_label(crm_id: string): (string?, error?)
     local rows, err = component.query({
         component_ids = { crm_id },
@@ -60,15 +84,28 @@ function M.require_actor(): (number?, ErrorBody?)
     return nil, nil
 end
 
+local function access_denied_response(err: unknown): (number, ErrorBody)
+    local status, classification = http_errors.classify(err)
+    if type(err) == "userdata" and status >= 500 then
+        logger:error("CRM access check failed", {
+            error = tostring(err),
+            kind = classification and classification.kind or nil,
+            status = status,
+        })
+        return status, denied("CRM access check failed")
+    end
+    return http.STATUS.FORBIDDEN, denied(error_message(err, "CRM access denied"))
+end
+
 function M.require_read(crm_id: string): (number?, ErrorBody?)
     local ok, err = reader.require_access(crm_id, component.ACCESS.READ)
-    if not ok then return http.STATUS.FORBIDDEN, denied(tostring(err)) end
+    if not ok then return access_denied_response(err) end
     return nil, nil
 end
 
 function M.require_write(crm_id: string): (number?, ErrorBody?)
     local ok, err = writer.require_access(crm_id, component.ACCESS.WRITE)
-    if not ok then return http.STATUS.FORBIDDEN, denied(tostring(err)) end
+    if not ok then return access_denied_response(err) end
     return nil, nil
 end
 
@@ -77,7 +114,7 @@ function M.require_delete(crm_id: string): (number?, ErrorBody?)
         return http.STATUS.FORBIDDEN, denied("CRM schema administration access denied")
     end
     local ok, err = reader.require_access(crm_id, component.ACCESS.DELETE)
-    if not ok then return http.STATUS.FORBIDDEN, denied(tostring(err)) end
+    if not ok then return access_denied_response(err) end
     return nil, nil
 end
 
@@ -124,7 +161,10 @@ function M.resolve_bootstrap_crm_id(explicit_crm_id: string?): (string?, number?
     end
 
     local crms, err = locate.readable()
-    if not crms then return nil, http.STATUS.INTERNAL_ERROR, denied(tostring(err)) end
+    if not crms then
+        local status, body = M.error_response(err, "CRM workspace lookup failed")
+        return nil, status, body
+    end
     if #crms == 0 then
         return nil, http.STATUS.OK, { success = true, provisioned = false,
             can_create = security.can("access", types.SCHEMA_MUTATION_GATE) == true }

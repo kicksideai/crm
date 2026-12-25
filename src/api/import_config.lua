@@ -20,7 +20,7 @@ function M.apply()
     local raw_body, body_err = req:body()
     if body_err then
         res:set_status(http.STATUS.BAD_REQUEST)
-        res:write_json({ success = false, error = tostring(body_err) })
+        res:write_json({ success = false, error = "invalid request body" })
         return
     end
     local input, derr = json.decode(raw_body or "")
@@ -34,14 +34,14 @@ function M.apply()
         res:set_status(http.STATUS.CONFLICT)
         res:write_json({
             success = false,
-            error = "CRM schema import requires a current read model: " .. tostring(checkpoint_err),
+            error = "CRM schema import requires a current read model",
         })
         return
     end
     local result, err = mutation.import_config(crm_id, input.artifact, input.expected_revision)
     if not result then
-        local status = errors.is(err, errors.CONFLICT) and http.STATUS.CONFLICT or http.STATUS.BAD_REQUEST
-        res:set_status(status); res:write_json({ success = false, error = tostring(err) }); return
+        local err_status, err_body = api_access.error_response(err, "CRM schema import failed")
+        res:set_status(err_status); res:write_json(err_body); return
     end
     res:write_json({ success = true, result = {
         changed = result.changed == true,

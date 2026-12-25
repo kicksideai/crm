@@ -1,4 +1,5 @@
 local json = require("json")
+local api_access = require("api_access")
 local M = {
     CONTENT = { JSON = "application/json" },
     STATUS = { BAD_REQUEST = 400, INTERNAL_ERROR = 500 },
@@ -28,6 +29,7 @@ function M.response()
 end
 function M.require_actor() return nil, nil end
 function M.require_read(_) return nil, nil end
+function M.error_response(err, fallback, code) return api_access.error_response(err, fallback, code) end
 function M.query(crm_id, input)
     called = { crm_id = crm_id, input = input }
     if read_error then return nil, read_error end

@@ -7,7 +7,6 @@
 -- One endpoint backs every UI layout (table/board/timeline) over the read model.
 local http = require("http")
 local api_access = require("api_access")
-local http_errors = require("http_errors")
 local json = require("json")
 local reader = require("reader")
 local writer = require("writer")
@@ -70,9 +69,11 @@ function M.query()
     if kind == "current" then
         local covered, wait_err = writer.catch_up_read_model(crm_id)
         if wait_err or not covered then
-            local message = errors.is(wait_err, errors.TIMEOUT) and "The CRM is still catching up. Try again in a moment."
-                or tostring(wait_err)
-            write(res, http_errors.classify(wait_err), { success = false, error = message })
+            local fallback = errors.is(wait_err, errors.TIMEOUT)
+                and "The CRM is still catching up. Try again in a moment."
+                or "CRM read model is temporarily unavailable"
+            local err_status, err_body = api_access.error_response(wait_err, fallback)
+            write(res, err_status, err_body)
             return
         end
         res:write_json({ success = true, kind = kind, data = covered })
@@ -80,7 +81,8 @@ function M.query()
     end
     local data, err, next_cursor = reader.query(crm_id, body)
     if err then
-        write(res, http_errors.classify(err), { success = false, error = tostring(err) })
+        local err_status, err_body = api_access.error_response(err, "CRM query failed")
+        write(res, err_status, err_body)
         return
     end
     res:write_json({ success = true, kind = kind, data = data, next_cursor = next_cursor })

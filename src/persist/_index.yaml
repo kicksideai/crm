@@ -7,7 +7,6 @@ entries:
     kind: registry.entry
     meta:
       comment: Host-selected database id for CRM persistence.
-      db_id: app:db
 
   - name: compiler
     kind: library.lua

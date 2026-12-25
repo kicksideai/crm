@@ -43,3 +43,38 @@ test('every published module declares and ships a non-empty user-facing Hub READ
   const findings = checkRepoModuleReadmes(root, { parseYaml: text => parse(text, { version: '1.1', maxAliasCount: -1 }) })
   assert.deepEqual(findings, [])
 })
+
+test('module source contains no hardcoded app:* defaults or targets and target_db binds every migration', () => {
+  const collectYamlFiles = (dir, out = []) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir)
+      if (entry.isDirectory()) collectYamlFiles(full, out)
+      else if (entry.name === '_index.yaml') out.push(full)
+    }
+    return out
+  }
+  const srcRoot = url('src/')
+  const appRefs = []
+  for (const file of collectYamlFiles(srcRoot)) {
+    const content = readFileSync(file, 'utf8')
+    const lines = content.split('\n')
+    lines.forEach((line, idx) => {
+      if (line.trim().startsWith('#')) return
+      if (/\bapp(?:\.[a-z0-9_]+)?:/i.test(line)) {
+        appRefs.push(`${file.pathname.split('/src/')[1]}:${idx + 1}: ${line.trim()}`)
+      }
+    })
+  }
+  assert.deepEqual(appRefs, [])
+
+  const rootManifest = load('src/_index.yaml')
+  const targetDb = rootManifest.entries.find(e => e.name === 'target_db' && e.kind === 'ns.requirement')
+  assert.ok(targetDb, 'kickside.crm:target_db requirement must exist')
+  const targeted = new Set((targetDb.targets || []).map(t => `${t.entry}::${t.path}`))
+  const migrations = load('src/migrations/_index.yaml').entries.filter(e => e.meta?.type === 'migration')
+  assert.ok(migrations.length > 0)
+  for (const m of migrations) {
+    assert.ok(targeted.has(`kickside.crm.migrations:${m.name}::.meta.target_db`),
+      `migration kickside.crm.migrations:${m.name} must be targeted by kickside.crm:target_db`)
+  }
+})

@@ -83,7 +83,7 @@ entries:
   - name: asset_db_access
     kind: security.policy
     meta: { private: true, service_only: true }
-    policy: { resources: app:db, actions: [db.get], effect: allow }
+    policy: { resources: [], actions: [db.get], effect: allow }
 
   - name: asset_copy_action
     kind: security.policy
