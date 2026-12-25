@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.28](https://github.com/kicksideai/crm/compare/crm-v0.6.27...crm-v0.6.28) (2026-12-25)
+
+
+### Bug Fixes
+
+* **crm:** remove hardcoded app:* defaults, bind all migrations to target_db, and redact 5xx API errors ([#104](https://github.com/kicksideai/crm/issues/104)) ([86e8199](https://github.com/kicksideai/crm/commit/86e81994b8bb605a8fe3b02312215350d518bd13))
+
 ## [0.6.27](https://github.com/kicksideai/crm/compare/crm-v0.6.26...crm-v0.6.27) (2026-12-24)
 
 
