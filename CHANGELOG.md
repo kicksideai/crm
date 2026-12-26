@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.29](https://github.com/kicksideai/crm/compare/crm-v0.6.28...crm-v0.6.29) (2026-12-26)
+
+
+### Bug Fixes
+
+* **crm:** mark encryption_key env.variable as meta.private ([#106](https://github.com/kicksideai/crm/issues/106)) ([c2d92fc](https://github.com/kicksideai/crm/commit/c2d92fcf7c83e2ed7d130457d7bfa17d30f630d5))
+
 ## [0.6.28](https://github.com/kicksideai/crm/compare/crm-v0.6.27...crm-v0.6.28) (2026-12-25)
 
 
