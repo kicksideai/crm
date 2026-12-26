@@ -6,5 +6,8 @@ entries:
     kind: env.storage.os
   - name: encryption_key
     kind: env.variable
+    meta:
+      comment: Encryption key for CRM stored credentials
+      private: true
     storage: kickside.crm.env:storage
     default: ENCRYPTION_KEY
