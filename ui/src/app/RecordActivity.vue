@@ -107,6 +107,11 @@ const summary = computed(() => {
   return `${count} ${noun}${count === 1 ? '' : 's'}`
 })
 
+function isNotFound(cause: unknown): boolean {
+  const err = cause as { response?: { status?: number }; status?: number } | null | undefined
+  return err?.response?.status === 404 || err?.status === 404
+}
+
 async function resolveLinks(activities: CrmActivity[]) {
   const run = ++resolveRun
   linkError.value = ''
@@ -115,7 +120,14 @@ async function resolveLinks(activities: CrmActivity[]) {
   try {
     const found: Record<string, string> = {}
     for (const batch of chunk(references, BATCH)) {
-      const { data } = await api.get(`/api/v1/meetings?limit=${batch.length}&external_ids=${encodeURIComponent(batch.join(','))}`)
+      const response = await api.get(`/api/v1/meetings?limit=${batch.length}&external_ids=${encodeURIComponent(batch.join(','))}`)
+      const data = response?.data
+      if (response?.status === 404 || (data?.success === false && data?.status === 404)) {
+        if (run !== resolveRun) return
+        links.value = {}
+        linkError.value = ''
+        return
+      }
       if (data?.success !== true) throw new Error(typeof data?.error === 'string' && data.error ? data.error : 'The meetings behind these calls could not be read.')
       Object.assign(found, meetingIdByReference(data.items))
     }
@@ -123,6 +135,12 @@ async function resolveLinks(activities: CrmActivity[]) {
     links.value = found
   } catch (cause) {
     if (run !== resolveRun) return
+    if (isNotFound(cause)) {
+      // Optional meetings module is not installed: degrade silently to non-clickable rows.
+      links.value = {}
+      linkError.value = ''
+      return
+    }
     // A missing link is a statement about access. A lookup that failed has made
     // no such statement, and is reported instead of being rendered as one.
     links.value = {}
