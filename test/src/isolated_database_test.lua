@@ -67,6 +67,8 @@ local function define()
             test.eq(shared.kind, original.kind)
             test.eq(shared.data.file, original.data.file)
             test.eq(shared.data.database, original.data.database)
+            test.eq(shared.data.lifecycle and shared.data.lifecycle.auto_start, true,
+                "shared alias must auto-start so supervisor stops and closes its pool on delete")
             test.is_true(private.data.file ~= original.data.file or private.data.database ~= original.data.database
                 or private.data.options.search_path ~= original.data.options.search_path)
             assert(process.terminate(owner))

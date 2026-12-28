@@ -6,18 +6,43 @@ local ctx = require("ctx")
 local uuid = require("uuid")
 local time = require("time")
 
-local function apply(entry, edit)
+local function apply_changes(edit)
     for attempt = 1, 3 do
         local snapshot = assert(registry.snapshot())
         local changes = snapshot:changes()
-        changes:update(entry)
-        if edit then edit(changes) end
+        edit(changes)
         local applied, err = changes:apply()
         if applied then return end
         if tostring(err) ~= "registry moved since the plan was computed" or attempt == 3 then
             error(err)
         end
     end
+end
+
+local function apply(entry, edit)
+    apply_changes(function(changes)
+        changes:update(entry)
+        if edit then edit(changes) end
+    end)
+end
+
+local function shared_entry(id, original)
+    local data = {}
+    for k, v in pairs(original.data or {}) do
+        data[k] = v
+    end
+    local lifecycle = {}
+    if type(data.lifecycle) == "table" then
+        for k, v in pairs(data.lifecycle) do
+            lifecycle[k] = v
+        end
+    end
+    -- A db.sql.sqlite entry registered with auto_start=false stays StatusStopped
+    -- in the supervisor, so deleting it later skips ConnPool.Stop and permanently
+    -- leaks its SQLite pool and background WAL checkpointer on the shared file.
+    lifecycle.auto_start = true
+    data.lifecycle = lifecycle
+    return { id = id, kind = original.kind, data = data }
 end
 
 local function execute(db: sql.DB, statement: string)
@@ -35,6 +60,7 @@ local function supervise(input)
     local admin = nil
     local schema_created = false
     local changed = false
+    local shared_created = false
     local command = nil
     local owner_exits = false
     local result = nil
@@ -47,12 +73,17 @@ local function supervise(input)
             isolated.data.options.search_path = schema_name
         end
         isolated.id = input.database
-        apply(isolated, input.shared and function(changes)
-            -- Each writable SQLite pool owns a WAL checkpointer. Open the
-            -- shared file through this alias only while app:db is isolated.
-            changes:create({ id = input.shared, kind = original.kind, data = original.data })
-        end)
+        apply(isolated)
         changed = true
+        if input.shared then
+            -- Each writable SQLite pool owns a WAL checkpointer. Open the
+            -- shared file through this alias only after app:db is isolated, and
+            -- close it before restoring app:db so two pools never share the file.
+            apply_changes(function(changes)
+                changes:create(shared_entry(input.shared, original))
+            end)
+            shared_created = true
+        end
         input.context.database_fixture_pid = tostring(process.pid())
         command = assert(funcs.new():with_context(input.context):async(input.target, input.args))
         while true do
@@ -74,13 +105,19 @@ local function supervise(input)
         end
     end, function(err) return tostring(err) end)
     local clean, cleanup_failure = xpcall(function()
+        local delete_err = nil
+        if shared_created then
+            local ok_del, err_del = pcall(apply_changes, function(changes) changes:delete(input.shared) end)
+            if not ok_del then delete_err = tostring(err_del) end
+        end
         if changed then
-            apply(original, input.shared and function(changes) changes:delete(input.shared) end)
+            apply(original)
         end
         if admin then
             if schema_created then execute(admin, 'DROP SCHEMA "' .. schema_name .. '" CASCADE') end
             admin:release()
         end
+        if delete_err then error(delete_err) end
     end, function(err) return tostring(err) end)
     if not clean then error(tostring(failure or "") .. " cleanup: " .. tostring(cleanup_failure)) end
     if not ok then error(failure) end
