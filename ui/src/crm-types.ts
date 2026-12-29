@@ -32,6 +32,9 @@ export type CrmFieldSection = 'main' | 'collapsed' | 'hidden'
  */
 export type CrmFieldPlacement = CrmFieldSection | (string & {})
 
+/** What a field means to a record list, whatever the schema calls it. */
+export type CrmFieldRole = 'title' | 'subtitle' | 'stage' | 'amount' | 'owner' | 'created' | 'next_step' | 'tech_stack'
+
 export interface CrmFieldUi {
   /** Record-detail placement. */
   section?: CrmFieldPlacement
@@ -43,7 +46,7 @@ export interface CrmFieldUi {
   /** Whether the field is eligible for the default table view. */
   list?: boolean
   /** Semantic placement without relying on API field names. */
-  role?: 'title' | 'subtitle'
+  role?: CrmFieldRole
   /** Responsive mosaic width in quarter-row units. */
   span?: 1 | 2 | 3 | 4
 }
@@ -103,6 +106,8 @@ export interface CrmPipeline {
   object_type: string
   label: string
   stages: Array<PipelineStage | string>
+  /** Days without activity after which an open record reads as stale; 30 when absent. */
+  stale_after_days?: number
 }
 
 export interface CrmView {
@@ -128,6 +133,12 @@ export interface CrmRecord {
   object_type: string
   values: Record<string, CrmValue>
   associations?: AssociationSet
+  created_at?: string
+  updated_at?: string
+  /** Newest past activity, present when the list asked for it. */
+  last_activity_at?: string
+  /** The fields a search matched when the record's name did not. */
+  matched_in?: string[]
 }
 
 export interface CrmActivity {
@@ -138,6 +149,13 @@ export interface CrmActivity {
   due_at?: string
   done?: boolean
   payload?: Record<string, unknown>
+  source?: string
+  external_id?: string
+  direction?: string
+  duration_sec?: number
+  outcome?: string
+  recording_url?: string
+  has_transcript?: boolean
 }
 
 export interface CrmRecordPanel {

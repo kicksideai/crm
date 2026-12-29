@@ -37,7 +37,7 @@ vi.mock('../crm-api', () => ({
 }))
 
 describe('RecordsView header density and sort footer', () => {
-  it('omits empty sort text instead of printing "sorted by asc" and shows field label when sorted', async () => {
+  it('shows default sort label instead of printing "sorted by asc" and shows field label when sorted', async () => {
     const view = mount(RecordsView, {
       props: {
         crmId: 'crm-1',
@@ -50,7 +50,7 @@ describe('RecordsView header density and sort footer', () => {
     })
     await flushPromises()
 
-    expect(view.find('.crm-foot-meta').exists()).toBe(false)
+    expect(view.get('[data-test="sort-label"]').text()).toBe('Sorted by last updated')
     expect(view.text()).not.toContain('sorted by asc')
 
     const headerButtons = view.findAll('.crm-table thead th button')
@@ -58,7 +58,7 @@ describe('RecordsView header density and sort footer', () => {
     await nameBtn.trigger('click')
     await flushPromises()
 
-    expect(view.get('.crm-foot-meta').text()).toBe('sorted by Company Name asc')
+    expect(view.get('[data-test="sort-label"]').text()).toBe('Sorted by company name asc')
     view.unmount()
   })
 
@@ -76,7 +76,7 @@ describe('RecordsView header density and sort footer', () => {
     await flushPromises()
 
     expect(view.find('.crm-viewsbar').exists()).toBe(false)
-    expect(view.get('.crm-foot-meta').text()).toBe('sorted by Company Name asc')
+    expect(view.get('[data-test="sort-label"]').text()).toBe('Sorted by company name asc')
 
     await view.get('button[aria-label="Save view"]').trigger('click')
     expect(view.find('.crm-viewsbar').exists()).toBe(true)
