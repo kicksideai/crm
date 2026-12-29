@@ -826,7 +826,11 @@ end
 -- reads a range of the index instead of every record.
 local function rebuild_name_index(db: Executor, d: string, object: CompiledObject, fields: { CompiledField })
     exec(db, "DROP INDEX IF EXISTS " .. name_index(object))
-    for _, field in ipairs(fields) do
+    -- Order by attr to match repo.load_schema (ORDER BY object_type, attr) and title_of.
+    local ordered: { CompiledField } = {}
+    for _, field in ipairs(fields) do ordered[#ordered + 1] = field end
+    table.sort(ordered, function(a, b) return tostring(a.attr) < tostring(b.attr) end)
+    for _, field in ipairs(ordered) do
         if is_title(field) then
             exec(db, "CREATE INDEX " .. name_index(object) .. " ON " .. object.table_name
                 .. " ((" .. M.name_index_key(d, ident(field.column_name)) .. "))")
@@ -1413,11 +1417,6 @@ function M.index_names(db: Executor, dialect: string): boolean
         for _, field in pairs(current_fields(db, tostring(object.crm_id), tostring(object.object_id))) do
             if field.column_name then fields[#fields + 1] = field end
         end
-        table.sort(fields, function(a, b)
-            local ao, bo = tonumber(a.sort_order) or 0, tonumber(b.sort_order) or 0
-            if ao ~= bo then return ao < bo end
-            return tostring(a.attr) < tostring(b.attr)
-        end)
         rebuild_name_index(db, dialect, object, fields)
     end
     return true

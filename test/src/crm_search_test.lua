@@ -184,6 +184,17 @@ local function define_tests()
             end
         end)
 
+        test.it("ignores trailing punctuation tokens in plain text search on both engines", function()
+            local crm_id = apply("title")
+            seed(crm_id, "company", {
+                { name = "Birch Studio", about = "Alder partnership notes" },
+                { name = "North Alder Group", about = "Advisory" },
+            })
+            local page = list(crm_id, "company", { search = "alder -" })
+            test.eq(names(page), "North Alder Group | Birch Studio")
+            test.eq(page.total, 2)
+        end)
+
         test.it("treats what was typed as text", function()
             local crm_id = apply("title")
             seed(crm_id, "company", { { name = "O'Brien 100% Pure" }, { name = "OBrien Foods" }, { name = "Zed" } })
@@ -235,6 +246,49 @@ local function define_tests()
             compiler.index_names(handle, dialect)
             test.eq(indexes(), 1)
             handle:release()
+        end)
+
+        test.it("indexes the same title field as repo title_of when multiple title fields exist", function()
+            local crm_id = tostring(uuid.v7())
+            local handle, dialect = db()
+            local _, apply_err = storage.ensure(handle, dialect, crm_id, {
+                version = "dual-title-v1",
+                objects = { { id = "item", type = "item", label = "Item", plural = "Items" } },
+                attributes = {
+                    { id = "item-title-b", object_type = "item", attr = "title_b", data_type = "text", label = "Title B", sort_order = 10,
+                        config = { searchable = true, ui = { role = "title" } } },
+                    { id = "item-title-a", object_type = "item", attr = "title_a", data_type = "text", label = "Title A", sort_order = 20,
+                        config = { searchable = true, ui = { role = "title" } } },
+                },
+                pipelines = {}, views = {}, policies = {}, merge_config = {},
+            })
+            test.is_nil(apply_err)
+            local schema = assert(storage.load_schema(handle, crm_id))
+            local object = assert(schema.objects.item)
+            local col_a = assert(object.fields.title_a).column_name :: string
+            local function index_def(): string
+                local statement = dialect == "postgres"
+                    and "SELECT indexdef AS definition FROM pg_indexes WHERE schemaname = current_schema() AND tablename = $1"
+                    or "SELECT sql AS definition FROM sqlite_master WHERE type = 'index' AND tbl_name = $1"
+                local rows, err = handle:query(statement, { object.table_name })
+                test.is_nil(err)
+                for _, row in ipairs(rows or {}) do
+                    local def = tostring((row :: UnknownMap).definition)
+                    if def:lower():find("replace(", 1, true) then return def end
+                end
+                return ""
+            end
+            test.is_true(index_def():find(col_a, 1, true) ~= nil)
+            compiler.index_names(handle, dialect)
+            test.is_true(index_def():find(col_a, 1, true) ~= nil)
+            handle:release()
+            seed(crm_id, "item", {
+                { title_a = "Alpha One", title_b = "Beta Two" },
+                { title_a = "Zeta", title_b = "Alpha One" },
+            })
+            local found = list(crm_id, "item", { search = "alphaone" })
+            test.eq(found.total, 1)
+            test.eq(tostring(found.rows[1].values.title_a), "Alpha One")
         end)
     end)
 

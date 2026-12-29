@@ -71,6 +71,19 @@ describe('stale', () => {
     const declared: CrmPipeline = { ...pipeline, stages: [{ stage_id: 'demo', label: 'Demo', terminal: true }, { stage_id: 'closed_won', label: 'Closed won' }] }
     expect(isStale(record({ dealstage: 'demo' }, quiet), declared, stage, undefined, NOW)).toBe(false)
   })
+  it('treats an explicit terminal:false stage as open even when won:false is present', () => {
+    const explicit: CrmPipeline = {
+      ...pipeline,
+      stages: [
+        { stage_id: 'demo', label: 'Demo', terminal: false, won: false },
+        { stage_id: 'closed_won', label: 'Closed won', terminal: true, won: true },
+        { stage_id: 'closed_lost', label: 'Closed lost', terminal: true, won: false },
+      ],
+    }
+    expect(isStale(record({ dealstage: 'demo' }, quiet), explicit, stage, undefined, NOW)).toBe(true)
+    expect(isStale(record({ dealstage: 'closed_won' }, quiet), explicit, stage, undefined, NOW)).toBe(false)
+    expect(isStale(record({ dealstage: 'closed_lost' }, quiet), explicit, stage, undefined, NOW)).toBe(false)
+  })
   it('takes the limit the pipeline declares', () => {
     expect(isStale(record({ dealstage: 'demo' }, quiet), { ...pipeline, stale_after_days: 90 }, stage, undefined, NOW)).toBe(false)
   })

@@ -124,7 +124,9 @@ export function staleDays(pipeline?: CrmPipeline): number {
 }
 
 function finished(stage: PipelineStage, all: PipelineStage[]): boolean {
-  if (all.some((item) => item.terminal !== undefined || item.won !== undefined)) return stage.terminal === true || stage.won !== undefined
+  if (all.some((item) => item.terminal !== undefined || item.won !== undefined)) {
+    return stage.terminal === true || (stage.terminal !== false && stage.won !== undefined)
+  }
   // The stage editor writes no terminal flag, so a pipeline made there ends in
   // stages that only their names call finished.
   return [stage.stage_id, stage.label].some((text) => apiName(text).split('_').some((word) => ['won', 'lost', 'closed'].includes(word)))

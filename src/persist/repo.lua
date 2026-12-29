@@ -1096,9 +1096,7 @@ local function search_sql(schema: Schema, object: ObjectSchema, crm_id: string, 
     local title = title_of(object)
     local phrase, words = search_terms(search)
     if next(choices) == nil then
-        local tokens: { string } = {}
-        for token in search:gmatch("%S+") do tokens[#tokens + 1] = token end
-        local document = document_sql(schema, object, crm_id, tokens, params)
+        local document = document_sql(schema, object, crm_id, words, params)
         -- The document index holds a name's words one by one, so "Acme Widgets"
         -- typed as one word is matched by the name itself.
         if not title or phrase == "" then return document end
