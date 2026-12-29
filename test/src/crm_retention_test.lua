@@ -8,6 +8,7 @@ local process = require("process")
 local channel = require("channel")
 local types = require("types")
 local retention_runner = require("retention_runner")
+local retention_policy = require("retention_policy")
 local clock = require("clock")
 local storage = require("storage")
 local receipts = require("receipts")
@@ -96,7 +97,9 @@ local function define()
                     WHERE t.thread_class = $1]], { "lifecycle." .. types.CRM_IMPL })
                 test.eq(#audit_heads, 1, "the fixture creates one component audit thread")
                 local created = assert(clock.parse(tostring(audit_heads[1].created_at)))
-                local audit_deadline = math.floor(created:unix_nano() / 1000000) + 30 * 86400000 + 1
+                local policy, policy_err = retention_policy.policy()
+                test.is_nil(policy_err, tostring(policy_err))
+                local audit_deadline = math.floor(created:unix_nano() / 1000000) + (policy :: Row).events_ms + 1
                 local after, after_err = retention_runner.on_wake(handle, tostring(process.pid()), { kind = "deadline_test" })
                 handle:release()
                 test.is_nil(after_err, tostring(after_err))
@@ -115,7 +118,9 @@ local function define()
         test.it("drains a multi-page backlog through the Core continuation chain and preserves live rows", function()
             local db = assert(sql.get(types.db_id())) :: sql.DB
             local expired, live = tostring(uuid.v7()), tostring(uuid.v7())
-            local oldest = stamp(-86400)
+            -- Still live under CRM's 30-day window (1 hour remaining), so its deadline
+            -- precedes Core's own audit-event retention regardless of Core's default window.
+            local oldest = stamp(-(30 * 86400 - 3600))
             for _, table_name in ipairs({ RECEIPTS, ORIGINS }) do
                 seed(db, table_name, expired, 1201, stamp(-31 * 86400))
                 seed(db, table_name, live, 3, oldest)
