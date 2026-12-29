@@ -272,10 +272,13 @@ export function isUpcoming(activity: CrmActivity, now = Date.now()): boolean {
 
 // The kinds in a chronology with how many of each, most frequent first.
 export interface ActivityKind { key: string; label: string; count: number }
+export function activityKindKey(activity: CrmActivity): string {
+  return code(activity.activity_type) || 'activity'
+}
 export function activityKinds(activities: CrmActivity[]): ActivityKind[] {
   const kinds = new Map<string, ActivityKind>()
   for (const activity of activities) {
-    const key = code(activity.activity_type) || 'activity'
+    const key = activityKindKey(activity)
     const known = kinds.get(key)
     if (known) known.count += 1
     else kinds.set(key, { key, label: activityLabel(key), count: 1 })

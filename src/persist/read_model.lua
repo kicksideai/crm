@@ -134,7 +134,7 @@ local function last_activity(db: sql.DB, current: storage.Schema, crm_id: string
     end
     local ids = "(" .. table.concat(slots, ", ") .. ")"
     -- SQLite numbers $n by first appearance; these follow the ids in the statement.
-    for _, value in ipairs({ types.record_ref(""), true, #types.REF_PREFIX.activity + 1, types.now() }) do params[#params + 1] = value end
+    for _, value in ipairs({ types.record_ref(""), true, types.REF_PREFIX.activity, types.now() }) do params[#params + 1] = value end
     local function slot(from_last: number): string return "$" .. tostring(#params - from_last) end
     local anchors: { string } = {
         "SELECT record_id AS owner_id, record_id FROM kickside_crm_record_locator WHERE crm_id = $1 AND record_id IN " .. ids,
@@ -158,7 +158,7 @@ local function last_activity(db: sql.DB, current: storage.Schema, crm_id: string
                     AND ref.active = ]] .. slot(2) .. [[
 
                 JOIN kickside_crm_activity activity ON activity.crm_id = $1
-                    AND activity.activity_id = SUBSTR(ref.from_ref, CAST(]] .. slot(1) .. [[ AS INTEGER))
+                    AND ref.from_ref = CAST(]] .. slot(1) .. [[ AS TEXT) || activity.activity_id
                 WHERE locator.crm_id = $1 AND locator.record_id IN ]] .. ids .. [[
 
         ) AS touched WHERE occurred_at <= ]] .. slot(0) .. [[ GROUP BY owner_id]], params)

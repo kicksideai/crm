@@ -8,6 +8,7 @@ import {
   activityFacts,
   activityHref,
   activityIcon,
+  activityKindKey,
   activityKinds,
   activityLinks,
   activityTitle,
@@ -91,7 +92,7 @@ const kind = ref('')
 const kinds = computed(() => activityKinds(props.activities))
 const shown = computed(() => {
   const only = kinds.value.some((item) => item.key === kind.value) ? kind.value : ''
-  return only ? props.activities.filter((activity) => (activity.activity_type || '').trim().toLowerCase() === only) : props.activities
+  return only ? props.activities.filter((activity) => activityKindKey(activity) === only) : props.activities
 })
 watch(() => props.recordId, () => { kind.value = ''; opened.value = new Set() })
 

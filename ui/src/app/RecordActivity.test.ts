@@ -107,4 +107,22 @@ describe('opportunity activity', () => {
     expect(view.findAll('li')).toHaveLength(3)
     view.unmount()
   })
+
+  it('filters untyped and whitespace-typed activities under the Activity kind', async () => {
+    get.mockResolvedValue({ data: { success: true, items: [] } })
+    const mixed: CrmActivity[] = [
+      { activity_id: 'c1', activity_type: 'call', occurred_at: '2026-01-03T10:00:00Z', payload: { title: 'Intro call' } },
+      { activity_id: 'u1', activity_type: '', occurred_at: '2026-01-02T10:00:00Z', payload: { title: 'Blank kind note' } },
+      { activity_id: 'u2', activity_type: '   ', occurred_at: '2026-01-01T10:00:00Z', payload: { title: 'Whitespace kind note' } },
+    ]
+    const view = mount(RecordActivity, { props: { activities: mixed } })
+    const activityButton = view.findAll('.crm-kind').find((button) => button.text().startsWith('Activity'))!
+    expect(activityButton.text()).toContain('2')
+    await activityButton.trigger('click')
+    expect(view.findAll('li')).toHaveLength(2)
+    expect(view.text()).toContain('Blank kind note')
+    expect(view.text()).toContain('Whitespace kind note')
+    expect(view.text()).not.toContain('Intro call')
+    view.unmount()
+  })
 })

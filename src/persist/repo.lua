@@ -1081,6 +1081,7 @@ local function document_sql(schema: Schema, object: ObjectSchema, crm_id: string
     end
     if not object.fts_table then fail(errors.INVALID, "search is not configured for CRM object: " .. object.object_type) end
     for _, token in ipairs(tokens) do terms[#terms + 1] = '"' .. token:gsub('"', '""') .. '"*' end
+    if #terms == 0 then return "0 = 1" end
     params[#params + 1] = table.concat(terms, " AND ")
     local search_slot = "$" .. tostring(#params)
     params[#params + 1] = crm_id
@@ -1137,19 +1138,23 @@ local LAST_ACTIVITY = "$last_activity"
 -- then carried over the relations, so the work grows with activity plus relations and
 -- never with their product.
 local function last_activity_sql(object: ObjectSchema, relations: { Relation }, params: SqlParams): string
+    -- SQLite numbers $n by first appearance: present (touch), activity_prefix (JOIN),
+    -- record_prefix and active (WHERE).
     params[#params + 1] = types.now()
     local present = "$" .. tostring(#params)
     local past = " AND occurred_at <= " .. present
+    params[#params + 1] = types.REF_PREFIX.activity
+    local activity_prefix = "$" .. tostring(#params)
     params[#params + 1] = types.record_ref("")
     local record_prefix = "$" .. tostring(#params)
     params[#params + 1] = true
     local active = "$" .. tostring(#params)
-    local record_length, activity_length = #types.REF_PREFIX.record, #types.REF_PREFIX.activity
+    local record_length = #types.REF_PREFIX.record
     local touched = {
         "SELECT record_id AS owner_id, touched_at FROM touch",
         "SELECT SUBSTR(ref.to_ref, " .. tostring(record_length + 1) .. "), activity.occurred_at FROM kickside_crm_ref ref"
             .. " JOIN kickside_crm_activity activity ON activity.crm_id = $1"
-            .. " AND activity.activity_id = SUBSTR(ref.from_ref, " .. tostring(activity_length + 1) .. ")"
+            .. " AND ref.from_ref = CAST(" .. activity_prefix .. " AS TEXT) || activity.activity_id"
             .. " AND activity.occurred_at <= " .. present
             .. " WHERE ref.crm_id = $1 AND SUBSTR(ref.to_ref, 1, " .. tostring(record_length) .. ") = " .. record_prefix
             .. " AND ref.active = " .. active,

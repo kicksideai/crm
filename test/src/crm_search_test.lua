@@ -177,9 +177,9 @@ local function define_tests()
                 "Fern Point | FernPoint | Fern-Point Media | Fernal Pointers | Point Fern Holdings")
         end)
 
-        test.it("matches nothing when only punctuation was typed", function()
+        test.it("matches nothing when only whitespace or punctuation was typed", function()
             local crm_id = spaced()
-            for _, typed in ipairs({ "-", "'", '"', "&|!():*", " . " }) do
+            for _, typed in ipairs({ "   ", "-", "'", '"', "&|!():*", " . " }) do
                 test.eq(list(crm_id, "company", { search = typed }).total, 0)
             end
         end)
@@ -342,6 +342,10 @@ local function define_tests()
                 activity("a4", "company:1", "2026-04-01T10:00:00Z"),
                 { type = types.EVENTS.REFERENCE_LINKED, body = { from_ref = types.activity_ref("a2"), edge_type = "deal_context",
                     to_ref = types.record_ref("deal:4"), occurred_at = "2026-03-01T10:00:00Z" } },
+                -- Non-activity ref sharing the same 9-char prefix length and existing activity id
+                -- must never leak that activity's occurred_at onto deal:1.
+                { type = types.EVENTS.REFERENCE_LINKED, body = { from_ref = "external:a4", edge_type = "external_link",
+                    to_ref = types.record_ref("deal:1"), occurred_at = "2026-04-01T10:00:00Z" } },
             })
             local page = list(crm_id, "deal", { last_activity = true, sort = { attr = "record_id", dir = "asc" } })
             test.is_nil(page.rows[1].last_activity_at)
@@ -366,6 +370,10 @@ local function define_tests()
                 activity("b5", "deal:6", "2999-01-01T10:00:00Z"),
                 { type = types.EVENTS.REFERENCE_LINKED, body = { from_ref = types.activity_ref("b4"), edge_type = "deal_context",
                     to_ref = types.record_ref("deal:4"), occurred_at = "2026-03-01T10:00:00Z" } },
+                -- Non-activity ref sharing the same 9-char prefix length and existing activity id
+                -- must never affect $last_activity sort order.
+                { type = types.EVENTS.REFERENCE_LINKED, body = { from_ref = "external:b3", edge_type = "external_link",
+                    to_ref = types.record_ref("deal:1"), occurred_at = "2026-06-01T10:00:00Z" } },
             })
             local function ordered(options: UnknownMap, dir: string): Page
                 options.sort, options.last_activity = { attr = "$last_activity", dir = dir }, true

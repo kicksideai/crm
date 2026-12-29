@@ -1413,6 +1413,11 @@ function M.index_names(db: Executor, dialect: string): boolean
         for _, field in pairs(current_fields(db, tostring(object.crm_id), tostring(object.object_id))) do
             if field.column_name then fields[#fields + 1] = field end
         end
+        table.sort(fields, function(a, b)
+            local ao, bo = tonumber(a.sort_order) or 0, tonumber(b.sort_order) or 0
+            if ao ~= bo then return ao < bo end
+            return tostring(a.attr) < tostring(b.attr)
+        end)
         rebuild_name_index(db, dialect, object, fields)
     end
     return true
