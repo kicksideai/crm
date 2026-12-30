@@ -67,7 +67,6 @@ jobs:
     runs-on: kickside-k3s
     container:
       image: ${{ vars.RUNNER_TOOLS_IMAGE }}
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -156,6 +155,7 @@ jobs:
         token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
         persist-credentials: false
     - name: Build, lint and Lua module tests
+      timeout-minutes: 30
       run: ${{ matrix.commands }}
     defaults:
       run:

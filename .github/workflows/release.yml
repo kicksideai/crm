@@ -17,7 +17,6 @@ jobs:
     runs-on: kickside-k3s
     container:
       image: ${{ vars.RUNNER_TOOLS_IMAGE }}
-    timeout-minutes: 10
     permissions:
       contents: write
       issues: write
@@ -25,6 +24,7 @@ jobs:
       actions: write
     steps:
     - id: release
+      timeout-minutes: 10
       uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
       with:
         token: ${{ github.token }}
@@ -32,6 +32,7 @@ jobs:
         manifest-file: .release-please-manifest.json
     # Events from GITHUB_TOKEN do not start workflows, so start CI on the release PR branch.
     - name: Run CI on the release PR
+      timeout-minutes: 10
       if: ${{ steps.release.outputs.prs_created == 'true' }}
       env:
         GH_TOKEN: ${{ github.token }}
