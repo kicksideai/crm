@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.30](https://github.com/kicksideai/crm/compare/crm-v0.6.29...crm-v0.6.30) (2026-12-30)
+
+
+### Features
+
+* **crm:** rank search by name, open deals on useful columns, readable activity ([#79](https://github.com/kicksideai/crm/issues/79)) ([53bfa7d](https://github.com/kicksideai/crm/commit/53bfa7dcc37aec624a86e58e1489b4629b9600ce))
+
+
+### Bug Fixes
+
+* **crm:** degrade silently on 404 from optional meetings endpoint in RecordActivity ([#108](https://github.com/kicksideai/crm/issues/108)) ([2b71bed](https://github.com/kicksideai/crm/commit/2b71bed1c9d476c0f0681439c734adff6d6e6927))
+
 ## [0.6.29](https://github.com/kicksideai/crm/compare/crm-v0.6.28...crm-v0.6.29) (2026-12-26)
 
 
