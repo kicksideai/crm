@@ -79,16 +79,16 @@ test('module source contains no hardcoded app:* defaults or targets and target_d
   }
 })
 
-test('time limits on cluster jobs cover the work and leave the wait for a machine out', () => {
-  let checked = 0
-  for (const file of ['ci', 'release']) {
+test('time limits on cluster jobs cover every step and leave the wait for a machine out', () => {
+  for (const [file, limits] of Object.entries({ ci: { modules: 30 }, release: { 'release-please': 10 } })) {
     const workflow = load(`.github/workflows/${file}.yml`)
-    for (const [name, job] of Object.entries(workflow.jobs)) {
-      if (!String(job['runs-on'] ?? '').includes('kickside-k3s')) continue
-      checked += 1
+    const cluster = Object.entries(workflow.jobs).filter(([, job]) => String(job['runs-on'] ?? '').includes('kickside-k3s'))
+    assert.deepEqual(cluster.map(([name]) => name).sort(), Object.keys(limits).sort(), file)
+    for (const [name, job] of cluster) {
       assert.equal(job['timeout-minutes'], undefined, `${file} ${name}`)
-      assert.ok(job.steps.some(step => step['timeout-minutes'] > 0), `${file} ${name} limits its working steps`)
+      for (const step of job.steps) {
+        assert.equal(step['timeout-minutes'], limits[name], `${file} ${name}: ${step.name ?? step.uses ?? step.id}`)
+      }
     }
   }
-  assert.ok(checked > 0)
 })
